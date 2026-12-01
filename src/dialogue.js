@@ -1,0 +1,2 @@
+export function showDialogue(ui,scene,onClose){ui.dialogue.classList.remove("hidden");ui.speaker.textContent=scene.speaker||"MIMI";ui.dialogueText.textContent=scene.text||"";ui.choices.replaceChildren();ui.dialogueNext.textContent=scene.nextLabel||"Continuar ▸";ui.dialogueNext.onclick=()=>{ui.dialogue.classList.add("hidden");onClose?.()}}
+export function hideDialogue(ui){ui.dialogue.classList.add("hidden")}
