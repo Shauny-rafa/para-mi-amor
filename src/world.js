@@ -1,4 +1,4 @@
-import {drawCharacter} from "./sprites.js";
+import {drawCharacter} from "./sprites.js?v=3";
 const W=320,H=180,T=16;
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 export function drawWorld(ctx,state){ctx.clearRect(0,0,W,H);rect(ctx,0,0,W,H,"#9eae86");
