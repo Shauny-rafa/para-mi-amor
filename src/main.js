@@ -9,8 +9,8 @@ function setObjective(t){state.objective=t;$("objective").textContent=t}
 function say(speaker,text,next){showDialogue(ui,{speaker,text},next)}
 function draw(){drawWorld(ctx,state);$("chapter-label").textContent=state.chapter;$("status").textContent="Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
 function nearest(){return objects.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).sort((a,b)=>a.d-b.d)[0]}
-function interact(){if(!ui.dialogue.classList.contains("hidden")){ui.dialogueNext.click();return}const o=nearest();if(o.d>38)return;if(o.name==="Escrivaninha"&&interactions<2){interactions=2;setObjective("Examine a carta na escrivaninha.");say("MIMI",o.lines[0],()=>say("MIMI","Para Ravenna, ..."))}else{interactions++;say("MIMI",o.lines[interactions%o.lines.length])}}
-function paused(){return !ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
+function interact(){if(!started)return;if(!ui.dialogue.classList.contains("hidden")){ui.dialogueNext.click();return}const o=nearest();if(o.d>38)return;if(o.name==="Escrivaninha"&&interactions<2){interactions=2;setObjective("Examine a carta na escrivaninha.");say("MIMI",o.lines[0],()=>say("MIMI","Para Ravenna, ..."))}else{interactions++;say("MIMI",o.lines[interactions%o.lines.length])}}
+function paused(){return !started||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
 function move(dt){
  state.moving=false;
  if(paused())return;
@@ -30,12 +30,16 @@ function frame(t){
  if(!paused()){timeClock+=dt;while(timeClock>=6000){timeClock-=6000;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;}}}
  move(dt);draw();requestAnimationFrame(frame);
 }
-window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(e.key==="e"||e.key==="Enter")interact();if(e.key==="Escape")toggleMenu()});
+window.addEventListener("keydown",e=>{if(!started)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(e.key==="e"||e.key==="Enter")interact();if(e.key==="Escape")toggleMenu()});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 window.addEventListener("blur",()=>keys.clear());
-function toggleMenu(){$("menu").classList.toggle("hidden")}
+function toggleMenu(){if(!started)return;$("menu").classList.toggle("hidden")}
 $("menu-button").onclick=toggleMenu;
 $("interact-touch").onclick=interact;
 document.querySelectorAll("[data-dir]").forEach(b=>{const k={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"}[b.dataset.dir];b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(k)});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)))});
-document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame();if(s){state=s;setObjective(state.objective);$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
-setObjective(state.objective);say("MIMI","Se eu voltar a dormir agora, ainda conta como ter vivido o dia?",()=>{});requestAnimationFrame(frame);
+document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame(state.activeSlot);if(s){state=s;setObjective(state.objective);$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
+let started=false;
+const slotSelect=$("start-slot");
+function refreshSlots(){for(const option of slotSelect.options){const n=Number(option.value),saved=loadGame(n);option.textContent="Partida "+(n+1)+(saved?" — Dia "+saved.day:" — Vazia");}$("start-continue").disabled=!loadGame(Number(slotSelect.value));}
+function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=resume?saved:{...initialState(),activeSlot:slot};interactions=0;timeClock=0;keys.clear();started=true;$("start-screen").classList.add("hidden");setObjective(state.objective);if(!resume)say("MIMI","Se eu voltar a dormir agora, ainda conta como ter vivido o dia?",()=>{});}
+slotSelect.onchange=refreshSlots;$("start-new").onclick=()=>begin(false);$("start-continue").onclick=()=>begin(true);refreshSlots();requestAnimationFrame(frame);
