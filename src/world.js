@@ -1,3 +1,4 @@
+import {drawCharacter} from "./sprites.js";
 const W=320,H=180,T=16;
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 export function drawWorld(ctx,state){ctx.clearRect(0,0,W,H);rect(ctx,0,0,W,H,"#9eae86");
@@ -9,6 +10,7 @@ export function drawWorld(ctx,state){ctx.clearRect(0,0,W,H);rect(ctx,0,0,W,H,"#9
   rect(ctx,134,38,48,26,"#6c594f");rect(ctx,138,42,40,18,"#d6c7ae");
   rect(ctx,0,24,8,140,"#756d68");rect(ctx,312,24,8,140,"#756d68");
   // Marcador temporário da protagonista; não substitui o sprite final de Mimi.
+  if(drawCharacter(ctx,"mimi",state))return;
   rect(ctx,state.x-4,state.y-7,8,8,"#5c485f");rect(ctx,state.x-3,state.y-6,6,6,"#f0c5d4");rect(ctx,state.x-2,state.y+1,4,5,"#55465b");
 }
 export const bounds={width:W,height:H,tile:T};
