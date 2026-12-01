@@ -1,5 +1,5 @@
 import {initialState,saveGame,loadGame} from "./state.js";
-import {drawWorld} from "./world.js";
+import {drawWorld} from "./world.js?v=3";
 import {showDialogue} from "./dialogue.js";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
 const ui={dialogue:$("dialogue"),speaker:$("speaker"),dialogueText:$("dialogue-text"),choices:$("choices"),dialogueNext:$("dialogue-next")};
