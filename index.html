@@ -38,6 +38,11 @@
 .no-motion .decor-stars{animation:none}
 .menu-art{width:clamp(22px,5vw,48px);height:clamp(22px,5vw,48px);object-fit:contain;vertical-align:middle}
 #slot-panel .menu-art{display:block;margin:auto}
+
+#start-screen #title-actions:not(.hidden){display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:clamp(4px,0.8vw,10px);width:100%;margin:4px auto}
+#start-screen #title-actions button{width:clamp(150px,29vw,260px);min-height:clamp(28px,4vw,42px);margin:0;font-size:clamp(9px,1.35vw,14px)}
+#start-screen #title-actions button:hover:not(:disabled){filter:brightness(1.15)}
+#start-screen #title-actions.hidden{display:none!important}
 </style></head>
 <body>
   <main id="app" aria-label="Para mi amor">
