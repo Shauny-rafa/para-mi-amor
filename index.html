@@ -12,10 +12,23 @@
 #start-screen .start-card button::before,#start-screen .start-card button::after{display:none}
 #start-screen .start-card button:active{transform:translateY(3px);filter:brightness(.85)}
 #start-screen .start-card button:disabled{opacity:.5}
+
+#start-screen .start-card{width:96%;max-width:740px;gap:6px;padding:8px;overflow:auto}
+#start-screen h1{font-size:clamp(18px,5vw,52px);line-height:1.25;margin:0}
+.title-ornament{color:#f5d1ed;font-size:clamp(12px,2vw,22px);letter-spacing:10px;text-shadow:2px 2px #514060}
+#start-screen .start-card button{min-width:0;min-height:28px;font-size:clamp(8px,1.2vw,13px);letter-spacing:0;padding:6px 10px!important;margin:4px}
+#title-actions{display:flex;flex-wrap:wrap;justify-content:center}
+#slot-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:540px}
+#start-screen #slot-cards button{margin:3px;padding:6px 3px!important;white-space:pre-line;line-height:1.6;font-size:clamp(7px,1vw,11px)}
+#start-screen #slot-cards button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:2px;filter:brightness(1.2)}
+#start-screen #start-slot{display:none}
+#start-screen:has(#slot-panel:not(.hidden)) h1,#start-screen:has(#title-extra:not(.hidden)) h1{font-size:clamp(14px,3vw,30px)}
+#title-extra{background:#30283ae8;padding:8px;border:2px solid #c4b1d8;font-size:12px;line-height:1.5}
+#start-screen.no-motion .start-layer{animation:none;display:none}
 </style></head>
 <body>
   <main id="app" aria-label="Para mi amor">
-    <section id="start-screen" class="start-screen" aria-label="Tela inicial"><img src="./assets/title_background.png?v=6" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;image-rendering:pixelated"><div class="start-layer"></div><div class="start-layer near"></div><div class="start-card"><p>VESPERA</p><h1>Para mi amor</h1><div id="title-actions" class="title-actions"><button id="title-play">Jogar</button></div><div id="slot-panel" class="hidden"><label for="start-slot">Escolha sua partida</label><select id="start-slot"><option value="0">Partida 1</option><option value="1">Partida 2</option><option value="2">Partida 3</option></select><button id="start-new">Novo jogo</button><button id="start-continue">Continuar</button><button id="title-back">Voltar</button></div></div></section><header class="topbar"><span class="logo">PARA MI AMOR</span><span id="chapter-label">PRÓLOGO — A CARTA</span><button id="menu-button" aria-label="Abrir menu">☰</button></header>
+    <section id="start-screen" class="start-screen" aria-label="Tela inicial"><img src="./assets/title_background.png?v=6" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;image-rendering:pixelated"><div class="start-layer"></div><div class="start-layer near"></div><div class="start-card"><div class="title-ornament" aria-hidden="true">✦ ♥ ✦</div><h1>PARA MI<br>AMOR</h1><div id="title-actions" class="title-actions"><button id="title-play">Jogar</button><button id="title-settings">Configurações</button><button id="title-credits">Créditos</button></div><div id="slot-panel" class="hidden"><label for="start-slot">Escolha sua partida</label><div id="slot-cards" role="group" aria-label="Partidas"></div><select id="start-slot" hidden><option value="0">Partida 1</option><option value="1">Partida 2</option><option value="2">Partida 3</option></select><button id="start-new">Novo jogo</button><button id="start-continue">Continuar</button><button id="title-back">Voltar</button></div><div id="title-extra" class="hidden"><p id="extra-text"></p><label id="motion-label"><input type="checkbox" id="motion-toggle" checked> Partículas animadas</label><button id="extra-back">Voltar</button></div></div></section><header class="topbar"><span class="logo">PARA MI AMOR</span><span id="chapter-label">PRÓLOGO — A CARTA</span><button id="menu-button" aria-label="Abrir menu">☰</button></header>
     <section class="game-frame">
       <canvas id="game" width="320" height="180" aria-label="Mundo do jogo"></canvas>
       <div id="objective" class="objective">Explore seu quarto.</div>
@@ -37,6 +50,14 @@
     </nav>
     <footer><span>WASD / SETAS · E PARA INTERAGIR</span><span id="status">Vespera</span></footer>
   </main>
-  <script type="module" src="src/main.js?v=5"></script>
-</body>
+  <script type="module" src="src/main.js?v=9"></script>
+<script type="module">
+import {loadGame} from "./src/state.js";
+const $=id=>document.getElementById(id),sel=$("start-slot"),cards=$("slot-cards");
+function render(){cards.replaceChildren();for(let i=0;i<3;i++){const b=document.createElement("button"),save=loadGame(i);b.type="button";b.textContent="Partida "+(i+1)+"\n"+(save?"Dia "+save.day:"Vazia");b.setAttribute("aria-pressed",String(Number(sel.value)===i));b.onclick=()=>{sel.value=String(i);sel.dispatchEvent(new Event("change"));render()};cards.append(b)}}
+$("title-play").addEventListener("click",render);render();
+function extra(settings){$("title-actions").classList.add("hidden");$("title-extra").classList.remove("hidden");$("extra-text").textContent=settings?"Configurações visuais":"Para mi amor — uma aventura em Vespera. Arte de fundo: autoria em identificação. Fonte: Press Start 2P."; $("motion-label").hidden=!settings}
+$("title-settings").onclick=()=>extra(true);$("title-credits").onclick=()=>extra(false);$("extra-back").onclick=()=>{$("title-extra").classList.add("hidden");$("title-actions").classList.remove("hidden")};
+const motion=$("motion-toggle");try{motion.checked=localStorage.getItem("pma-motion")!=="off"}catch{}function apply(){ $("start-screen").classList.toggle("no-motion",!motion.checked);try{localStorage.setItem("pma-motion",motion.checked?"on":"off")}catch{}}motion.onchange=apply;apply();
+</script></body>
 </html>
