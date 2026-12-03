@@ -1,3 +1,4 @@
+import {raviActor} from "./ravi.js?v=1";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=2";
 import {drawCharacter} from "./sprites.js?v=3";
 const W=320,H=180,T=16;
@@ -4964,6 +4965,7 @@ export function drawWorld(ctx,state){
  const actors=[{y:state.y,draw:()=>drawMimi(ctx,state)}];
  if(state.map==="mimi_bedroom")actors.push({y:pet.y,draw:()=>drawPet(ctx)});
  for(const n of visibleNPCs(state.map))actors.push({y:n.y,draw:()=>drawNPC(ctx,n)});
+ const ravi=raviActor(state);if(ravi)actors.push({y:ravi.y,draw:()=>drawCharacter(ctx,"ravi",ravi.raised?{...ravi,y:ravi.y-12}:ravi)});
  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
  drawArchForeground(ctx,state,img);
  ctx.restore();
