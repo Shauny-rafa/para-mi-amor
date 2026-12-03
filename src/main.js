@@ -12,18 +12,44 @@ function renderTouchState(){
 }
 function clearInputs(){keys.clear();touchPointers.clear();renderTouchState()}
 function activeTouch(){return Array.from(touchPointers.values()).at(-1)?.key}
-const letter=["Para Ravenna,","Não sei se estas palavras vão chegar até você. Talvez encontrem um lugar onde ainda não nos conhecemos.","Talvez cheguem tarde demais. Ou cedo demais.","Existem coisas que o tempo consegue mudar, mas também existem coisas que continuam existindo mesmo quando esquecemos seus nomes.","Se um dia encontrar uma flor que parece se lembrar de você, não a deixe sozinha.","E se alguém perguntar por que estou escrevendo, diga apenas que algumas lembranças merecem encontrar o caminho de casa.","Eu queria ter dito isso olhando nos seus olhos.","Para mi amor, M."];
+// Documento original enviado pela autora; a imagem permanece intacta.
+const letterDialog=$("letter-document"),letterImage=$("letter-image"),letterClose=$("letter-close"),letterZoom=$("letter-zoom"),letterViewport=$("letter-viewport");
+function openLetter(){
+ if(letterDialog.open)return;
+ clearInputs();state.moving=false;
+ letterDialog.classList.remove("zoomed");
+ letterZoom.textContent="Ampliar";letterZoom.setAttribute("aria-pressed","false");
+ letterViewport.scrollTop=0;letterViewport.scrollLeft=0;
+ letterDialog.showModal();letterClose.focus({preventScroll:true});
+}
+function closeLetter(){
+ if(!letterDialog.open)return;
+ const read=letterImage.complete&&letterImage.naturalWidth>0;
+ letterDialog.close();clearInputs();
+ if(read){state.flags=state.flags||{};state.flags.letterRead=true;setObjective("Vá até a porta do quarto.");}
+}
+letterClose.addEventListener("click",closeLetter);
+letterDialog.addEventListener("cancel",e=>{e.preventDefault();closeLetter()});
+letterDialog.addEventListener("close",clearInputs);
+letterZoom.addEventListener("click",()=>{
+ const zoom=letterDialog.classList.toggle("zoomed");
+ letterZoom.textContent=zoom?"Reduzir":"Ampliar";
+ letterZoom.setAttribute("aria-pressed",String(zoom));
+ letterViewport.scrollTop=0;letterViewport.scrollLeft=0;
+});
+letterImage.addEventListener("error",()=>{$("letter-error").hidden=false;letterImage.hidden=true;letterZoom.hidden=true});
+for(const event of ["contextmenu","dragstart","selectstart"])letterDialog.addEventListener(event,e=>e.preventDefault());
 function sequence(speaker,lines,onClose=()=>{}){let i=0;const next=()=>{if(i<lines.length)say(speaker,lines[i++],next);else onClose()};next()}
 function setObjective(t){state.objective=t;$("objective").textContent=t}
 function say(speaker,text,next){showDialogue(ui,{speaker,text},next)}
 function draw(){drawWorld(ctx,state);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:state.objective;$("chapter-label").textContent=state.chapter;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
 function nearest(){const candidates=[...mapObjects(state.map)];if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>a.d-b.d)[0]}
-function interact(){if(!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){ui.dialogueNext.click();return}const o=nearest();if(!o)return;
+function interact(){if(letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){ui.dialogueNext.click();return}const o=nearest();if(!o)return;
 if(o.name==="Cuppy"){showDialogue(ui,{speaker:"CUPPY",text:"Cuppy se aproxima de Mimi.",nextLabel:"Voltar"},()=>{});for(const [label,msg] of [["Fazer carinho","Cuppy fecha os olhinhos, contente."],["Alimentar","Cuppy come um pouco da comida da sua tigela."]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{petAction();say("CUPPY",msg,()=>{})};ui.choices.append(b)}return}
 if(o.to){if(!changeMap(state,o)){say("","O mapa ainda não está disponível. Tente novamente.",()=>{});return}clearInputs();if(state.flags?.letterRead){setObjective(state.map==="mimi_bedroom"?"Explore seu quarto.":"Explore: "+mapName(state.map)+".")}else if(state.map!=="mimi_bedroom"){setObjective("Volte ao quarto e investigue a escrivaninha.")}else setObjective("Explore seu quarto.");return}
-if(o.name==="Escrivaninha"){const read=()=>sequence("CARTA",letter,()=>{state.flags=state.flags||{};state.flags.letterRead=true;setObjective("Vá até a porta do quarto.");});if(!state.flags?.letterRead)sequence("MIMI",o.lines,read);else read();return}
+if(o.name==="Escrivaninha"){if(!state.flags?.letterRead)sequence("MIMI",o.lines,openLetter);else openLetter();return}
 sequence("MIMI",o.lines); }
-function paused(){return !started||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
+function paused(){return !started||letterDialog.open||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
 function move(dt){
  state.moving=false;
  if(paused())return;
@@ -44,12 +70,12 @@ function frame(t){
  if(!paused()){timeClock+=dt;while(timeClock>=6000){timeClock-=6000;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;}}}
  move(dt);if(!paused())updatePet(dt,state);draw();requestAnimationFrame(frame);
 }
-window.addEventListener("keydown",e=>{if(!started)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
+window.addEventListener("keydown",e=>{if(letterDialog.open){if(e.key==="Escape"){e.preventDefault();if(!e.repeat)closeLetter()}else if(e.repeat&&e.key==="Enter")e.preventDefault();return}if(!started)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 window.addEventListener("blur",clearInputs);
 window.addEventListener("pagehide",clearInputs);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInputs()});
-function toggleMenu(){if(!started)return;clearInputs();$("menu").classList.toggle("hidden")}
+function toggleMenu(){if(!started||letterDialog.open)return;clearInputs();$("menu").classList.toggle("hidden")}
 $("menu-button").onclick=toggleMenu;
 $("interact-touch").onclick=interact;
 const controls=document.querySelector(".touch-controls");
