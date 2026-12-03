@@ -1250,7 +1250,7 @@ const maps={
         "x": 14,
         "y": 305,
         "r": 24,
-        "name": "Exterior da Biblioteca dos Sussurros",
+        "name": "Exterior da Biblioteca",
         "to": "library_exterior",
         "arrival": [
           320,
@@ -2493,7 +2493,7 @@ const maps={
     ]
   },
   "library_exterior": {
-    "name": "Exterior da Biblioteca dos Sussurros",
+    "name": "Exterior da Biblioteca",
     "w": 640,
     "h": 608,
     "spawn": [
@@ -2843,7 +2843,7 @@ const maps={
         "x": 320,
         "y": 349,
         "r": 26,
-        "name": "Biblioteca dos Sussurros",
+        "name": "Biblioteca",
         "to": "whisper_library",
         "arrival": [
           320,
@@ -2854,7 +2854,7 @@ const maps={
     ]
   },
   "whisper_library": {
-    "name": "Biblioteca dos Sussurros",
+    "name": "Biblioteca",
     "w": 640,
     "h": 448,
     "spawn": [
@@ -3066,7 +3066,7 @@ const maps={
         "x": 320,
         "y": 427,
         "r": 24,
-        "name": "Exterior da Biblioteca dos Sussurros",
+        "name": "Exterior da Biblioteca",
         "to": "library_exterior",
         "arrival": [
           320,

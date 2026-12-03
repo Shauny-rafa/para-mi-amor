@@ -1,9 +1,9 @@
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi} from "./ravi.js?v=3";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=3";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=16";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=9";
-import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=1";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=17";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=10";
+import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=2";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=1";
 let hintVisible=false,hintWasActive=false;
 import {showDialogue} from "./dialogue.js";
@@ -62,7 +62,7 @@ function storyObjective(){
  if(f.ravi_companion_unlocked)return "Vá ao Bosque Luminoso.";
  if(f.puzzle_pages_complete)return "Encontre Ravi no exterior da biblioteca.";
  if(f.library_intro)return "Investigue as Páginas Invisíveis.";
- if(f.chapter1_done)return "Converse com Noa na Biblioteca dos Sussurros.";
+ if(f.chapter1_done)return "Converse com Noa na Biblioteca.";
  if(f.puzzle_fountain_complete)return "Converse com Ravi no banco perto da fonte.";
  if(f.fountain_solved)return "Recolha a Flor Cristalina.";
  if(f.ravi_met)return "Investigue a Fonte das Quatro Estações com Ravi.";

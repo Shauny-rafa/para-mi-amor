@@ -16,7 +16,7 @@ export const scenes={
  echo:[[" ","Não deixa isso se perder."],["MIMI","Você ouviu?"],["RAVI","Ouvi. Mas não parecia vir de nenhum lugar."],["MIMI","Então a gente ouviu a mesma coisa."],["RAVI","Isso é... bom?"],["MIMI","É alguma coisa."]],
  agreement:[["RAVI","Mimi?"],["MIMI","Hm?"],["RAVI","Você vai mesmo tentar descobrir o que é isso?"],["MIMI","Vou tentar não ser engolida pela própria curiosidade."],["RAVI","Posso ajudar."],["MIMI","Você não conseguiu sair de uma árvore."],["RAVI","Eu consigo outras coisas."],["MIMI","Tipo?"],["RAVI","Fazer perguntas inconvenientes. E alcançar lugares altos — quando a vegetação deixa."],["MIMI","Isso pode ser útil. Uma das duas coisas."],["RAVI","Combinado, então?"]],
  replies:[["Só não suba em mais árvores.","Não prometo milagres."],["Pode ser. Não quero fazer isso sozinha.","Então você não vai."],["Ainda não confio em você.","Justo. Eu também acabei de me conhecer sob condições bem suspeitas."]],
- ending:[["RAVI","Tem uma biblioteca na cidade. Se alguém guardou histórias sobre essa fonte, deve ser lá."],["MIMI","A Biblioteca dos Sussurros."],["RAVI","O nome já é dramático. Eu gostei."]]
+ ending:[["RAVI","Tem uma biblioteca na cidade. Se alguém guardou histórias sobre essa fonte, deve ser lá."],["MIMI","A Biblioteca."],["RAVI","Então já temos para onde ir."]]
 };
 const order=["flower","sun","leaf","snow"];
 export function stepSeason(sequence,id){
