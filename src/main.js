@@ -1,6 +1,6 @@
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi} from "./ravi.js?v=2";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=2";
-import {initialState,saveGame,loadGame} from "./state.js";
+import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
 import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=13";
 import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=6";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=1";
@@ -71,9 +71,9 @@ function storyObjective(){
 function storyArrival(){
  const f=state.flags??={};
  if(state.map==="garden_of_hours"&&f.letterRead&&!f.garden_voice_heard){
-  clearInputs();beats(raviScene.arrival,()=>{f.garden_voice_heard=true;state.chapter="CAPÍTULO I — FLORES QUE SE LEMBRAM";setObjective(storyObjective());clearInputs()});return true
+  clearInputs();beats(raviScene.arrival,()=>{f.garden_voice_heard=true;state.chapter=CHAPTER_TITLES[1];setObjective(storyObjective());clearInputs()});return true
  }
- if(state.map==="whisper_library"&&f.chapter1_done&&!f.puzzle_pages_complete)state.chapter="CAPÍTULO II — ECOS DE NÓS DUAS";
+ if(state.map==="whisper_library"&&f.chapter1_done&&!f.puzzle_pages_complete)state.chapter=CHAPTER_TITLES[2];
  // C2-03 is gated by the future library puzzle; never bypass the story.
  if(state.map==="library_exterior"&&f.ravi_met&&f.puzzle_pages_complete&&!f.ravi_companion_unlocked){
   clearInputs();beats(raviScene.unlock,()=>choose("MIMI","",raviScene.unlockReplies.map(r=>r[0]),i=>beats(raviScene.unlockReplies[i][1],()=>{f.ravi_companion_unlocked=true;f.companion_unlock_reply=i;setRaviMode(state,"follow");syncRavi(state,blocked,visibleNPCs(state.map));setObjective("Vá ao Bosque Luminoso.");clearInputs()})));return true
