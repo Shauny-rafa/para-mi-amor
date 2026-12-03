@@ -1,26 +1,18 @@
 import {initialState,saveGame,loadGame} from "./state.js";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction} from "./world.js?v=5";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=6";
 import {showDialogue} from "./dialogue.js";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
 const ui={dialogue:$("dialogue"),speaker:$("speaker"),dialogueText:$("dialogue-text"),choices:$("choices"),dialogueNext:$("dialogue-next")};
-let state=initialState(),keys=new Set(),last=0,moveClock=0,timeClock=0,interactions=0;
-const objects=[
-{x:256,y:84,r:24,name:"Estante",lines:["Tantos livros. Acho que ja li todos de Guapoduo.","Até agora."]},
-{x:40,y:96,r:22,name:"Cama",lines:["Se eu voltar a dormir agora, ainda conta como ter vivido o dia?","Não me responde. Prefiro não saber."]},
-{x:160,y:60,r:22,name:"Janela",lines:["Vespera está tranquila hoje.","É exatamente quando uma coisa absurda resolve acontecer."]},
-{x:256,y:124,r:22,name:"Escrivaninha",lines:["Pera. Aquilo estava na mesa?","Uma carta."]},
-{x:105,y:86,r:20,name:"Guarda-roupa",lines:["Minhas roupas estão aqui."]},
-{x:55,y:133,r:17,name:"Poltrona",lines:["Meu cantinho de leitura."]},
-{x:160,y:168,r:15,name:"Porta",lines:[]}];
+let state=safePosition(initialState()),keys=new Set(),last=0,moveClock=0,timeClock=0,interactions=0;
 const letter=["Para Ravenna,","Não sei se estas palavras vão chegar até você. Talvez encontrem um lugar onde ainda não nos conhecemos.","Talvez cheguem tarde demais. Ou cedo demais.","Existem coisas que o tempo consegue mudar, mas também existem coisas que continuam existindo mesmo quando esquecemos seus nomes.","Se um dia encontrar uma flor que parece se lembrar de você, não a deixe sozinha.","E se alguém perguntar por que estou escrevendo, diga apenas que algumas lembranças merecem encontrar o caminho de casa.","Eu queria ter dito isso olhando nos seus olhos.","Para mi amor, M."];
 function sequence(speaker,lines,onClose=()=>{}){let i=0;const next=()=>{if(i<lines.length)say(speaker,lines[i++],next);else onClose()};next()}
 function setObjective(t){state.objective=t;$("objective").textContent=t}
 function say(speaker,text,next){showDialogue(ui,{speaker,text},next)}
-function draw(){drawWorld(ctx,state);$("chapter-label").textContent=state.chapter;$("status").textContent="Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
-function nearest(){return [...objects,{...petPosition(),r:18,name:"Cuppy"}].map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>a.d-b.d)[0]}
+function draw(){drawWorld(ctx,state);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":"INTERAGIR";$("chapter-label").textContent=state.chapter;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
+function nearest(){const candidates=[...mapObjects(state.map)];if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>a.d-b.d)[0]}
 function interact(){if(!started)return;if(!ui.dialogue.classList.contains("hidden")){ui.dialogueNext.click();return}const o=nearest();if(!o)return;
 if(o.name==="Cuppy"){showDialogue(ui,{speaker:"CUPPY",text:"Cuppy se aproxima de Mimi.",nextLabel:"Voltar"},()=>{});for(const [label,msg] of [["Fazer carinho","Cuppy fecha os olhinhos, contente."],["Alimentar","Cuppy come um pouco da comida da sua tigela."]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{petAction();say("CUPPY",msg,()=>{})};ui.choices.append(b)}return}
-if(o.name==="Porta"){say("","A sala ainda não está disponível nesta versão.",()=>{});return}
+if(o.to){if(!changeMap(state,o)){say("","O mapa ainda não está disponível. Tente novamente.",()=>{});return}keys.clear();if(state.flags?.letterRead){setObjective(state.map==="mimi_bedroom"?"Explore seu quarto.":state.map==="mimi_home_main"?"Explore a sala e a cozinha.":"Explore o jardim da Mimi.")}else if(state.map!=="mimi_bedroom"){setObjective("Volte ao quarto e investigue a escrivaninha.")}else setObjective("Explore seu quarto.");return}
 if(o.name==="Escrivaninha"){const read=()=>sequence("CARTA",letter,()=>{state.flags=state.flags||{};state.flags.letterRead=true;setObjective("Vá até a porta do quarto.");});if(!state.flags?.letterRead)sequence("MIMI",o.lines,read);else read();return}
 sequence("MIMI",o.lines); }
 function paused(){return !started||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
@@ -34,8 +26,8 @@ function move(dt){
  else if(keys.has("ArrowRight")||keys.has("d"))dx=1;
  if(!dx&&!dy)return;
  state.facing=dy<0?"up":dy>0?"down":dx<0?"left":"right";
- const nx=Math.max(16,Math.min(304,state.x+dx*dt*0.045)),ny=Math.max(53,Math.min(168,state.y+dy*dt*0.045));
- if(!blocked(nx,ny)){state.x=nx;state.y=ny;state.moving=true;}
+ const nx=state.x+dx*dt*0.045,ny=state.y+dy*dt*0.045;
+ if(!blocked(nx,ny,3,state.map)){state.x=nx;state.y=ny;state.moving=true;}
 }
 function frame(t){
  const dt=Math.min(40,t-last||16);last=t;
