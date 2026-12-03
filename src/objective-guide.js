@@ -1,6 +1,7 @@
 // Seta de objetivo: sem mapa, sem minimapa e sem alterar os controles.
-import {mapObjects,blocked} from "./world.js?v=12";
-import {meeting,raviActor} from "./ravi.js?v=1";
+import {mapObjects,blocked} from "./world.js?v=13";
+import {meeting,raviActor} from "./ravi.js?v=2";
+import {FOUNTAIN,FLOWER,BENCH} from "./fountain.js?v=1";
 function nextExit(from,to,objects){
  if(from===to)return null;
  const seen=new Set([from]),queue=[{map:from,first:null}];
@@ -20,8 +21,11 @@ function objectiveTarget(state,objects,meeting,ravi){
  if(!f.letterRead){destination="mimi_bedroom";point=()=>objects(destination).find(o=>o.name==="Escrivaninha")}
  else if(f.ravi_companion_unlocked){destination="glowwood_forest";point=()=>null}
  else if(f.puzzle_pages_complete){destination="library_exterior";point=()=>null}
+ else if(f.chapter1_done){destination="whisper_library";point=()=>null}
+ else if(f.puzzle_fountain_complete){destination="garden_of_hours";point=()=>BENCH}
+ else if(f.fountain_solved){destination="garden_of_hours";point=()=>FLOWER}
  else if(!f.ravi_met){destination="garden_of_hours";point=()=>f.garden_voice_heard?{x:ravi?.x??meeting.x,y:ravi?.y??meeting.y,r:30}:null}
- else {destination="garden_of_hours";point=()=>({x:416,y:324,r:44})}
+ else {destination="garden_of_hours";point=()=>FOUNTAIN}
  return state.map===destination?point():nextExit(state.map,destination,objects);
 }
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -85,6 +89,9 @@ function objectiveStage(flags={}){
  if(!flags.letterRead)return {key:"letter",destination:"mimi_bedroom"};
  if(flags.ravi_companion_unlocked)return {key:"forest",destination:"glowwood_forest"};
  if(flags.puzzle_pages_complete)return {key:"companion",destination:"library_exterior"};
+ if(flags.chapter1_done)return {key:"library",destination:"whisper_library"};
+ if(flags.puzzle_fountain_complete)return {key:"bench",destination:"garden_of_hours"};
+ if(flags.fountain_solved)return {key:"flower",destination:"garden_of_hours"};
  if(flags.ravi_met)return {key:"fountain",destination:"garden_of_hours"};
  return {key:flags.ravi_tree_asked?"rescue":flags.garden_voice_heard?"meeting":"garden",destination:"garden_of_hours"};
 }

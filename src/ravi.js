@@ -25,7 +25,11 @@ export function syncRavi(state,blocked,others=[]){
   return;
  }
  if(state.map!==meeting.map||!f.letterRead){actor=null;return}
- if(actor?.map!==state.map)actor=make(state.map,meeting.x,f.ravi_met?meeting.landingY:meeting.y);
+ if(actor?.map!==state.map){
+  if(f.puzzle_fountain_complete)actor=make(state.map,303,270);
+  else if(f.fountain_intro||f.fountain_solved)actor=make(state.map,400,290);
+  else actor=make(state.map,meeting.x,f.ravi_met?meeting.landingY:meeting.y);
+ }
  actor.moving=false;actor.raised=!f.ravi_met;
 }
 export function startRescue(){if(actor){rescueTime=1;actor.raised=false}}

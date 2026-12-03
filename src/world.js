@@ -1,4 +1,4 @@
-import {raviActor} from "./ravi.js?v=1";
+import {raviActor} from "./ravi.js?v=2";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=2";
 import {drawCharacter} from "./sprites.js?v=3";
 const W=320,H=180,T=16;

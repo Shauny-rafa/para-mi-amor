@@ -1,8 +1,9 @@
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi} from "./ravi.js?v=1";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi} from "./ravi.js?v=2";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=2";
 import {initialState,saveGame,loadGame} from "./state.js";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=12";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=3";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=13";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=4";
+import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=1";
 let hintVisible=false,hintWasActive=false;
 import {showDialogue} from "./dialogue.js";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
@@ -44,7 +45,8 @@ letterZoom.addEventListener("click",()=>{
 letterImage.addEventListener("error",()=>{$("letter-error").hidden=false;letterImage.hidden=true;letterZoom.hidden=true});
 for(const event of ["contextmenu","dragstart","selectstart"])letterDialog.addEventListener(event,e=>e.preventDefault());
 function sequence(speaker,lines,onClose=()=>{}){let i=0;const next=()=>{if(i<lines.length)say(speaker,lines[i++],next);else onClose()};next()}
-let rescueBusy=false;
+let rescueBusy=false,fountainBusy=false,fountainWalk=null,fountainEffect=0;
+const fountainUI=createFountainPuzzle();
 function beats(lines,done=()=>{}){let i=0;const next=()=>{if(i>=lines.length){done();return}const [speaker,text]=lines[i++];say(speaker,text,next)};next()}
 function choose(speaker,text,options,onPick){
  showDialogue(ui,{speaker,text},()=>{});ui.dialogueNext.disabled=true;
@@ -56,7 +58,12 @@ function choose(speaker,text,options,onPick){
 function storyObjective(){
  const f=state.flags||{};
  if(!f.letterRead)return state.map==="mimi_bedroom"?"Explore seu quarto.":"Volte ao quarto e investigue a escrivaninha.";
- if(f.ravi_met)return "Investigue a Fonte das Quatro Estações.";
+ if(f.ravi_companion_unlocked)return "Vá ao Bosque Luminoso.";
+ if(f.puzzle_pages_complete)return "Encontre Ravi no exterior da biblioteca.";
+ if(f.chapter1_done)return "Procure registros sobre a fonte na Biblioteca dos Sussurros.";
+ if(f.puzzle_fountain_complete)return "Converse com Ravi no banco perto da fonte.";
+ if(f.fountain_solved)return "Recolha a Flor Cristalina.";
+ if(f.ravi_met)return "Investigue a Fonte das Quatro Estações com Ravi.";
  if(f.ravi_tree_asked)return "Solte a trepadeira que prende a asa da garota.";
  if(f.garden_voice_heard)return "Investigue o barulho perto da árvore.";
  return "Vá ao Jardim das Horas, passando pela Praça das Lanternas.";
@@ -66,6 +73,7 @@ function storyArrival(){
  if(state.map==="garden_of_hours"&&f.letterRead&&!f.garden_voice_heard){
   clearInputs();beats(raviScene.arrival,()=>{f.garden_voice_heard=true;state.chapter="CAPÍTULO I — FLORES QUE SE LEMBRAM";setObjective(storyObjective());clearInputs()});return true
  }
+ if(state.map==="whisper_library"&&f.chapter1_done&&!f.puzzle_pages_complete)state.chapter="CAPÍTULO II — ECOS DE NÓS DUAS";
  // C2-03 is gated by the future library puzzle; never bypass the story.
  if(state.map==="library_exterior"&&f.ravi_met&&f.puzzle_pages_complete&&!f.ravi_companion_unlocked){
   clearInputs();beats(raviScene.unlock,()=>choose("MIMI","",raviScene.unlockReplies.map(r=>r[0]),i=>beats(raviScene.unlockReplies[i][1],()=>{f.ravi_companion_unlocked=true;f.companion_unlock_reply=i;setRaviMode(state,"follow");syncRavi(state,blocked,visibleNPCs(state.map));setObjective("Vá ao Bosque Luminoso.");clearInputs()})));return true
@@ -78,15 +86,73 @@ function talkRavi(){
   if(f.ravi_tree_asked){rescueBusy=true;startRescue();return}
   beats(raviScene.meeting,()=>choose("MIMI","",raviScene.replies.map(r=>r[0]),i=>beats([...raviScene.replies[i][1],["RAVI","Tá, tá. Uma mãozinha?"]],()=>{f.meeting_reply=i;f.ravi_tree_asked=true;setObjective(storyObjective());clearInputs()})));return
  }
- if(!f.ravi_companion_unlocked){say("RAVI","Tá. Agora fiquei preocupada também.",clearInputs);return}
+ if(!f.ravi_companion_unlocked){if(f.puzzle_fountain_complete&&!f.chapter1_done){finishChapterOne();return}say("RAVI",f.chapter1_done?"A gente precisa descobrir o que a biblioteca sabe sobre a fonte.":f.fountain_solved?"Olha, a flor!":"Tá. Agora fiquei preocupada também.",clearInputs);return}
  const mode=state.raviMode||"dismiss",options=mode==="follow"?["Espera aqui","Até depois"]:mode==="wait"?["Vamos continuar","Até depois"]:["Vamos juntas?","Até depois"];
  choose("RAVI","",options,i=>{setRaviMode(state,i===1?"dismiss":mode==="follow"?"wait":"follow");syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()})
 }
+
+function walkRaviForScene(points,done){
+ const a=raviActor(state);clearInputs();if(!a){done();return}
+ fountainBusy=true;fountainWalk={points:[...points],done};
+}
+function tickFountainWalk(dt){
+ if(!fountainWalk)return;
+ const a=raviActor(state),p=fountainWalk.points[0];
+ if(!a||!p){const done=fountainWalk.done;fountainWalk=null;fountainBusy=false;if(a)a.moving=false;done();return}
+ const dx=p[0]-a.x,dy=p[1]-a.y,d=Math.hypot(dx,dy),step=dt*.10;
+ if(d<=step){a.x=p[0];a.y=p[1];fountainWalk.points.shift();return}
+ a.x+=dx/d*step;a.y+=dy/d*step;a.facing=Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up";a.moving=true;
+}
+function openFountain(){
+ clearInputs();fountainUI.show(()=>{
+  clearInputs();state.flags.fountain_solved=true;fountainEffect=1600;fountainBusy=true;
+  setObjective(storyObjective());
+ },clearInputs);
+}
+function collectCrystalFlower(){
+ if(!state.flags.fountain_solved||state.flags.puzzle_fountain_complete)return;
+ beats(fountainScenes.echo,()=>{
+  const f=state.flags;f.puzzle_fountain_complete=true;
+  const add=(a,item)=>{if(!a.includes(item))a.push(item)};
+  state.inventory??={};add(state.inventory.special??=[],"crystal_flower");
+  add(state.memories??=[],"crystal_flower");add(state.evidence??=[],"water_echo");add(state.gallery??=[],"fountain_awakens");
+  state.journal??={};add(state.journal.discoveries??=[],"Ecos de lembranças — reflexo de duas pessoas na Fonte das Quatro Estações.");
+  setObjective(storyObjective());saveGame(state);
+  say("DESCOBERTA","Flor Cristalina obtida · Fonte resolvida · Caso atualizado",()=>{
+   walkRaviForScene([[400,270],[333,270],[303,270]],()=>{clearInputs();saveGame(state)});
+  });
+ });
+}
+function finishChapterOne(){
+ if(!state.flags.puzzle_fountain_complete||state.flags.chapter1_done)return;
+ beats(fountainScenes.agreement,()=>choose("MIMI","",fountainScenes.replies.map(r=>r[0]),i=>{
+  state.flags.investigate_together_reply=i;
+  beats([["RAVI",fountainScenes.replies[i][1]],...fountainScenes.ending],()=>{
+   state.flags.chapter1_done=true;state.journal??={};state.journal.hypothesis="Ecos de lembranças";
+   setObjective(storyObjective());clearInputs();saveGame(state);
+  });
+ }));
+}
+function interactFountainObject(o){
+ const f=state.flags??={};
+ clearInputs();
+ if(o.story==="flower"){collectCrystalFlower();return}
+ if(o.story==="bench"){finishChapterOne();return}
+ if(!f.ravi_met){say("MIMI","Uma asa presa, galhos quebrados… acho melhor falar com aquela garota primeiro.",clearInputs);return}
+ if(f.puzzle_fountain_complete){say("MIMI","A fonte está tranquila agora.",clearInputs);return}
+ if(f.fountain_solved){say("MIMI","A flor caiu perto da fonte.",clearInputs);return}
+ if(f.fountain_intro){openFountain();return}
+ walkRaviForScene([[333,270],[400,270],[400,290]],()=>{
+  beats(fountainScenes.intro,()=>{f.fountain_intro=true;openFountain()});
+ });
+}
+
 function setObjective(t){state.objective=t;$("objective").textContent=t}
 function say(speaker,text,next){showDialogue(ui,{speaker,text},next)}
-function draw(){const camera=drawWorld(ctx,state);if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi?"Interagir: "+o.name:state.objective;$("chapter-label").textContent=state.chapter;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
-function nearest(){const candidates=[...mapObjects(state.map),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>a.d-b.d)[0]}
-function interact(){if(rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o)return;
+function draw(){const camera=drawWorld(ctx,state);if(camera)drawFountainDetails(ctx,state,camera,fountainEffect);if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi?"Interagir: "+o.name:state.objective;$("chapter-label").textContent=state.chapter;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
+function nearest(){const candidates=[...fountainObjects(state),...mapObjects(state.map),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>a.d-b.d)[0]}
+function interact(){if(fountainBusy||fountainUI.open||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o)return;
+if(o.story){interactFountainObject(o);return}
 if(o.ravi){talkRavi();return}
 if(o.npc){const n=talkNPC(o.npc,state);if(n){clearInputs();state.moving=false;sequence(n.name.toUpperCase(),n.lines,clearInputs)}return}
 if(o.name==="Cuppy"){showDialogue(ui,{speaker:"CUPPY",text:"Cuppy se aproxima de Mimi.",nextLabel:"Voltar"},()=>{});for(const [label,msg] of [["Fazer carinho","Cuppy fecha os olhinhos, contente."],["Alimentar","Cuppy come um pouco da comida da sua tigela."]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{petAction();say("CUPPY",msg,()=>{})};ui.choices.append(b)}return}
@@ -96,7 +162,7 @@ if(o.to){
 }
 if(o.name==="Escrivaninha"){if(!state.flags?.letterRead)sequence("MIMI",o.lines,openLetter);else openLetter();return}
 sequence("MIMI",o.lines); }
-function paused(){return rescueBusy||!started||letterDialog.open||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
+function paused(){return fountainBusy||fountainUI.open||rescueBusy||!started||letterDialog.open||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
 function move(dt){
  state.moving=false;
  if(paused())return;
@@ -116,18 +182,20 @@ function frame(t){
  const hintDt=last?Math.min(1000,Math.max(0,t-last)):0;
  const dt=Math.min(40,t-last||16);last=t;
  if(!paused()){timeClock+=dt;while(timeClock>=6000){timeClock-=6000;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;}}}
+ if(fountainWalk)tickFountainWalk(dt);
+ if(fountainEffect>0){fountainEffect=Math.max(0,fountainEffect-dt);if(!fountainEffect){fountainBusy=false;beats(fountainScenes.reflection,()=>{setObjective(storyObjective());clearInputs()})}}
  if(rescueBusy&&tickRescue(dt)){rescueBusy=false;beats(raviScene.rescue,()=>{state.flags.ravi_met=true;setObjective(storyObjective());syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()})}
  if(!paused())updateNPCs(dt,state,blocked);move(dt);if(!paused()){updatePet(dt,state);updateRavi(dt,state,blocked,visibleNPCs(state.map));storyArrival()}
  const hintActive=!paused()&&!document.hidden;
  if(hintActive)hintVisible=updateObjectiveHint(state,hintWasActive?hintDt:0);
  hintWasActive=hintActive;draw();requestAnimationFrame(frame);
 }
-window.addEventListener("keydown",e=>{if(letterDialog.open){if(e.key==="Escape"){e.preventDefault();if(!e.repeat)closeLetter()}else if(e.repeat&&e.key==="Enter")e.preventDefault();return}if(!started)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
+window.addEventListener("keydown",e=>{if(fountainUI.open)return;if(letterDialog.open){if(e.key==="Escape"){e.preventDefault();if(!e.repeat)closeLetter()}else if(e.repeat&&e.key==="Enter")e.preventDefault();return}if(!started)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 window.addEventListener("blur",clearInputs);
 window.addEventListener("pagehide",clearInputs);
 document.addEventListener("visibilitychange",()=>{hintWasActive=false;if(document.hidden)clearInputs()});
-function toggleMenu(){if(!started||letterDialog.open||rescueBusy||!ui.dialogue.classList.contains("hidden")&&$("menu").classList.contains("hidden"))return;clearInputs();$("menu").classList.toggle("hidden")}
+function toggleMenu(){if(!started||fountainBusy||fountainUI.open||letterDialog.open||rescueBusy||!ui.dialogue.classList.contains("hidden")&&$("menu").classList.contains("hidden"))return;clearInputs();$("menu").classList.toggle("hidden")}
 $("menu-button").onclick=toggleMenu;
 $("interact-touch").onclick=interact;
 const controls=document.querySelector(".touch-controls");
