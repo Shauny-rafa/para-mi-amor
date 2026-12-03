@@ -1,6 +1,6 @@
 import {raviActor} from "./ravi.js?v=2";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=2";
-import {drawCharacter} from "./sprites.js?v=3";
+import {drawCharacter} from "./sprites.js?v=4";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
 const maps={
@@ -4957,7 +4957,9 @@ function drawArchForeground(ctx,state,img){
  ctx.save();ctx.clip(archPath(state.map));ctx.drawImage(img,x,y,w,h,x,y,w,h);ctx.restore();
 }
 export function drawWorld(ctx,state){
- const W=ctx.canvas.width,H=ctx.canvas.height;
+ // Renderiza 3 pixels por unidade lógica, preservando câmera e colisões.
+ const W=ctx.canvas.width/3,H=ctx.canvas.height/3;
+ ctx.setTransform(3,0,0,3,0,0);
  const m=mapOf(state.map),img=images[state.map]||images.mimi_bedroom;
  const cx=Math.round(Math.max(0,Math.min(m.w-W,state.x-W/2))),cy=Math.round(Math.max(0,Math.min(m.h-H,state.y-10-H/2)));
  ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);ctx.fillStyle="#392e30";ctx.fillRect(0,0,W,H);
@@ -4969,5 +4971,5 @@ export function drawWorld(ctx,state){
  const ravi=raviActor(state);if(ravi)actors.push({y:ravi.y,draw:()=>drawCharacter(ctx,"ravi",ravi.raised?{...ravi,y:ravi.y-12}:ravi)});
  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
  drawArchForeground(ctx,state,img);
- ctx.restore();return {cx,cy};
+ ctx.restore();return {cx,cy,width:W,height:H};
 }
