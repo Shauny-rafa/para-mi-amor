@@ -558,18 +558,6 @@ const maps={
         62
       ],
       [
-        478,
-        123,
-        17,
-        70
-      ],
-      [
-        529,
-        123,
-        17,
-        70
-      ],
-      [
         434,
         119,
         30,
@@ -664,6 +652,18 @@ const maps={
         73,
         21,
         23
+      ],
+      [
+        480,
+        173,
+        14,
+        17
+      ],
+      [
+        529,
+        173,
+        15,
+        17
       ]
     ],
     "objects": [
@@ -851,18 +851,6 @@ const maps={
         665,
         120,
         24
-      ],
-      [
-        459,
-        430,
-        15,
-        40
-      ],
-      [
-        512,
-        430,
-        15,
-        40
       ],
       [
         420,
@@ -1121,6 +1109,18 @@ const maps={
         655,
         22,
         21
+      ],
+      [
+        461,
+        452,
+        14,
+        18
+      ],
+      [
+        510,
+        452,
+        15,
+        18
       ]
     ],
     "objects": [
@@ -3448,16 +3448,16 @@ const maps={
         38
       ],
       [
-        371,
-        130,
-        20,
-        60
+        373,
+        168,
+        21,
+        22
       ],
       [
-        441,
-        130,
+        440,
+        168,
         20,
-        60
+        22
       ]
     ],
     "objects": [
@@ -4596,6 +4596,28 @@ function drawPet(ctx){
  if(pet.heart>0){ctx.fillStyle="#d87899";const x=Math.round(pet.x)-3,y=Math.round(pet.y)-25;ctx.fillRect(x,y,2,2);ctx.fillRect(x+4,y,2,2);ctx.fillRect(x,y+2,6,2);ctx.fillRect(x+1,y+4,4,1);ctx.fillRect(x+2,y+5,2,1)}
 }
 function drawMimi(ctx,state){if(!drawCharacter(ctx,"mimi",state)){ctx.fillStyle="#5c485f";ctx.fillRect(state.x-4,state.y-12,8,12)}}
+// Máscaras extraídas das camadas originais: os arcos passam à frente de
+// Mimi quando ela está atrás dos pilares, sem modificar os mapas PNG.
+const archMasks={"hydrangea_district":{"box":[459,390,68,80],"mask":"IgNABD8FPwU/BT8GMgUDDC8YKxwBBRsCBSIbAwQiGwQBJQIDFi4UMBMxEjETFQEHAhITMhIyAwMMMwEECAMCNwg8CDwIQAU/Bj4GPQcZBB8IGAYDAhcHFBMVBxYTEwcYFRAHGBYPBxgZDAoNAQQcDAYQIg0FECIOBA8jDgUOJA0GDSULCAwlDAcMJgwGDCYMBgsoCwYNJQwHDCQMCAwjDgYNIw4GDyEOBg8hDgcOIgsKDCMLCQwkDAcMJQ0GCycMBgsoCwYLJwwGDSULCA0kDAgMJQsJCyULCQolDAkJJQoMCyMKCg4iDAcQIA4GECAOBhAgDgYOIg4GDiIPBQ4iEAQOIhAEDiIQBA4iDgYOIg4GDiIOBg4iDgYOIg4HDCQMOgIM"},"mimi_garden":{"box":[478,108,67,82],"mask":"JAw3AwYDNAM/BD4FPgU+BT4GMQUDDC4YKhwBBRoCBSIaAwQiGgQBJQIDFS4TMBIxETESFQEHAhISMhEyAwMLMwEEBwMCNwc8BzwHQAQ/BT4FPQYZBB8HGAYDAhcGFBMVBhYTEwYYFRAGGBYPBhgZDAkNAQQcDAYPIg0FDyIOBA4jDgQOJA0FDSULBwwlDAYMJgwFDCYMBQsoCwUNJQwGDCQMBwwjDgUNIw4FDyEOBQ8hDgYOIgsJDCMLCAwkDAYMJQ0FCycMBQsoCwULJwwFDSULBw0kDAcMJQsICyULCAolDAgJJQoLCyMKCQ4iDAYQIA4FECAOBRAgDgUOIg4FDiIPBA4iEAMOIhADDiIQAw4iDgUOIg4FDiIOBQ4iDgUOIg4GDCQMOQIM"},"glowwood_forest":{"box":[371,84,90,106],"mask":"LAVTB1MHUwdTB1MIUghCBwQQPiA6IDgmAgciAgcvIgQFLyIEBS8iBQEzAwQbPxhCGEIXQxZCGBwCCQMYGBwCCQMYGEQWRAQEDkUBBg5FAQYIBANLCFIIUghSCFYFVQVVB1MHUwciBSsIIgUrCCEIBAMfBxsaHQYeGhoIHhoaByEcFgchHhQHISIQByEiEAsSAQYmEAcULxIFFC8SBRQvEwQTMBMEEzESBBMxEgUSMw8IEDMQBxA0EAYQNBAGEDQQBg82DwYRMxAGETMQBxAyEAgQMBMHEDATBhEwEwYULRMGFC0TBhQtEwcTLw8KETAPCRAyEAgQMhAHEDMRBg81EAYPNg8GDzYPBg81EAYRMw8IEjEQBxIxEAgRMg8KDzIPCg8yDwoNMxAKDDMNDg8wDQ4PMA0LEy8QBxYrEwYWKxMGFisTBhYrEwYTLhMGEy4VBBMuFQQTLhYDEy4WAxMuFgMTLhYDEy4TBhMuEwYTLhMGEy4TBhMuEwYTLhMGEy4TBxAyEAQ="}};
+const archPaths=new Map();
+function archPath(id){
+ if(archPaths.has(id))return archPaths.get(id);
+ const a=archMasks[id],[x,y,w,h]=a.box,p=new Path2D();
+ const bytes=atob(a.mask);let cursor=0,value=0,shift=0,ink=false;
+ for(let i=0;i<bytes.length;i++){
+  const b=bytes.charCodeAt(i);value+=(b&127)*2**shift;
+  if(b&128){shift+=7;continue}
+  if(ink){let pos=cursor,left=value;while(left>0){const col=pos%w,len=Math.min(left,w-col);p.rect(x+col,y+Math.floor(pos/w),len,1);pos+=len;left-=len}}
+  cursor+=value;value=0;shift=0;ink=!ink;
+ }
+ archPaths.set(id,p);return p;
+}
+function drawArchForeground(ctx,state,img){
+ const a=archMasks[state.map];if(!a)return;
+ const [x,y,w,h]=a.box;
+ if(state.x+16<=x||state.x-16>=x+w||state.y<=y||state.y>y+h)return;
+ ctx.save();ctx.clip(archPath(state.map));ctx.drawImage(img,x,y,w,h,x,y,w,h);ctx.restore();
+}
 export function drawWorld(ctx,state){
  const m=mapOf(state.map),img=images[state.map]||images.mimi_bedroom;
  const cx=Math.round(Math.max(0,Math.min(m.w-W,state.x-W/2))),cy=Math.round(Math.max(0,Math.min(m.h-H,state.y-H/2)));
@@ -4603,5 +4625,6 @@ export function drawWorld(ctx,state){
  if(!img.complete||img.naturalWidth!==m.w||img.naturalHeight!==m.h){ctx.fillStyle="#eee0ed";ctx.font="10px monospace";ctx.fillText(img.complete?"Não foi possível carregar o mapa.":"Carregando mapa...",12,90);return}
  ctx.save();ctx.translate(-cx,-cy);ctx.drawImage(img,0,0);
  if(state.map==="mimi_bedroom"){if(state.y<pet.y){drawMimi(ctx,state);drawPet(ctx)}else{drawPet(ctx);drawMimi(ctx,state)}}else drawMimi(ctx,state);
+ drawArchForeground(ctx,state,img);
  ctx.restore();
 }
