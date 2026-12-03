@@ -80,6 +80,56 @@ function waypoint(state,target){
  }
  return best||target;
 }
+// Ajuda opcional: 300 segundos de jogo ativo sem progresso.
+function objectiveStage(flags={}){
+ if(!flags.letterRead)return {key:"letter",destination:"mimi_bedroom"};
+ if(flags.ravi_companion_unlocked)return {key:"forest",destination:"glowwood_forest"};
+ if(flags.puzzle_pages_complete)return {key:"companion",destination:"library_exterior"};
+ if(flags.ravi_met)return {key:"fountain",destination:"garden_of_hours"};
+ return {key:flags.ravi_tree_asked?"rescue":flags.garden_voice_heard?"meeting":"garden",destination:"garden_of_hours"};
+}
+function mapDistance(from,destination,objects){
+ const queue=[[from,0]],seen=new Set([from]);
+ for(let i=0;i<queue.length;i++){
+  const [map,steps]=queue[i];
+  if(map===destination)return steps;
+  for(const door of objects(map))if(door.to&&!seen.has(door.to)){seen.add(door.to);queue.push([door.to,steps+1])}
+ }
+ return Infinity;
+}
+function createHintTimer(delay=300000){
+ let key=null,closestHops=Infinity,bestMap=null,bestDistance=Infinity,elapsed=0,visible=false;
+ function reset(){key=null;closestHops=Infinity;bestMap=null;bestDistance=Infinity;elapsed=0;visible=false}
+ function update({stage,map,hops,distance,reached,dt}){
+  if(key!==stage){reset();key=stage}
+  if(reached){reset();key=stage;return false}
+  if(visible)return true;
+  if(bestMap===null||hops<closestHops){
+   closestHops=hops;bestMap=map;bestDistance=distance;elapsed=0;return false;
+  }
+  // Só conta progresso real: nova rota mais próxima ou novo recorde de aproximação.
+  if(hops===closestHops&&map===bestMap&&distance<=bestDistance-12){
+   bestDistance=distance;elapsed=0;return false;
+  }
+  elapsed+=Math.max(0,dt);
+  if(elapsed>=delay)visible=true;
+  return visible;
+ }
+ return {reset,update};
+}
+const hintTimer=createHintTimer(300000);
+let hintRoute=null;
+export function resetObjectiveHint(){hintTimer.reset();hintRoute=null;cache=null}
+export function updateObjectiveHint(state,dt){
+ const stage=objectiveStage(state.flags||{});
+ const target=objectiveTarget(state,mapObjects,meeting,raviActor(state));
+ if(!target){resetObjectiveHint();return false}
+ const routeKey=state.map+":"+stage.destination;
+ if(!hintRoute||hintRoute.key!==routeKey)hintRoute={key:routeKey,hops:mapDistance(state.map,stage.destination,mapObjects)};
+ const d=distance(state,target);
+ return hintTimer.update({stage:stage.key,map:state.map,hops:hintRoute.hops,distance:d,reached:state.map===stage.destination&&d<=(target.r||24),dt});
+}
+
 export function drawObjectiveArrow(ctx,state,camera){
  const target=objectiveTarget(state,mapObjects,meeting,raviActor(state));
  if(!target){cache=null;return}
