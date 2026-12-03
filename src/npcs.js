@@ -314,7 +314,8 @@ export function syncNPCs(state,blocked){
  const min=state.minute;
  for(const d of definitions){
   const storyNoa=d.id==="noa"&&state.map==="whisper_library"&&state.flags?.chapter1_done&&!state.flags?.puzzle_pages_complete;
-  const active=d.map===state.map&&(storyNoa||min>=d.start&&min<d.end)&&ready(d.id);
+  const storyAsteria=d.id==="asteria"&&state.map==="star_hill"&&state.flags?.lake_conversation_done&&!state.flags?.hill_intro;
+  const active=d.map===state.map&&(storyNoa||storyAsteria||min>=d.start&&min<d.end)&&ready(d.id);
   if(!active){actors.delete(d.id);continue}
   if(actors.has(d.id))continue;
   // Do not spawn over Mimi or another NPC; try another point on the same patrol.
@@ -338,7 +339,7 @@ export function updateNPCs(dt,state,blocked){
  const all=visibleNPCs(state.map);
  for(const n of all){
   n.moving=false;
-  if(n.id==="noa"&&state.flags?.chapter1_done&&!state.flags?.puzzle_pages_complete)continue;
+  if(n.id==="noa"&&state.flags?.chapter1_done&&!state.flags?.puzzle_pages_complete||n.id==="asteria"&&state.flags?.lake_conversation_done&&!state.flags?.hill_intro)continue;
   if(n.wait>0){n.wait-=dt;continue}
   const [tx,ty]=n.route[n.next],dx=tx-n.x,dy=ty-n.y;
   if(Math.hypot(dx,dy)<.25){n.x=tx;n.y=ty;n.next=(n.next+1)%n.route.length;n.wait=(state.minute>=1080?3500:1800)+(n.id.length%4)*550;continue}

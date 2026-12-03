@@ -1,5 +1,5 @@
 import {raviActor} from "./ravi.js?v=8";
-import {visibleNPCs,drawNPC} from "./npcs.js?v=3";
+import {visibleNPCs,drawNPC} from "./npcs.js?v=4";
 import {drawCharacter} from "./sprites.js?v=4";
 import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=2";
 const W=320,H=180,T=16;
