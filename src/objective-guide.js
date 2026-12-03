@@ -91,6 +91,7 @@ export function drawObjectiveArrow(ctx,state,camera){
  if(near){x=target.x-camera.cx;y=target.y-camera.cy-23;angle=Math.PI/2}
  x=Math.max(12,Math.min(w-12,x));y=Math.max(29,Math.min(h-12,y));
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(angle);
+ ctx.scale(0.65,0.65);
  ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-5,-6);ctx.lineTo(-2,-2);
  ctx.lineTo(-9,-2);ctx.lineTo(-9,2);ctx.lineTo(-2,2);ctx.lineTo(-5,6);ctx.closePath();
  ctx.lineJoin="round";ctx.strokeStyle="#30243d";ctx.lineWidth=3;ctx.stroke();
