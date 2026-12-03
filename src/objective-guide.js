@@ -1,5 +1,5 @@
 // Seta de objetivo: sem mapa, sem minimapa e sem alterar os controles.
-import {mapObjects,blocked} from "./world.js?v=15";
+import {mapObjects,blocked} from "./world.js?v=14";
 import {meeting,raviActor} from "./ravi.js?v=2";
 import {FOUNTAIN,FLOWER,BENCH} from "./fountain.js?v=1";
 function nextExit(from,to,objects){
@@ -117,7 +117,7 @@ export function updateObjectiveHint(state,dt){
 export function drawObjectiveArrow(ctx,state,camera){
  const target=objectiveTarget(state,mapObjects,meeting,raviActor(state));
  if(!target){cache=null;return}
- const point=waypoint(state,target),w=camera.width,h=camera.height;
+ const point=waypoint(state,target),w=ctx.canvas.width,h=ctx.canvas.height;
  const px=state.x-camera.cx,py=state.y-camera.cy-13;
  let dx=point.x-state.x,dy=point.y-state.y,angle=Math.atan2(dy,dx);
  const near=distance(state,target)<=(target.r||24);

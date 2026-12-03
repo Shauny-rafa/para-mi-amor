@@ -1,8 +1,8 @@
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi} from "./ravi.js?v=2";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=2";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=15";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=8";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=14";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=7";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=1";
 let hintVisible=false,hintWasActive=false;
 import {showDialogue} from "./dialogue.js";
@@ -159,9 +159,8 @@ function resizeGameCanvas(){
  const width=canvas.clientWidth,height=canvas.clientHeight;
  if(!width||!height)return;
  const size=cameraSize(width,height);
- const widthHD=size.width*3,heightHD=size.height*3;
- if(canvas.width!==widthHD||canvas.height!==heightHD){
-  canvas.width=widthHD;canvas.height=heightHD;ctx.imageSmoothingEnabled=false;
+ if(canvas.width!==size.width||canvas.height!==size.height){
+  canvas.width=size.width;canvas.height=size.height;ctx.imageSmoothingEnabled=false;
  }
 }
 function enterFullscreen(){
