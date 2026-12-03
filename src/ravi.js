@@ -6,7 +6,7 @@ let actor=null,route=[],replan=0,rescueTime=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function resetRavi(){actor=null;route=[];replan=0;rescueTime=0}
 export function raviActor(state){return actor?.map===state.map?actor:null}
-function make(map,x,y){return {map,x,y,facing:"down",moving:false}}
+function make(map,x,y){return {map,x,y,facing:"down",moving:false,walkPhase:0,following:false}}
 function spot(state,blocked,others){
  for(let r=20;r<=80;r+=4)for(const [dx,dy] of [[0,r],[0,-r],[r,0],[-r,0],[r,r],[-r,r],[r,-r],[-r,-r]]){
   const x=Math.round((state.x+dx)/4)*4,y=Math.round((state.y+dy)/4)*4;
@@ -61,13 +61,26 @@ function path(state,n,blocked,others){
 }
 export function updateRavi(dt,state,blocked,others){
  syncRavi(state,blocked,others);
- const n=raviActor(state);if(!n)return;n.moving=false;
- if(!state.flags?.ravi_companion_unlocked||state.raviMode!=="follow")return;
- if(dist(n,state)<=22){route=[];return}
- replan-=dt;if(replan<=0||!route.length){route=path(state,n,blocked,others);replan=350}
- const p=route[0];if(!p)return;
- const dx=p[0]-n.x,dy=p[1]-n.y;if(Math.abs(dx)+Math.abs(dy)<.1){route.shift();return}
- const step=dt*.047,a=Math.abs(dx)>.05?Math.sign(dx)*Math.min(step,Math.abs(dx)):0,b=a?0:Math.sign(dy)*Math.min(step,Math.abs(dy));
- const x=n.x+a,y=n.y+b;if(blocked(x,y,5,state.map)||dist(state,{x,y})<14||others.some(o=>dist(o,{x,y})<13)){route=[];return}
- n.x=x;n.y=y;n.facing=a?a>0?"right":"left":b>0?"down":"up";n.moving=true;
+ const n=raviActor(state);if(!n)return;
+ if(!state.flags?.ravi_companion_unlocked||state.raviMode!=="follow"){n.moving=false;n.following=false;n.walkPhase=0;return}
+ const separation=dist(n,state);
+ if(separation<=20||(!n.following&&separation<26)){route=[];n.moving=false;n.following=false;n.walkPhase=0;return}
+ n.following=true;
+ replan-=dt;
+ const atNode=!route.length||dist(n,{x:route[0][0],y:route[0][1]})<.1;
+ if(!route.length||(replan<=0&&atNode)){route=path(state,n,blocked,others);replan=350}
+ let budget=Math.max(0,dt*.052),traveled=0;
+ while(budget>.001&&route.length){
+  const p=route[0],dx=p[0]-n.x,dy=p[1]-n.y;
+  if(Math.abs(dx)+Math.abs(dy)<.1){route.shift();continue}
+  const a=Math.abs(dx)>.05?Math.sign(dx)*Math.min(budget,Math.abs(dx)):0;
+  const b=a?0:Math.sign(dy)*Math.min(budget,Math.abs(dy));
+  const x=n.x+a,y=n.y+b;
+  if(blocked(x,y,5,state.map)||dist(state,{x,y})<14||others.some(o=>dist(o,{x,y})<13)){route=[];replan=0;break}
+  n.x=x;n.y=y;n.facing=a?a>0?"right":"left":b>0?"down":"up";
+  const used=Math.abs(a)+Math.abs(b);if(used<.001)break;
+  traveled+=used;budget-=used;
+ }
+ n.moving=traveled>0;
+ if(n.moving)n.walkPhase=(n.walkPhase||0)+traveled/.052;
 }

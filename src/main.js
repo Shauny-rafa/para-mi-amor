@@ -1,8 +1,8 @@
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi} from "./ravi.js?v=3";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi} from "./ravi.js?v=4";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=3";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=17";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=10";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=18";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=11";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=2";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=1";
 let hintVisible=false,hintWasActive=false;
@@ -103,7 +103,7 @@ function tickFountainWalk(dt){
  if(!a||!p){const done=fountainWalk.done;fountainWalk=null;fountainBusy=false;if(a)a.moving=false;done();return}
  const dx=p[0]-a.x,dy=p[1]-a.y,d=Math.hypot(dx,dy),step=dt*.10;
  if(d<=step){a.x=p[0];a.y=p[1];fountainWalk.points.shift();return}
- a.x+=dx/d*step;a.y+=dy/d*step;a.facing=Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up";a.moving=true;
+ a.walkPhase=(a.walkPhase||0)+dt;a.x+=dx/d*step;a.y+=dy/d*step;a.facing=Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up";a.moving=true;
 }
 function openFountain(){
  clearInputs();fountainUI.show(()=>{
