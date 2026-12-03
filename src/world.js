@@ -4957,8 +4957,9 @@ function drawArchForeground(ctx,state,img){
  ctx.save();ctx.clip(archPath(state.map));ctx.drawImage(img,x,y,w,h,x,y,w,h);ctx.restore();
 }
 export function drawWorld(ctx,state){
+ const W=ctx.canvas.width,H=ctx.canvas.height;
  const m=mapOf(state.map),img=images[state.map]||images.mimi_bedroom;
- const cx=Math.round(Math.max(0,Math.min(m.w-W,state.x-W/2))),cy=Math.round(Math.max(0,Math.min(m.h-H,state.y-H/2)));
+ const cx=Math.round(Math.max(0,Math.min(m.w-W,state.x-W/2))),cy=Math.round(Math.max(0,Math.min(m.h-H,state.y-10-H/2)));
  ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);ctx.fillStyle="#392e30";ctx.fillRect(0,0,W,H);
  if(!img.complete||img.naturalWidth!==m.w||img.naturalHeight!==m.h){ctx.fillStyle="#eee0ed";ctx.font="10px monospace";ctx.fillText(img.complete?"Não foi possível carregar o mapa.":"Carregando mapa...",12,90);return}
  ctx.save();ctx.translate(-cx,-cy);ctx.drawImage(img,0,0);

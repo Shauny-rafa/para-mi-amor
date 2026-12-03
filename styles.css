@@ -72,3 +72,24 @@ html,body{overscroll-behavior:none}
 #letter-document.zoomed #letter-image{width:max(100%,736px);height:auto;max-width:none;max-height:none;transform:none;margin:0 auto}
 #letter-error{max-width:32rem;text-align:center}
 @media(max-height:420px){#letter-document{padding:5px;gap:4px}#letter-image{max-height:calc(100dvh - 72px)}.letter-actions button{min-height:36px;padding:5px 12px}}
+
+/* V42 — cenário sem moldura, interface flutuante e câmera próxima. */
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{display:block;background:#392e30}
+#app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;gap:0;border:0;border-radius:0;display:block;overflow:hidden;background:#392e30}
+.game-frame{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;margin:0;padding:0;overflow:hidden;background:#392e30}
+#game{width:100%;height:100%;object-fit:fill;max-width:none;max-height:none;image-rendering:pixelated}
+.topbar{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:3;display:block;margin:0;padding:0;background:none}
+.topbar .logo,#app>footer{display:none}
+#menu-button{width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;background:#30283ac9;border:1px solid #e1c9df99;border-radius:9px;color:#fff;font-size:20px}
+.objective{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:auto;max-width:calc(100% - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right)) - 50px);z-index:2;font-size:clamp(11px,1.5vw,14px);pointer-events:none}
+.touch-controls{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:3;align-items:flex-end;justify-content:space-between;padding:0;margin:0;pointer-events:none;background:none}
+.touch-controls .dpad,.touch-controls #interact-touch{pointer-events:auto}
+.touch-controls .dpad button{background:#30283ac9;border-color:#e1c9df99}
+.touch-controls #interact-touch{background:#30283ac9}
+.dialogue{z-index:4;left:max(4%,env(safe-area-inset-left));right:max(4%,env(safe-area-inset-right));bottom:max(4%,env(safe-area-inset-bottom));max-height:85%;overflow:auto}
+.menu{z-index:5;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.menu-card{max-height:100%;overflow:auto}
+#app:has(#dialogue:not(.hidden)) .touch-controls,#app:has(#menu:not(.hidden)) .touch-controls,#app:has(#dialogue:not(.hidden)) .topbar,#app:has(#menu:not(.hidden)) .topbar{visibility:hidden}
+#app:has(#menu:not(.hidden)) .objective,#app:has(#dialogue:not(.hidden)) .objective{visibility:hidden}
+#start-screen{z-index:20}

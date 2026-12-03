@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#211b2b">
   <meta name="description" content="Só mais uma noite">
   <title>Só mais uma noite</title>
-  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="styles.css?v=27">
 <style>
 #start-screen .start-card button{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;background:linear-gradient(to bottom,#c3d4b3 0 12%,#91aa83 12% 78%,#60765c 78%)!important;border:3px solid #e4cdeb!important;border-radius:0!important;box-shadow:0 0 0 3px #514060,0 5px 0 3px #30243e,inset 0 0 0 2px #71896a!important;clip-path:none!important;color:#fffdf5!important;font-family:'Press Start 2P',monospace!important;font-weight:bold!important;text-transform:uppercase;letter-spacing:2px;min-width:140px;min-height:36px;padding:8px 14px!important;text-shadow:2px 2px #435640!important}
 #start-screen .start-card button::before,#start-screen .start-card button::after{display:none}
@@ -63,7 +63,7 @@
       </div>
       <div id="menu" class="menu hidden">
         <div class="menu-card"><h1>Só mais uma noite</h1><p>Vespera guarda lembranças em cada canto.</p>
-          <button data-menu="resume">Continuar</button><button data-menu="save">Salvar</button><button data-menu="load">Carregar</button><button data-menu="close">Voltar ao jogo</button>
+          <button data-menu="resume">Continuar</button><button id="fullscreen-toggle" type="button">Tela cheia</button><button data-menu="save">Salvar</button><button data-menu="load">Carregar</button><button data-menu="close">Voltar ao jogo</button>
           <small id="menu-status">O salvamento usa a partida selecionada na tela inicial.</small>
         </div>
       </div>
@@ -81,7 +81,7 @@
       <div class="letter-actions"><button id="letter-zoom" type="button" aria-pressed="false">Ampliar</button><button id="letter-close" type="button" autofocus>Fechar carta</button></div>
     </dialog>
   </main>
-  <script type="module" src="src/main.js?v=41"></script>
+  <script type="module" src="src/main.js?v=42"></script>
 <script type="module">
 import {loadGame} from "./src/state.js";
 const $=id=>document.getElementById(id),sel=$("start-slot"),cards=$("slot-cards");
