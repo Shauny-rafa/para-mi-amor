@@ -24,6 +24,15 @@ export function syncRavi(state,blocked,others=[]){
   if(actor?.map!==state.map){const p=state.raviWait;actor=!blocked(p.x,p.y,5,p.map)&&dist(p,state)>12?make(p.map,p.x,p.y):null;if(!actor){const q=spot(state,blocked,others);if(q)actor=make(state.map,...q)}}
   return;
  }
+ if(f.ravi_companion_unlocked){
+  const p=state.raviDismiss;
+  if(state.raviMode==="dismiss"&&p?.map===state.map){if(actor?.map!==state.map){const q=!blocked(p.x,p.y,5,p.map)&&dist(p,state)>12?[p.x,p.y]:spot(state,blocked,others);actor=q?make(state.map,...q):null}return}
+  actor=null;return;
+ }
+ if(f.chapter1_done&&(state.map==="whisper_library"||state.map==="library_exterior")){
+  if(actor?.map!==state.map){const pos=state.map==="whisper_library"?[365,265]:[350,382];const p={x:pos[0],y:pos[1]};const ok=!blocked(p.x,p.y,5,state.map)&&dist(p,state)>14&&!others.some(n=>dist(n,p)<15);const q=ok?pos:spot(state,blocked,others);actor=q?make(state.map,...q):null}
+  if(actor){actor.raised=false;actor.moving=false}return;
+ }
  if(state.map!==meeting.map||!f.letterRead){actor=null;return}
  if(actor?.map!==state.map){
   if(f.puzzle_fountain_complete)actor=make(state.map,303,270);
@@ -34,7 +43,7 @@ export function syncRavi(state,blocked,others=[]){
 }
 export function startRescue(){if(actor){rescueTime=1;actor.raised=false}}
 export function tickRescue(dt){if(!rescueTime||!actor)return false;rescueTime+=dt;const p=Math.min(1,rescueTime/420);actor.y=meeting.y+(meeting.landingY-meeting.y)*p;actor.raised=false;if(p===1){rescueTime=0;return true}return false}
-export function setRaviMode(state,mode){state.raviMode=mode;route=[];replan=0;if(mode==="wait"&&actor)state.raviWait={map:actor.map,x:actor.x,y:actor.y};else delete state.raviWait;if(mode==="dismiss")actor=null}
+export function setRaviMode(state,mode){state.raviMode=mode;route=[];replan=0;if(mode==="wait"&&actor)state.raviWait={map:actor.map,x:actor.x,y:actor.y};else delete state.raviWait;if(mode==="dismiss"){if(actor)state.raviDismiss={map:actor.map,x:actor.x,y:actor.y}}else delete state.raviDismiss}
 export function raviCollision(state,x,y){const n=raviActor(state);return !!n&&!n.raised&&dist(n,{x,y})<11&&dist(n,{x,y})<=dist(n,state)}
 export function faceRavi(state){if(actor){let dx=state.x-actor.x,dy=state.y-actor.y;actor.facing=Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up";actor.moving=false}}
 function path(state,n,blocked,others){
