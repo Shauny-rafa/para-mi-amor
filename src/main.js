@@ -1,12 +1,12 @@
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=8";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=9";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=23";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=16";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=24";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=17";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=2";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=1";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=2";
-import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=1";
+import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=2";
 let hintVisible=false,hintWasActive=false,pierBlockedMs=0,pierBusy=false,c3Busy=false,c3Visual=null;
 import {showDialogue} from "./dialogue.js";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
@@ -352,7 +352,7 @@ function updateFullscreenButton(){
 fullscreenButton.onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{})}else enterFullscreen()};
 document.addEventListener("fullscreenchange",updateFullscreenButton);updateFullscreenButton();
 
-function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi?"Interagir: "+o.name:state.objective;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
+function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi?"Interagir: "+o.name:state.objective;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
 function nearest(){const candidates=[...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter3Objects(state,visibleNPCs(state.map)),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>((a.c3&&a.c3!=="clue")?0:1)-((b.c3&&b.c3!=="clue")?0:1)||a.d-b.d)[0]}
 function interact(){if(c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open)||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o)return;
 if(o.forest){interactForest(o);return}

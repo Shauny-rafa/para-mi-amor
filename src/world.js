@@ -1,7 +1,8 @@
-import {raviActor} from "./ravi.js?v=8";
+import {raviActor} from "./ravi.js?v=9";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=4";
 import {drawCharacter} from "./sprites.js?v=4";
 import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=2";
+import {drawChapter3Ground} from "./chapter3.js?v=2";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
 const maps={
@@ -4964,13 +4965,15 @@ function drawArchForeground(ctx,state,img){
  if(state.x+16<=x||state.x-16>=x+w||state.y<=y||state.y>y+h)return;
  ctx.save();ctx.clip(archPath(state.map));ctx.drawImage(img,x,y,w,h,x,y,w,h);ctx.restore();
 }
-export function drawWorld(ctx,state){
+export function drawWorld(ctx,state,chapterVisual=null){
  const W=ctx.canvas.width,H=ctx.canvas.height;
  const m=mapOf(state.map),img=images[state.map]||images.mimi_bedroom;
  const cx=Math.round(Math.max(0,Math.min(m.w-W,state.x-W/2))),cy=Math.round(Math.max(0,Math.min(m.h-H,state.y-10-H/2)));
  ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);ctx.fillStyle="#392e30";ctx.fillRect(0,0,W,H);
  if(!img.complete||img.naturalWidth!==m.w||img.naturalHeight!==m.h){ctx.fillStyle="#eee0ed";ctx.font="10px monospace";ctx.fillText(img.complete?"Não foi possível carregar o mapa.":"Carregando mapa...",12,90);return}
  ctx.save();ctx.translate(-cx,-cy);ctx.drawImage(img,0,0);
+ // Pistas e cristais pertencem ao cenário, não à camada acima dos personagens.
+ drawChapter3Ground(ctx,state,{cx:0,cy:0},chapterVisual);
  const actors=[{y:state.y,draw:()=>drawMimi(ctx,state)}];
  if(state.map==="glowwood_forest"&&(state.flags?.forest_gate_open||state.flags?.puzzle_flowers_gate_complete))actors.push({y:FOREST_BENCH.y,draw:()=>drawForestBench(ctx,images.reflection_lake)});
  if(state.map==="mimi_bedroom")actors.push({y:pet.y,draw:()=>drawPet(ctx)});

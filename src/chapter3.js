@@ -50,7 +50,7 @@ function createPuzzle(title,kind){
 }
 export const createReflectionsPuzzle=()=>createPuzzle("Quatro orientações","reflections");
 export const createConstellationPuzzle=()=>createPuzzle("Constelação Esquecida","constellation");
-export function drawChapter3(ctx,state,camera,visual){
+export function drawChapter3Ground(ctx,state,camera,visual){
  const f=state.flags||{};if(!f.chapter2_done)return;
  const m=state.map;ctx.save();ctx.translate(-camera.cx,-camera.cy);
  function textAt(text,x,y,color="#ffeac4"){ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.strokeStyle="#292537";ctx.lineWidth=2;ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y)}
@@ -70,5 +70,8 @@ export function drawChapter3(ctx,state,camera,visual){
   if(visual==="envelope"){ctx.strokeStyle="#f8df9b";ctx.lineWidth=1;ctx.strokeRect(403,187,26,17);ctx.beginPath();ctx.moveTo(403,187);ctx.lineTo(416,198);ctx.lineTo(429,187);ctx.stroke()}
  }
  ctx.restore();
+}
+export function drawChapter3(ctx,state,camera,visual){
+ const m=state.map;
  if(m==="star_hill"&&visual==="night"){ctx.save();ctx.fillStyle="rgba(21,22,68,.36)";ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.fillStyle="#f8edce";for(let i=0;i<18;i++){const x=(i*73+11)%ctx.canvas.width,y=(i*37+7)%Math.max(1,Math.floor(ctx.canvas.height*.48));ctx.fillRect(x,y,1,1)}ctx.restore()}
 }

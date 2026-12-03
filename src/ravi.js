@@ -112,10 +112,12 @@ export function startRescue(){if(actor){rescueTime=1;actor.raised=false}}
 export function tickRescue(dt){if(!rescueTime||!actor)return false;rescueTime+=dt;const p=Math.min(1,rescueTime/420);actor.y=meeting.y+(meeting.landingY-meeting.y)*p;actor.raised=false;if(p===1){rescueTime=0;return true}return false}
 export function setRaviMode(state,mode){state.raviMode=mode;route=[];replan=0;if(mode==="wait"&&actor)state.raviWait={map:actor.map,x:actor.x,y:actor.y};else delete state.raviWait;if(mode==="dismiss"){if(actor)state.raviDismiss={map:actor.map,x:actor.x,y:actor.y}}else delete state.raviDismiss}
 function pierArea(p){return p.x>=426&&p.x<=466&&p.y>=378&&p.y<=486}
+function lakePersonalSpace(state,n){return state.map==="reflection_lake"&&!pierArea(state)&&!pierArea(n)}
 function raviBlocks(state,x,y,n){
  if(!n||n.raised)return false;
  if(state.map==="reflection_lake"&&pierYield&&(pierArea(state)||pierArea({x,y})||pierArea(n)))return false;
- return Math.hypot(n.x-x,n.y-y)<11&&Math.hypot(n.x-x,n.y-y)<=Math.hypot(n.x-state.x,n.y-state.y);
+ const radius=lakePersonalSpace(state,n)&&!pierArea({x,y})?16:11;
+ return Math.hypot(n.x-x,n.y-y)<radius&&Math.hypot(n.x-x,n.y-y)<=Math.hypot(n.x-state.x,n.y-state.y);
 }
 export function raviCollision(state,x,y){return raviBlocks(state,x,y,raviActor(state))}
 export function isPierBlock(state,x,y){
@@ -166,12 +168,13 @@ export function tickPierYield(dt,state,blocked){
 export function faceRavi(state){if(actor){let dx=state.x-actor.x,dy=state.y-actor.y;actor.facing=Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up";actor.moving=false}}
 function path(state,n,blocked,others){
  const step=4,sx=Math.round(n.x/step)*step,sy=Math.round(n.y/step)*step;
- const safe=(x,y)=>!blocked(x,y,5,state.map)&&!others.some(a=>dist(a,{x,y})<13)&&dist(state,{x,y})>=14;
+ const minGap=lakePersonalSpace(state,n)?18:14,goalGap=lakePersonalSpace(state,n)?28:24;
+ const safe=(x,y)=>!blocked(x,y,5,state.map)&&!others.some(a=>dist(a,{x,y})<13)&&dist(state,{x,y})>=minGap;
  if(!safe(sx,sy))return [];
  const key=(x,y)=>x+","+y,q=[[sx,sy]],prev=new Map([[key(sx,sy),null]]);
  let dest=null;
  for(let i=0;i<q.length&&i<14000;i++){
-  const [x,y]=q[i];if(dist({x,y},state)<=24){dest=[x,y];break}
+  const [x,y]=q[i];if(dist({x,y},state)<=goalGap){dest=[x,y];break}
   for(const [dx,dy] of [[step,0],[-step,0],[0,step],[0,-step]]){const a=x+dx,b=y+dy,k=key(a,b);if(!prev.has(k)&&safe(a,b)){prev.set(k,[x,y]);q.push([a,b])}}
  }
  if(!dest)return [];
@@ -189,8 +192,8 @@ export function updateRavi(dt,state,blocked,others){
  if(benchPending(state)&&state.map==="glowwood_forest"){updateBenchWalk(dt,state,n,blocked,others);return}
  if(n.benchArrived||n.benchTarget){delete n.benchArrived;delete n.benchTarget;delete n.benchRoute;delete n.benchRetry;route=[];replan=0}
  if(!state.flags?.ravi_companion_unlocked||state.raviMode!=="follow"){n.moving=false;n.following=false;n.walkPhase=0;return}
- const separation=dist(n,state);
- if(separation<=20||(!n.following&&separation<26)){route=[];n.moving=false;n.following=false;n.walkPhase=0;return}
+ const separation=dist(n,state),wide=lakePersonalSpace(state,n);
+ if(separation<=(wide?24:20)||(!n.following&&separation<(wide?30:26))){route=[];n.moving=false;n.following=false;n.walkPhase=0;return}
  n.following=true;
  replan-=dt;
  const atNode=!route.length||dist(n,{x:route[0][0],y:route[0][1]})<.1;
@@ -202,7 +205,7 @@ export function updateRavi(dt,state,blocked,others){
   const a=Math.abs(dx)>.05?Math.sign(dx)*Math.min(budget,Math.abs(dx)):0;
   const b=a?0:Math.sign(dy)*Math.min(budget,Math.abs(dy));
   const x=n.x+a,y=n.y+b;
-  if(blocked(x,y,5,state.map)||dist(state,{x,y})<14||others.some(o=>dist(o,{x,y})<13)){route=[];replan=0;break}
+  if(blocked(x,y,5,state.map)||dist(state,{x,y})<(lakePersonalSpace(state,n)&&!pierArea({x,y})?18:14)||others.some(o=>dist(o,{x,y})<13)){route=[];replan=0;break}
   n.x=x;n.y=y;n.facing=a?a>0?"right":"left":b>0?"down":"up";
   const used=Math.abs(a)+Math.abs(b);if(used<.001)break;
   traveled+=used;budget-=used;
