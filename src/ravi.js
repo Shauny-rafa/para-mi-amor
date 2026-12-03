@@ -3,9 +3,9 @@ import {FOREST_BENCH} from "./forest.js?v=2";
 // A companhia livre exige a conclusão futura do puzzle da biblioteca.
 export const scene={"arrival":[["VOZ","Não, não, não—!"],["VOZ","Eu falei para você não fazer isso!"],["MIMI","...Com quem ela está falando?"]],"meeting":[["RAVI","Se você é uma árvore mágica, sua educação é péssima."],["MIMI","..."],["RAVI","..."],["MIMI","Você está discutindo com uma árvore?"],["RAVI","Estou negociando."],["MIMI","E quem está ganhando?"],["RAVI","A árvore. Mas é temporário."],["MIMI","Claro."],["RAVI","Você veio ajudar ou comentar minha derrota?"],["MIMI","Estou vendo como você perde pra uma árvore, pff."],["RAVI","Tem ingressos? Porque eu não autorizei."]],"replies":[["Eu cobro por resgates de árvores.",[["RAVI","Pago com gratidão. Ela vale uns três Lúmen."],["MIMI","Você está devendo à árvore também?"]]],["Fica quietinha. Vou ajudar.",[["RAVI","Mal me conhece e já está mandando em mim."],["MIMI","Você prefere continuar pendurada?"]]],["Por que você subiu aí?",[["RAVI","Investigação muito séria."],["MIMI","Isso explica a pose?"],["RAVI","Essa parte é confidencial."]]]],"rescue":[["RAVI","Pouso impecável."],["MIMI","Você quase beijou o chão."],["RAVI","Era minha intenção. Agradecer pela recepção."],["MIMI","Que pessoa peculiar."],["RAVI","Ravenna. Mas se você falar Ravenna com essa cara séria, vou achar que fiz alguma coisa errada. Me chama de Ravi."],["MIMI","..."],["RAVI","O quê?"],["MIMI","Seu nome é Ravenna?"],["RAVI","É. Tô sendo procurada?"],["MIMI","Talvez por uma árvore."],["RAVI","Essa não conta."],["MIMI","Mimi."],["RAVI","Prazer, Mimi. Meio torto, mas prazer."],["RAVI","Eu estava tentando pegar aquela flor."],["MIMI","Valia quase morrer?"],["RAVI","Eu não ia morrer. Ia só passar vergonha."],["MIMI","Conseguiu."],["RAVI","Ela... parecia me chamar. Sei que soa bobo."],["MIMI","Hoje eu recebi uma carta na minha letra, endereçada a uma desconhecida."],["RAVI","Nossa. E eu achei que meu dia tinha sido estranho."],["MIMI","A desconhecida se chama Ravenna."],["RAVI","..."],["RAVI","Tá. Agora fiquei preocupada também."]],"unlock":[["RAVI","Posso ir com você até o bosque?"],["MIMI","A gente acabou de sair da biblioteca."],["RAVI","É uma ótima distância para começar."],["MIMI","Você tem algum lugar para estar?"],["RAVI","Tenho. Aqui, por enquanto."]],"unlockReplies":[["Tá. Mas sem se perder.",[["RAVI","Eu? Nunca. A árvore se perdeu em mim."]]],["Eu queria te chamar, na verdade.",[["RAVI","Você podia ter começado por aí."]]],["Vamos ver se você sabe acompanhar.",[["RAVI","Desafio aceito."]]]]};
 export const meeting={"map":"garden_of_hours","x":333,"y":100,"landingY":132};
-let actor=null,route=[],replan=0,rescueTime=0;
+let actor=null,route=[],replan=0,rescueTime=0,pierYield=null;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-export function resetRavi(){actor=null;route=[];replan=0;rescueTime=0}
+export function resetRavi(){actor=null;route=[];replan=0;rescueTime=0;pierYield=null}
 export function raviActor(state){return actor?.map===state.map?actor:null}
 function make(map,x,y){return {map,x,y,facing:"down",moving:false,walkPhase:0,following:false}}
 function spot(state,blocked,others){
@@ -114,10 +114,55 @@ export function setRaviMode(state,mode){state.raviMode=mode;route=[];replan=0;if
 function pierArea(p){return p.x>=426&&p.x<=466&&p.y>=378&&p.y<=486}
 function raviBlocks(state,x,y,n){
  if(!n||n.raised)return false;
- if(state.map==="reflection_lake"&&(pierArea(state)||pierArea({x,y})||pierArea(n)))return false;
+ if(state.map==="reflection_lake"&&pierYield&&(pierArea(state)||pierArea({x,y})||pierArea(n)))return false;
  return Math.hypot(n.x-x,n.y-y)<11&&Math.hypot(n.x-x,n.y-y)<=Math.hypot(n.x-state.x,n.y-state.y);
 }
 export function raviCollision(state,x,y){return raviBlocks(state,x,y,raviActor(state))}
+export function isPierBlock(state,x,y){
+ const n=raviActor(state);
+ return state.map==="reflection_lake"&&!!state.flags?.ravi_companion_unlocked&&!!n&&!pierYield&&(pierArea(state)||pierArea({x,y}))&&pierArea(n)&&raviBlocks(state,x,y,n);
+}
+function pierExitRoute(state,n,blocked,others,findPath){
+ const targets=[[470,480],[470,492],[446,500],[438,492]];
+ for(const target of targets){
+  if(blocked(target[0],target[1],5,state.map)||others.some(o=>Math.hypot(o.x-target[0],o.y-target[1])<14))continue;
+  if(Math.hypot(n.x-target[0],n.y-target[1])<=3)return [];
+  const path=findPath(state,n,target,blocked,others);
+  if(path.length)return path;
+ }
+ // A passagem estreita pode obrigar Ravi a passar ao lado de Mimi.
+ for(const target of targets){
+  if(blocked(target[0],target[1],5,state.map))continue;
+  const path=findPath({...state,x:-1000,y:-1000},n,target,blocked,[]);
+  if(path.length)return path;
+ }
+ return [];
+}
+export function beginPierYield(state,blocked,others=[]){
+ const n=raviActor(state);if(!n)return;
+ route=[];replan=0;n.following=false;n.moving=false;
+ pierYield={actor:n,path:pierExitRoute(state,n,blocked,others,benchPath),walking:true};
+}
+export function tickPierYield(dt,state,blocked){
+ const p=pierYield,n=raviActor(state);
+ if(!p||!p.walking)return true;
+ if(state.map!=="reflection_lake"||n!==p.actor){pierYield=null;return true}
+ let budget=Math.max(0,dt*.10),traveled=0;
+ while(budget>.001&&p.path.length){
+  const [tx,ty]=p.path[0],dx=tx-n.x,dy=ty-n.y,d=Math.abs(dx)+Math.abs(dy);
+  if(d<.001){p.path.shift();continue}
+  const a=Math.abs(dx)>.001?Math.sign(dx)*Math.min(budget,Math.abs(dx)):0;
+  const b=a?0:Math.sign(dy)*Math.min(budget,Math.abs(dy)),x=n.x+a,y=n.y+b;
+  if(blocked(x,y,5,state.map)){p.path=[];break}
+  n.x=x;n.y=y;n.facing=a?a>0?"right":"left":b>0?"down":"up";
+  const used=Math.abs(a)+Math.abs(b);traveled+=used;budget-=used;
+ }
+ n.moving=traveled>0;n.walkPhase=(n.walkPhase||0)+traveled/.10;
+ if(p.path.length)return false;
+ p.walking=false;n.moving=false;faceRavi(state);
+ // Mesmo se a rota ficar indisponível, a colisão fica liberada até Mimi sair.
+ return true;
+}
 export function faceRavi(state){if(actor){let dx=state.x-actor.x,dy=state.y-actor.y;actor.facing=Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up";actor.moving=false}}
 function path(state,n,blocked,others){
  const step=4,sx=Math.round(n.x/step)*step,sy=Math.round(n.y/step)*step;
@@ -134,7 +179,13 @@ function path(state,n,blocked,others){
 }
 export function updateRavi(dt,state,blocked,others){
  syncRavi(state,blocked,others);
- const n=raviActor(state);if(!n)return;
+ const n=raviActor(state);
+ if(pierYield&&(state.map!=="reflection_lake"||n!==pierYield.actor)){pierYield=null}
+ if(!n)return;
+ if(pierYield){
+  if(pierYield.walking||pierArea(state)){n.moving=false;return}
+  pierYield=null;route=[];replan=0;
+ }
  if(benchPending(state)&&state.map==="glowwood_forest"){updateBenchWalk(dt,state,n,blocked,others);return}
  if(n.benchArrived||n.benchTarget){delete n.benchArrived;delete n.benchTarget;delete n.benchRoute;delete n.benchRetry;route=[];replan=0}
  if(!state.flags?.ravi_companion_unlocked||state.raviMode!=="follow"){n.moving=false;n.following=false;n.walkPhase=0;return}

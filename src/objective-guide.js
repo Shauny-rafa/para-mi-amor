@@ -1,6 +1,6 @@
 // Seta de objetivo: sem mapa, sem minimapa e sem alterar os controles.
-import {mapObjects,blocked} from "./world.js?v=21";
-import {meeting,raviActor} from "./ravi.js?v=7";
+import {mapObjects,blocked} from "./world.js?v=22";
+import {meeting,raviActor} from "./ravi.js?v=8";
 import {FOUNTAIN,FLOWER,BENCH} from "./fountain.js?v=2";
 import {PAGES,NOA} from "./library.js?v=1";
 import {visibleNPCs} from "./npcs.js?v=3";
