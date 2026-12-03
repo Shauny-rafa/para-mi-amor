@@ -4968,5 +4968,5 @@ export function drawWorld(ctx,state){
  const ravi=raviActor(state);if(ravi)actors.push({y:ravi.y,draw:()=>drawCharacter(ctx,"ravi",ravi.raised?{...ravi,y:ravi.y-12}:ravi)});
  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
  drawArchForeground(ctx,state,img);
- ctx.restore();
+ ctx.restore();return {cx,cy};
 }
