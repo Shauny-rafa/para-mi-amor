@@ -291,12 +291,24 @@ function openConstellation(){
 function collectStar(){
  c3Scene(c3Scenes.fragment,()=>{state.flags.puzzle_constellation_complete=true;c3Add("star_memory","double_clock_mark","star_constellation","Uma constelação forma uma carta; o fragmento traz a marca de um relógio dividido.");c3Save();say("DESCOBERTA","Memória Estelar obtida · Constelação Esquecida resolvida · Caso atualizado",clearInputs)});
 }
+// Imagem de autoria da jogadora. Se ainda não estiver publicada, mantém a cena original.
+const starsArt=$("under-stars-art"),starsImage=$("under-stars-image");
+const starsArtUrl=new URL("../assets/ui/debaixo_das_estrelas.png",import.meta.url).href;
+let starsArtReady=false;
+function syncStarsArt(){
+ const show=c3Visual==="night"&&state.map==="star_hill"&&starsArtReady;
+ $("app").classList.toggle("stars-art-visible",show);
+ starsArt.setAttribute("aria-hidden",String(!show));
+}
+starsImage.onload=()=>{starsArtReady=starsImage.naturalWidth>0;starsArt.style.setProperty("--stars-art","url("+JSON.stringify(starsArtUrl)+")");syncStarsArt()};
+starsImage.onerror=()=>{starsArtReady=false;syncStarsArt()};
+starsImage.src=starsArtUrl;
 function underStars(){
- const f=state.flags;clearInputs();state.moving=false;c3Visual="night";
+ const f=state.flags;clearInputs();state.moving=false;c3Visual="night";syncStarsArt();
  const restore=stageForestRavi(state,blocked,visibleNPCs(state.map),c3BenchRavi(POINTS.hillBench));
  beats(c3Scenes.underStars,()=>choose("MIMI","",c3Scenes.starReplies.map(r=>r[0]),i=>{
   f.star_intimacy_reply=i;beats([...c3Scenes.starReplies[i][1],...c3Scenes.starEnd],()=>{
-   restore();c3Visual=null;f.trust_conversation_done=true;if(!(state.gallery??=[]).includes("under_stars"))state.gallery.push("under_stars");c3Save()
+   restore();c3Visual=null;syncStarsArt();f.trust_conversation_done=true;if(!(state.gallery??=[]).includes("under_stars"))state.gallery.push("under_stars");c3Save()
   })
  }));
 }
@@ -449,9 +461,9 @@ for(const b of pad.querySelectorAll("[data-dir]")){
 // Também libera o movimento se a captura do ponteiro não estiver disponível.
 window.addEventListener("pointerup",releaseTouch);
 window.addEventListener("pointercancel",releaseTouch);
-document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame(state.activeSlot);if(s){clearInputs();state=safePosition(s);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;syncRavi(state,blocked,visibleNPCs(state.map));setObjective(storyObjective());$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
+document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame(state.activeSlot);if(s){clearInputs();state=safePosition(s);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));setObjective(storyObjective());$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
 let started=false;
 const slotSelect=$("start-slot");
 function refreshSlots(){for(const option of slotSelect.options){const n=Number(option.value),saved=loadGame(n);option.textContent="Partida "+(n+1)+(saved?" — Dia "+saved.day:" — Vazia");}$("start-continue").disabled=!loadGame(Number(slotSelect.value));}
-function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=safePosition(resume?saved:{...initialState(),activeSlot:slot});resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;syncRavi(state,blocked,visibleNPCs(state.map));rescueBusy=false;interactions=0;timeClock=0;clearInputs();started=true;$("start-screen").classList.add("hidden");enterFullscreen();setObjective(resume?storyObjective():state.objective);if(resume)storyArrival();if(!resume)say("MIMI","Se eu voltar a dormir agora, ainda conta como ter vivido o dia?",()=>{});}
+function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=safePosition(resume?saved:{...initialState(),activeSlot:slot});resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));rescueBusy=false;interactions=0;timeClock=0;clearInputs();started=true;$("start-screen").classList.add("hidden");enterFullscreen();setObjective(resume?storyObjective():state.objective);if(resume)storyArrival();if(!resume)say("MIMI","Se eu voltar a dormir agora, ainda conta como ter vivido o dia?",()=>{});}
 $("title-play").onclick=()=>{$("title-actions").classList.add("hidden");$("slot-panel").classList.remove("hidden");refreshSlots()};$("title-back").onclick=()=>{$("slot-panel").classList.add("hidden");$("title-actions").classList.remove("hidden")};slotSelect.onchange=refreshSlots;$("start-new").onclick=()=>begin(false);$("start-continue").onclick=()=>begin(true);refreshSlots();requestAnimationFrame(frame);
