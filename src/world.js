@@ -1,6 +1,7 @@
-import {raviActor} from "./ravi.js?v=4";
+import {raviActor} from "./ravi.js?v=5";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=3";
 import {drawCharacter} from "./sprites.js?v=4";
+import {GATE_BARRIER} from "./forest.js?v=1";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
 const maps={
@@ -4899,11 +4900,15 @@ const rabbit=load("cuppy_cream.png");
 const mapOf=id=>maps[id]||maps.mimi_bedroom;
 export function mapName(id){return mapOf(id).name}
 export function mapObjects(id){return mapOf(id).objects}
+let forestGateOpen=false;
+export function setForestGateState(state){forestGateOpen=!!(state.flags?.forest_gate_open||state.flags?.puzzle_flowers_gate_complete)}
 export function blocked(x,y,r=3,id="mimi_bedroom"){
+ if(id==="glowwood_forest"&&!forestGateOpen){const [l,t,w,h]=GATE_BARRIER;if(x+r>l&&x-r<l+w&&y>t&&y-4<t+h)return true}
  const m=mapOf(id),[a,b,c,d]=m.limits;
  return x-r<a||x+r>c||y-4<b||y>d||m.solid.some(([l,t,w,h])=>x+r>l&&x-r<l+w&&y>t&&y-4<t+h);
 }
 export function safePosition(state){
+ setForestGateState(state);
  if(!maps[state.map])state.map="mimi_bedroom";
  if(state.mapLayout!==2||!Number.isFinite(state.x)||!Number.isFinite(state.y)||blocked(state.x,state.y,3,state.map)){[state.x,state.y]=mapOf(state.map).spawn}
  state.mapLayout=2;state.moving=false;return state;

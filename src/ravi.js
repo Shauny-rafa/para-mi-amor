@@ -84,3 +84,12 @@ export function updateRavi(dt,state,blocked,others){
  n.moving=traveled>0;
  if(n.moving)n.walkPhase=(n.walkPhase||0)+traveled/.052;
 }
+
+/* Participação narrativa temporária, mesmo quando Ravi não está no modo seguir. */
+export function stageForestRavi(state,blocked,others=[],position=null){
+ const previous=actor,oldRoute=route,oldReplan=replan;
+ const current=raviActor(state);
+ const p=position&&!blocked(position.x,position.y,5,state.map)?[position.x,position.y]:current?[current.x,current.y]:spot(state,blocked,others);
+ if(p){actor=make(state.map,...p);actor.facing=position?.facing||"down";actor.raised=!!position?.raised;if(!position)faceRavi(state)}
+ return ()=>{actor=previous;route=oldRoute;replan=oldReplan;if(actor){actor.moving=false;actor.raised=false}};
+}
