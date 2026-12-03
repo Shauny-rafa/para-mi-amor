@@ -1,3 +1,4 @@
+import {FOREST_BENCH} from "./forest.js?v=1";
 // Roteiro v3.1: encontro C1-01/C1-02 e companhia C2-03.
 // A companhia livre exige a conclusão futura do puzzle da biblioteca.
 export const scene={"arrival":[["VOZ","Não, não, não—!"],["VOZ","Eu falei para você não fazer isso!"],["MIMI","...Com quem ela está falando?"]],"meeting":[["RAVI","Se você é uma árvore mágica, sua educação é péssima."],["MIMI","..."],["RAVI","..."],["MIMI","Você está discutindo com uma árvore?"],["RAVI","Estou negociando."],["MIMI","E quem está ganhando?"],["RAVI","A árvore. Mas é temporário."],["MIMI","Claro."],["RAVI","Você veio ajudar ou comentar minha derrota?"],["MIMI","Estou vendo como você perde pra uma árvore, pff."],["RAVI","Tem ingressos? Porque eu não autorizei."]],"replies":[["Eu cobro por resgates de árvores.",[["RAVI","Pago com gratidão. Ela vale uns três Lúmen."],["MIMI","Você está devendo à árvore também?"]]],["Fica quietinha. Vou ajudar.",[["RAVI","Mal me conhece e já está mandando em mim."],["MIMI","Você prefere continuar pendurada?"]]],["Por que você subiu aí?",[["RAVI","Investigação muito séria."],["MIMI","Isso explica a pose?"],["RAVI","Essa parte é confidencial."]]]],"rescue":[["RAVI","Pouso impecável."],["MIMI","Você quase beijou o chão."],["RAVI","Era minha intenção. Agradecer pela recepção."],["MIMI","Que pessoa peculiar."],["RAVI","Ravenna. Mas se você falar Ravenna com essa cara séria, vou achar que fiz alguma coisa errada. Me chama de Ravi."],["MIMI","..."],["RAVI","O quê?"],["MIMI","Seu nome é Ravenna?"],["RAVI","É. Tô sendo procurada?"],["MIMI","Talvez por uma árvore."],["RAVI","Essa não conta."],["MIMI","Mimi."],["RAVI","Prazer, Mimi. Meio torto, mas prazer."],["RAVI","Eu estava tentando pegar aquela flor."],["MIMI","Valia quase morrer?"],["RAVI","Eu não ia morrer. Ia só passar vergonha."],["MIMI","Conseguiu."],["RAVI","Ela... parecia me chamar. Sei que soa bobo."],["MIMI","Hoje eu recebi uma carta na minha letra, endereçada a uma desconhecida."],["RAVI","Nossa. E eu achei que meu dia tinha sido estranho."],["MIMI","A desconhecida se chama Ravenna."],["RAVI","..."],["RAVI","Tá. Agora fiquei preocupada também."]],"unlock":[["RAVI","Posso ir com você até o bosque?"],["MIMI","A gente acabou de sair da biblioteca."],["RAVI","É uma ótima distância para começar."],["MIMI","Você tem algum lugar para estar?"],["RAVI","Tenho. Aqui, por enquanto."]],"unlockReplies":[["Tá. Mas sem se perder.",[["RAVI","Eu? Nunca. A árvore se perdeu em mim."]]],["Eu queria te chamar, na verdade.",[["RAVI","Você podia ter começado por aí."]]],["Vamos ver se você sabe acompanhar.",[["RAVI","Desafio aceito."]]]]};
@@ -13,9 +14,74 @@ function spot(state,blocked,others){
   if(!blocked(x,y,5,state.map)&&!others.some(n=>dist(n,{x,y})<15))return [x,y]
  }return null;
 }
+function benchPending(state){return !!(state.flags?.puzzle_flowers_gate_complete&&!state.flags?.forest_bench_done)}
+function benchSpot(state,blocked,others,bench){
+ const candidates=[[bench.x,bench.y+13],[bench.x-15,bench.y+12],[bench.x+15,bench.y+12],[bench.x,bench.y+21]];
+ return candidates.find(([x,y])=>!blocked(x,y,5,state.map)&&Math.hypot(x-state.x,y-state.y)>=14&&!others.some(o=>Math.hypot(o.x-x,o.y-y)<13))||null;
+}
+function benchPath(state,n,target,blocked,others){
+ const step=4,originX=n.x,originY=n.y;
+ const safe=(x,y)=>!blocked(x,y,5,state.map)&&Math.hypot(x-state.x,y-state.y)>=Math.min(13,Math.hypot(n.x-state.x,n.y-state.y))&&!others.some(o=>Math.hypot(x-o.x,y-o.y)<Math.min(12,Math.hypot(n.x-o.x,n.y-o.y)));
+ const key=(x,y)=>x+","+y,q=[[0,0]],prev=new Map([["0,0",null]]);let goal=null;
+ for(let i=0;i<q.length&&i<45000;i++){
+  const [x,y]=q[i],px=originX+x*step,py=originY+y*step;
+  if(Math.hypot(px-target[0],py-target[1])<=3){goal=[x,y];break}
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const a=x+dx,b=y+dy,k=key(a,b);
+   if(prev.has(k))continue;
+   if(!safe(originX+a*step,originY+b*step)||!safe(originX+(x+a)*step/2,originY+(y+b)*step/2))continue;
+   prev.set(k,[x,y]);q.push([a,b]);
+  }
+ }
+ if(!goal)return [];
+ const out=[];while(goal){out.push([originX+goal[0]*step,originY+goal[1]*step]);goal=prev.get(key(...goal))}
+ return out.reverse().slice(1);
+}
+export function raviAtForestBench(state){
+ const n=raviActor(state);
+ return !!(n&&n.benchArrived&&dist(n,FOREST_BENCH)<=27);
+}
+function updateBenchWalk(dt,state,n,blocked,others){
+ n.following=false;
+ if(n.benchArrived){n.moving=false;return}
+ n.benchRetry=Math.max(0,(n.benchRetry||0)-dt);
+ if(!n.benchTarget||!n.benchRoute?.length){
+  if(n.benchRetry>0){n.moving=false;return}
+  n.benchTarget=benchSpot(state,blocked,others,FOREST_BENCH);
+  n.benchRetry=500;
+  if(!n.benchTarget){n.moving=false;return}
+  if(Math.hypot(n.x-n.benchTarget[0],n.y-n.benchTarget[1])<=4){n.benchArrived=true;n.moving=false;n.facing="down";return}
+  n.benchRoute=benchPath(state,n,n.benchTarget,blocked,others);
+ }
+ let budget=Math.max(0,dt*.075),traveled=0;
+ while(budget>.001&&n.benchRoute?.length){
+  const [tx,ty]=n.benchRoute[0],dx=tx-n.x,dy=ty-n.y;
+  if(Math.abs(dx)+Math.abs(dy)<.001){n.benchRoute.shift();continue}
+  const a=Math.abs(dx)>.001?Math.sign(dx)*Math.min(budget,Math.abs(dx)):0;
+  const b=a?0:Math.sign(dy)*Math.min(budget,Math.abs(dy)),x=n.x+a,y=n.y+b;
+  if(blocked(x,y,5,state.map)||dist(state,{x,y})<Math.min(13,dist(state,n))||others.some(o=>dist(o,{x,y})<Math.min(12,dist(o,n)))){n.benchRoute=[];n.benchRetry=0;break}
+  n.x=x;n.y=y;n.facing=a?a>0?"right":"left":b>0?"down":"up";
+  const used=Math.abs(a)+Math.abs(b);if(used<.001)break;
+  traveled+=used;budget-=used;
+ }
+ n.moving=traveled>0;
+ if(n.moving)n.walkPhase=(n.walkPhase||0)+traveled/.075;
+ if(n.benchTarget&&Math.hypot(n.x-n.benchTarget[0],n.y-n.benchTarget[1])<=4){n.benchArrived=true;n.benchRoute=[];n.moving=false;n.facing="down"}
+}
 export function syncRavi(state,blocked,others=[]){
  const f=state.flags||{};
  if(rescueTime)return;
+ // A cena do banco tem prioridade sobre o modo livre, sem apagar a preferência.
+ if(benchPending(state)){
+  if(state.map!=="glowwood_forest"){actor=null;route=[];return}
+  if(actor?.map!==state.map){
+   const p=benchSpot(state,blocked,others,FOREST_BENCH);
+   if(p){actor=make(state.map,...p);actor.benchArrived=true}
+   else {const q=spot(state,blocked,others);actor=q?make(state.map,...q):null}
+   route=[];replan=0;
+  }
+  return;
+ }
  if(f.ravi_companion_unlocked&&state.raviMode==="follow"){
   if(actor?.map!==state.map){const p=spot(state,blocked,others);actor=p?make(state.map,...p):null;route=[];replan=0}
   return;
@@ -62,6 +128,8 @@ function path(state,n,blocked,others){
 export function updateRavi(dt,state,blocked,others){
  syncRavi(state,blocked,others);
  const n=raviActor(state);if(!n)return;
+ if(benchPending(state)&&state.map==="glowwood_forest"){updateBenchWalk(dt,state,n,blocked,others);return}
+ if(n.benchArrived||n.benchTarget){delete n.benchArrived;delete n.benchTarget;delete n.benchRoute;delete n.benchRetry;route=[];replan=0}
  if(!state.flags?.ravi_companion_unlocked||state.raviMode!=="follow"){n.moving=false;n.following=false;n.walkPhase=0;return}
  const separation=dist(n,state);
  if(separation<=20||(!n.following&&separation<26)){route=[];n.moving=false;n.following=false;n.walkPhase=0;return}

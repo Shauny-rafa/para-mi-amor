@@ -1,8 +1,8 @@
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi} from "./ravi.js?v=5";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench} from "./ravi.js?v=6";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=3";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=19";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=12";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=20";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=13";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=2";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=1";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=1";
@@ -96,6 +96,10 @@ function storyArrival(){
 }
 function talkRavi(){
  const f=state.flags??={};clearInputs();faceRavi(state);
+ if(state.map==="glowwood_forest"&&f.puzzle_flowers_gate_complete&&!f.forest_bench_done){
+  if(raviAtForestBench(state)){finishForestBench();return}
+  say("RAVI","Vou te esperar no banco da clareira.",clearInputs);return
+ }
  if(!f.ravi_met){
   if(!f.garden_voice_heard){storyArrival();return}
   if(f.ravi_tree_asked){rescueBusy=true;startRescue();return}
@@ -214,8 +218,9 @@ function collectPortalPetal(){
 }
 function finishForestBench(){
  const f=state.flags??={};if(!f.puzzle_flowers_gate_complete||f.forest_bench_done)return;
+ if(!raviAtForestBench(state)){say("MIMI","A Ravi ainda está vindo. Vou esperar um pouco.",clearInputs);return}
  runForestScene(forestScenes.bench,()=>{
-  f.forest_bench_done=true;state.journal??={};state.journal.hypothesis="Ecos não são apenas do passado.";
+  f.forest_bench_done=true;setRaviMode(state,"follow");state.journal??={};state.journal.hypothesis="Ecos não são apenas do passado.";
   setObjective(storyObjective());saveGame(state);
  });
 }
