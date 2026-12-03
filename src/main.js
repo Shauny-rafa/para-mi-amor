@@ -1,5 +1,5 @@
 import {initialState,saveGame,loadGame} from "./state.js";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=6";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=7";
 import {showDialogue} from "./dialogue.js";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
 const ui={dialogue:$("dialogue"),speaker:$("speaker"),dialogueText:$("dialogue-text"),choices:$("choices"),dialogueNext:$("dialogue-next")};
@@ -8,11 +8,11 @@ const letter=["Para Ravenna,","Não sei se estas palavras vão chegar até você
 function sequence(speaker,lines,onClose=()=>{}){let i=0;const next=()=>{if(i<lines.length)say(speaker,lines[i++],next);else onClose()};next()}
 function setObjective(t){state.objective=t;$("objective").textContent=t}
 function say(speaker,text,next){showDialogue(ui,{speaker,text},next)}
-function draw(){drawWorld(ctx,state);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":"INTERAGIR";$("chapter-label").textContent=state.chapter;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
+function draw(){drawWorld(ctx,state);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:state.objective;$("chapter-label").textContent=state.chapter;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
 function nearest(){const candidates=[...mapObjects(state.map)];if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>a.d-b.d)[0]}
-function interact(){if(!started)return;if(!ui.dialogue.classList.contains("hidden")){ui.dialogueNext.click();return}const o=nearest();if(!o)return;
+function interact(){if(!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){ui.dialogueNext.click();return}const o=nearest();if(!o)return;
 if(o.name==="Cuppy"){showDialogue(ui,{speaker:"CUPPY",text:"Cuppy se aproxima de Mimi.",nextLabel:"Voltar"},()=>{});for(const [label,msg] of [["Fazer carinho","Cuppy fecha os olhinhos, contente."],["Alimentar","Cuppy come um pouco da comida da sua tigela."]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{petAction();say("CUPPY",msg,()=>{})};ui.choices.append(b)}return}
-if(o.to){if(!changeMap(state,o)){say("","O mapa ainda não está disponível. Tente novamente.",()=>{});return}keys.clear();if(state.flags?.letterRead){setObjective(state.map==="mimi_bedroom"?"Explore seu quarto.":state.map==="mimi_home_main"?"Explore a sala e a cozinha.":"Explore o jardim da Mimi.")}else if(state.map!=="mimi_bedroom"){setObjective("Volte ao quarto e investigue a escrivaninha.")}else setObjective("Explore seu quarto.");return}
+if(o.to){if(!changeMap(state,o)){say("","O mapa ainda não está disponível. Tente novamente.",()=>{});return}keys.clear();if(state.flags?.letterRead){setObjective(state.map==="mimi_bedroom"?"Explore seu quarto.":"Explore: "+mapName(state.map)+".")}else if(state.map!=="mimi_bedroom"){setObjective("Volte ao quarto e investigue a escrivaninha.")}else setObjective("Explore seu quarto.");return}
 if(o.name==="Escrivaninha"){const read=()=>sequence("CARTA",letter,()=>{state.flags=state.flags||{};state.flags.letterRead=true;setObjective("Vá até a porta do quarto.");});if(!state.flags?.letterRead)sequence("MIMI",o.lines,read);else read();return}
 sequence("MIMI",o.lines); }
 function paused(){return !started||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
@@ -34,7 +34,7 @@ function frame(t){
  if(!paused()){timeClock+=dt;while(timeClock>=6000){timeClock-=6000;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;}}}
  move(dt);if(!paused())updatePet(dt,state);draw();requestAnimationFrame(frame);
 }
-window.addEventListener("keydown",e=>{if(!started)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(e.key==="e"||e.key==="Enter")interact();if(e.key==="Escape")toggleMenu()});
+window.addEventListener("keydown",e=>{if(!started)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 window.addEventListener("blur",()=>keys.clear());
 function toggleMenu(){if(!started)return;$("menu").classList.toggle("hidden")}
