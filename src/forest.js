@@ -1,5 +1,6 @@
 // C2-04 a C2-06 — roteiro v3.1.
-export const GATE={"x":416,"y":181,"r":36,"name":"Portão das Flores","forest":"gate"},PETAL={"x":416,"y":68,"r":22,"name":"Pétala do Portão","forest":"petal"},FOREST_BENCH={"x":479,"y":111,"r":27,"name":"Banco da clareira","forest":"bench"},RETURN_PATH={"x":432,"y":630,"r":30,"name":"Caminho de volta"};
+export const GATE={"x":416,"y":181,"r":36,"name":"Portão das Flores","forest":"gate"},PETAL={"x":416,"y":68,"r":22,"name":"Pétala do Portão","forest":"petal"},FOREST_BENCH={"x":479,"y":111,"r":42,"name":"Banco da clareira","forest":"bench"},RETURN_PATH={"x":432,"y":630,"r":30,"name":"Caminho de volta"};
+export const FOREST_BENCH_SOLID=[458,101,42,10];
 export const GATE_BARRIER=[394,174,46,13];
 export const forestScenes={"walk":[["RAVI","Então, Mimi, você sempre anda com cara de quem está resolvendo um crime?"],["MIMI","Só quando estou resolvendo um crime contra a lógica."],["RAVI","Eu não sei se isso conta como crime."],["MIMI","Conta se eu disser que conta."]],"gate":[["MIMI","Tem uma inscrição arranhada."],["RAVI","Azul, rosa, branco e roxo. Hm."],["MIMI","Você já está indo no mecanismo de cima, né?"],["RAVI","Eu sei fazer coisas altas sem cair."],["MIMI","Igual da última vez?."],["RAVI","Você não vai esquecer a árvore tão cedo né?"],["MIMI","O que combina com o tema."]],"petal":[[" ","Não precisa saber tudo agora."],["RAVI","Eu conheço essa sensação."],["MIMI","A de estar debaixo de um guarda-chuva?"],["RAVI","A de confiar em alguém, mesmo quando não tem certeza de nada."],["MIMI","..."],["RAVI","Não era uma indireta. Talvez um pouquinho."],["MIMI","Claro que não."]],"bench":[["RAVI","Aquela lembrança... você viu as duas pessoas?"],["MIMI","Não dava para ver direito."],["RAVI","Uma parecia você."],["MIMI","Você está inventando."],["RAVI","Eu estava olhando. Não é a mesma coisa."],["MIMI","Então talvez eu tenha parecido comigo porque você estava pensando em mim."],["RAVI","Talvez."],["MIMI","..."],["RAVI","Você ficou vermelha?"],["MIMI","É o reflexo das flores."],["RAVI","As flores são azuis."],["MIMI","Flores inconvenientes."]],"return":[["RAVI","Quando isso acabar, você vai parar de conversar comigo?"],["MIMI","Você pretende voltar a discutir com árvores?"],["RAVI","Não muda de assunto."],["MIMI","Não sei. A gente pode continuar conversando."],["RAVI","Boa. Eu queria."],["MIMI","Você fala isso como se fosse fácil."],["RAVI","Às vezes é. Se eu gosto de estar perto de alguém, eu falo."],["MIMI","..."],["RAVI","Você pode praticar depois."],[" ","Um brilho percorre a página recuperada, revelando o desenho de água e céu."],["MIMI","Lago dos Reflexos."],["RAVI","Próximo lugar que vai tentar nos derrubar?"],["MIMI","Espero que não."]]};
 export function stepFlower(sequence,id){
@@ -51,6 +52,16 @@ export function drawForestDetails(ctx,state,camera){
   ctx.globalAlpha=.65+.35*Math.sin(performance.now()/230);ctx.fillStyle="#f7d6f9";
   ctx.fillRect(PETAL.x-2,PETAL.y-5,5,3);ctx.fillRect(PETAL.x,PETAL.y-7,2,7);ctx.globalAlpha=1;
  }
- if(open){const x=FOREST_BENCH.x,y=FOREST_BENCH.y;ctx.fillStyle="#3c302c";ctx.fillRect(x-12,y-10,24,3);ctx.fillRect(x-10,y-7,3,8);ctx.fillRect(x+7,y-7,3,8);ctx.fillStyle="#9c7559";ctx.fillRect(x-12,y-9,24,3);ctx.fillRect(x-12,y-4,24,4);ctx.fillStyle="#c79a70";ctx.fillRect(x-11,y-4,22,1)}
+
  ctx.restore();
+}
+
+// Banco reutilizado do cenário do lago. A máscara recorta o piso em volta.
+export function drawForestBench(ctx,source){
+ if(!source?.complete||!source.naturalWidth)return;
+ const x=FOREST_BENCH.x-21,y=FOREST_BENCH.y-20;
+ ctx.save();ctx.translate(x,y);
+ ctx.beginPath();
+ ctx.rect(1,1,40,14);ctx.rect(2,14,5,6);ctx.rect(35,14,5,6);ctx.rect(5,14,33,3);
+ ctx.clip();ctx.drawImage(source,184,463,42,20,0,0,42,20);ctx.restore();
 }

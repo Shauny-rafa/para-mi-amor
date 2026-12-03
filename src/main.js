@@ -1,11 +1,11 @@
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench} from "./ravi.js?v=6";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench} from "./ravi.js?v=7";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=3";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=20";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=13";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=21";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=14";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=2";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=1";
-import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=1";
+import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=2";
 let hintVisible=false,hintWasActive=false;
 import {showDialogue} from "./dialogue.js";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;

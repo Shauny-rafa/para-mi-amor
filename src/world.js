@@ -1,7 +1,7 @@
-import {raviActor} from "./ravi.js?v=6";
+import {raviActor} from "./ravi.js?v=7";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=3";
 import {drawCharacter} from "./sprites.js?v=4";
-import {GATE_BARRIER} from "./forest.js?v=1";
+import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=2";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
 const maps={
@@ -4903,7 +4903,10 @@ export function mapObjects(id){return mapOf(id).objects}
 let forestGateOpen=false;
 export function setForestGateState(state){forestGateOpen=!!(state.flags?.forest_gate_open||state.flags?.puzzle_flowers_gate_complete)}
 export function blocked(x,y,r=3,id="mimi_bedroom"){
- if(id==="glowwood_forest"&&!forestGateOpen){const [l,t,w,h]=GATE_BARRIER;if(x+r>l&&x-r<l+w&&y>t&&y-4<t+h)return true}
+ if(id==="glowwood_forest"){
+  const [l,t,w,h]=forestGateOpen?FOREST_BENCH_SOLID:GATE_BARRIER;
+  if(x+r>l&&x-r<l+w&&y>t&&y-4<t+h)return true;
+ }
  const m=mapOf(id),[a,b,c,d]=m.limits;
  return x-r<a||x+r>c||y-4<b||y>d||m.solid.some(([l,t,w,h])=>x+r>l&&x-r<l+w&&y>t&&y-4<t+h);
 }
@@ -4969,6 +4972,7 @@ export function drawWorld(ctx,state){
  if(!img.complete||img.naturalWidth!==m.w||img.naturalHeight!==m.h){ctx.fillStyle="#eee0ed";ctx.font="10px monospace";ctx.fillText(img.complete?"Não foi possível carregar o mapa.":"Carregando mapa...",12,90);return}
  ctx.save();ctx.translate(-cx,-cy);ctx.drawImage(img,0,0);
  const actors=[{y:state.y,draw:()=>drawMimi(ctx,state)}];
+ if(state.map==="glowwood_forest"&&(state.flags?.forest_gate_open||state.flags?.puzzle_flowers_gate_complete))actors.push({y:FOREST_BENCH.y,draw:()=>drawForestBench(ctx,images.reflection_lake)});
  if(state.map==="mimi_bedroom")actors.push({y:pet.y,draw:()=>drawPet(ctx)});
  for(const n of visibleNPCs(state.map))actors.push({y:n.y,draw:()=>drawNPC(ctx,n)});
  const ravi=raviActor(state);if(ravi)actors.push({y:ravi.y,draw:()=>drawCharacter(ctx,"ravi",ravi.raised?{...ravi,y:ravi.y-12}:ravi)});
