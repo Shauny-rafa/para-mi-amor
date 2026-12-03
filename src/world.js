@@ -1,3 +1,4 @@
+import {visibleNPCs,drawNPC} from "./npcs.js?v=1";
 import {drawCharacter} from "./sprites.js?v=3";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
@@ -4624,7 +4625,10 @@ export function drawWorld(ctx,state){
  ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);ctx.fillStyle="#392e30";ctx.fillRect(0,0,W,H);
  if(!img.complete||img.naturalWidth!==m.w||img.naturalHeight!==m.h){ctx.fillStyle="#eee0ed";ctx.font="10px monospace";ctx.fillText(img.complete?"Não foi possível carregar o mapa.":"Carregando mapa...",12,90);return}
  ctx.save();ctx.translate(-cx,-cy);ctx.drawImage(img,0,0);
- if(state.map==="mimi_bedroom"){if(state.y<pet.y){drawMimi(ctx,state);drawPet(ctx)}else{drawPet(ctx);drawMimi(ctx,state)}}else drawMimi(ctx,state);
+ const actors=[{y:state.y,draw:()=>drawMimi(ctx,state)}];
+ if(state.map==="mimi_bedroom")actors.push({y:pet.y,draw:()=>drawPet(ctx)});
+ for(const n of visibleNPCs(state.map))actors.push({y:n.y,draw:()=>drawNPC(ctx,n)});
+ actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
  drawArchForeground(ctx,state,img);
  ctx.restore();
 }
