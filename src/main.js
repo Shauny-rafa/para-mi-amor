@@ -2,7 +2,7 @@ import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,start
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=2";
 import {initialState,saveGame,loadGame} from "./state.js";
 import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=13";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=4";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=5";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=1";
 let hintVisible=false,hintWasActive=false;
 import {showDialogue} from "./dialogue.js";

@@ -84,7 +84,7 @@ function waypoint(state,target){
  }
  return best||target;
 }
-// Ajuda opcional: 300 segundos de jogo ativo sem progresso.
+// Ajuda opcional: 120 segundos de jogo ativo sem progresso.
 function objectiveStage(flags={}){
  if(!flags.letterRead)return {key:"letter",destination:"mimi_bedroom"};
  if(flags.ravi_companion_unlocked)return {key:"forest",destination:"glowwood_forest"};
@@ -104,7 +104,7 @@ function mapDistance(from,destination,objects){
  }
  return Infinity;
 }
-function createHintTimer(delay=300000){
+function createHintTimer(delay=120000){
  let key=null,closestHops=Infinity,bestMap=null,bestDistance=Infinity,elapsed=0,visible=false;
  function reset(){key=null;closestHops=Infinity;bestMap=null;bestDistance=Infinity;elapsed=0;visible=false}
  function update({stage,map,hops,distance,reached,dt}){
@@ -124,7 +124,7 @@ function createHintTimer(delay=300000){
  }
  return {reset,update};
 }
-const hintTimer=createHintTimer(300000);
+const hintTimer=createHintTimer(120000);
 let hintRoute=null;
 export function resetObjectiveHint(){hintTimer.reset();hintRoute=null;cache=null}
 export function updateObjectiveHint(state,dt){
