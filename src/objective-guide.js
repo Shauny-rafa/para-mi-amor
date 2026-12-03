@@ -84,7 +84,7 @@ function waypoint(state,target){
  }
  return best||target;
 }
-// Ajuda opcional: 120 segundos de jogo ativo sem progresso.
+// Ajuda opcional: 120 segundos de jogo ativo no mesmo objetivo.
 function objectiveStage(flags={}){
  if(!flags.letterRead)return {key:"letter",destination:"mimi_bedroom"};
  if(flags.ravi_companion_unlocked)return {key:"forest",destination:"glowwood_forest"};
@@ -95,46 +95,23 @@ function objectiveStage(flags={}){
  if(flags.ravi_met)return {key:"fountain",destination:"garden_of_hours"};
  return {key:flags.ravi_tree_asked?"rescue":flags.garden_voice_heard?"meeting":"garden",destination:"garden_of_hours"};
 }
-function mapDistance(from,destination,objects){
- const queue=[[from,0]],seen=new Set([from]);
- for(let i=0;i<queue.length;i++){
-  const [map,steps]=queue[i];
-  if(map===destination)return steps;
-  for(const door of objects(map))if(door.to&&!seen.has(door.to)){seen.add(door.to);queue.push([door.to,steps+1])}
- }
- return Infinity;
-}
 function createHintTimer(delay=120000){
- let key=null,closestHops=Infinity,bestMap=null,bestDistance=Infinity,elapsed=0,visible=false;
- function reset(){key=null;closestHops=Infinity;bestMap=null;bestDistance=Infinity;elapsed=0;visible=false}
- function update({stage,map,hops,distance,reached,dt}){
+ let key=null,elapsed=0;
+ function reset(){key=null;elapsed=0}
+ function update(stage,dt){
   if(key!==stage){reset();key=stage}
-  if(reached){reset();key=stage;return false}
-  if(visible)return true;
-  if(bestMap===null||hops<closestHops){
-   closestHops=hops;bestMap=map;bestDistance=distance;elapsed=0;return false;
-  }
-  // Só conta progresso real: nova rota mais próxima ou novo recorde de aproximação.
-  if(hops===closestHops&&map===bestMap&&distance<=bestDistance-12){
-   bestDistance=distance;elapsed=0;return false;
-  }
-  elapsed+=Math.max(0,dt);
-  if(elapsed>=delay)visible=true;
-  return visible;
+  else if(Number.isFinite(dt)&&dt>0)elapsed=Math.min(delay,elapsed+dt);
+  return elapsed>=delay;
  }
  return {reset,update};
 }
 const hintTimer=createHintTimer(120000);
-let hintRoute=null;
-export function resetObjectiveHint(){hintTimer.reset();hintRoute=null;cache=null}
+export function resetObjectiveHint(){hintTimer.reset();cache=null}
 export function updateObjectiveHint(state,dt){
  const stage=objectiveStage(state.flags||{});
- const target=objectiveTarget(state,mapObjects,meeting,raviActor(state));
- if(!target){resetObjectiveHint();return false}
- const routeKey=state.map+":"+stage.destination;
- if(!hintRoute||hintRoute.key!==routeKey)hintRoute={key:routeKey,hops:mapDistance(state.map,stage.destination,mapObjects)};
- const d=distance(state,target);
- return hintTimer.update({stage:stage.key,map:state.map,hops:hintRoute.hops,distance:d,reached:state.map===stage.destination&&d<=(target.r||24),dt});
+ // Só a conclusão/troca do objetivo reinicia a espera, não a movimentação.
+ const ready=hintTimer.update(stage.key,dt);
+ return ready&&!!objectiveTarget(state,mapObjects,meeting,raviActor(state));
 }
 
 export function drawObjectiveArrow(ctx,state,camera){
@@ -143,7 +120,7 @@ export function drawObjectiveArrow(ctx,state,camera){
  const point=waypoint(state,target),w=ctx.canvas.width,h=ctx.canvas.height;
  const px=state.x-camera.cx,py=state.y-camera.cy-13;
  let dx=point.x-state.x,dy=point.y-state.y,angle=Math.atan2(dy,dx);
- const near=distance(state,target)<=Math.max(7,(target.r||24)-4);
+ const near=distance(state,target)<=(target.r||24);
  let x=px+Math.cos(angle)*26,y=py+Math.sin(angle)*26;
  if(near){x=target.x-camera.cx;y=target.y-camera.cy-23;angle=Math.PI/2}
  x=Math.max(12,Math.min(w-12,x));y=Math.max(29,Math.min(h-12,y));

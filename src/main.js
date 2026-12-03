@@ -2,7 +2,7 @@ import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,start
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=2";
 import {initialState,saveGame,loadGame} from "./state.js";
 import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap} from "./world.js?v=13";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=5";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=6";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=1";
 let hintVisible=false,hintWasActive=false;
 import {showDialogue} from "./dialogue.js";
@@ -179,7 +179,7 @@ function move(dt){
  if(!blocked(nx,ny,3,state.map)&&!npcCollision(state,nx,ny)&&!raviCollision(state,nx,ny)){state.x=nx;state.y=ny;state.moving=true;}
 }
 function frame(t){
- const hintDt=last?Math.min(1000,Math.max(0,t-last)):0;
+ const hintDt=last?Math.max(0,t-last):0;
  const dt=Math.min(40,t-last||16);last=t;
  if(!paused()){timeClock+=dt;while(timeClock>=6000){timeClock-=6000;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;}}}
  if(fountainWalk)tickFountainWalk(dt);
