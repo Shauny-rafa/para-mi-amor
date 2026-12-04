@@ -4,7 +4,7 @@ import {drawCharacter} from "./sprites.js?v=4";
 import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=3";
 import {drawChapter3Ground} from "./chapter3.js?v=6";
 import {drawClockGround} from "./chapter4.js?v=3";
-import {drawFinalGround} from "./chapter5.js?v=1";
+import {drawFinalGround} from "./chapter5.js?v=2";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
 const maps={
