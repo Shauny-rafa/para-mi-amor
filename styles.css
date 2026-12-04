@@ -232,3 +232,19 @@ body{display:block;background:#392e30}
  #dialogue #choices button{min-height:42px;font-size:19px;padding-top:5px;padding-bottom:5px}
 }
 @media(prefers-reduced-motion:reduce){#dialogue #choices button{transition:none}}
+
+/* Capítulo V */
+#final-mechanism,#ending-screen,#gallery-screen{box-sizing:border-box;width:min(94vw,650px);max-height:92dvh;overflow:auto;background:#17131f;color:#fff;border:2px solid #d4c5e6;border-radius:6px;padding:clamp(10px,2vw,24px);text-align:center;font-family:"Determination Sans","VT323",monospace;font-size:clamp(18px,2.3vw,24px)}
+#final-mechanism::backdrop,#ending-screen::backdrop,#gallery-screen::backdrop{background:rgba(12,9,20,.82)}
+#final-mechanism h2,#ending-screen h1,#gallery-screen h2{margin:0 0 8px;color:#f5d8ec;font-size:clamp(24px,4vw,40px)}
+#final-mechanism p,#ending-screen p{margin:8px 0}
+#final-mechanism .anchor-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#final-mechanism .anchor-slot{display:flex;flex-direction:column;gap:6px;background:#2b233b;border:1px solid #9983b6;padding:8px;min-width:0}
+#final-mechanism select,#final-mechanism button,#ending-screen button,#gallery-screen button{font:inherit;color:#fff;background:#352a47;border:1px solid #d8c6e7;padding:8px;min-height:40px;max-width:100%;white-space:normal;touch-action:manipulation}
+#final-mechanism .final-actions,#ending-screen .final-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#final-mechanism .anchor-center{grid-column:1/-1;color:#f6d7a0;font-size:30px;line-height:1}
+#final-mechanism .final-status{min-height:1.3em;color:#f5d9a4}
+#ending-screen{width:min(92vw,740px);background:#141020;padding:clamp(18px,4vw,50px)}
+#ending-screen #ending-copy{font-family:"Determination Dialogue","VT323",monospace;font-size:clamp(22px,3vw,32px);line-height:1.3;margin:20px 0}
+#ending-credits[hidden]{display:none}
+@media(max-height:420px){#final-mechanism{padding:8px;font-size:18px}#final-mechanism .anchor-slot{padding:4px}#final-mechanism h2{font-size:24px}#final-mechanism p{margin:4px 0}#final-mechanism select,#final-mechanism button{min-height:32px;padding:4px}}

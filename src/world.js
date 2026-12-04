@@ -4,6 +4,7 @@ import {drawCharacter} from "./sprites.js?v=4";
 import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=3";
 import {drawChapter3Ground} from "./chapter3.js?v=5";
 import {drawClockGround} from "./chapter4.js?v=3";
+import {drawFinalGround} from "./chapter5.js?v=1";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
 const maps={
@@ -4974,7 +4975,7 @@ export function drawWorld(ctx,state,chapterVisual=null){
  if(!img.complete||img.naturalWidth!==m.w||img.naturalHeight!==m.h){ctx.fillStyle="#eee0ed";ctx.font="10px monospace";ctx.fillText(img.complete?"Não foi possível carregar o mapa.":"Carregando mapa...",12,90);return}
  ctx.save();ctx.translate(-cx,-cy);ctx.drawImage(img,0,0);
  // Pistas e cristais pertencem ao cenário, não à camada acima dos personagens.
- drawChapter3Ground(ctx,state,{cx:0,cy:0},chapterVisual);drawClockGround(ctx,state);
+ drawChapter3Ground(ctx,state,{cx:0,cy:0},chapterVisual);drawClockGround(ctx,state);drawFinalGround(ctx,state,chapterVisual);
  const actors=[{y:state.y,draw:()=>drawMimi(ctx,state)}];
  if(state.map==="glowwood_forest"&&(state.flags?.forest_gate_open||state.flags?.puzzle_flowers_gate_complete))actors.push({y:FOREST_BENCH.y,draw:()=>drawForestBench(ctx,images.reflection_lake)});
  if(state.map==="mimi_bedroom")actors.push({y:pet.y,draw:()=>drawPet(ctx)});

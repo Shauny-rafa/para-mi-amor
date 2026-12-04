@@ -1,5 +1,5 @@
 // Seta de objetivo: sem mapa, sem minimapa e sem alterar os controles.
-import {mapObjects,blocked} from "./world.js?v=33";
+import {mapObjects,blocked} from "./world.js?v=34";
 import {meeting,raviActor} from "./ravi.js?v=13";
 import {FOUNTAIN,FLOWER,BENCH} from "./fountain.js?v=3";
 import {PAGES,NOA} from "./library.js?v=2";
@@ -7,6 +7,7 @@ import {visibleNPCs} from "./npcs.js?v=4";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH} from "./forest.js?v=3";
 import {chapter3Stage} from "./chapter3.js?v=5";
 import {chapter4Stage} from "./chapter4.js?v=3";
+import {chapter5Stage} from "./chapter5.js?v=1";
 function nextExit(from,to,objects){
  if(from===to)return null;
  const seen=new Set([from]),queue=[{map:from,first:null}];
@@ -24,6 +25,7 @@ function objectiveTarget(state,objects,meeting,ravi){
  const f=state.flags||{};
  let destination,point;
  if(!f.letterRead){destination="mimi_bedroom";point=()=>objects(destination).find(o=>o.name==="Escrivaninha")}
+ else if(f.chapter4_done){const s=chapter5Stage(f);if(!s.destination)return null;destination=s.destination;point=()=>s.point}
  else if(f.chapter3_done){const s=chapter4Stage(f);destination=s.destination;point=()=>s.point}
  else if(f.chapter2_done){const s=chapter3Stage(f);destination=s.destination;point=()=>s.key==="asteria"?{...s.point,...(visibleNPCs(destination).find(n=>n.id==="asteria")||{})}:s.point}
  else if(f.ravi_companion_unlocked){destination="glowwood_forest";point=()=>f.forest_bench_done?RETURN_PATH:f.puzzle_flowers_gate_complete?FOREST_BENCH:f.forest_gate_open?PETAL:GATE}
@@ -94,6 +96,7 @@ function waypoint(state,target){
 // Ajuda opcional: 120 segundos de jogo ativo no mesmo objetivo.
 function objectiveStage(flags={}){
  if(!flags.letterRead)return {key:"letter",destination:"mimi_bedroom"};
+ if(flags.chapter4_done)return chapter5Stage(flags);
  if(flags.chapter3_done)return chapter4Stage(flags);
  if(flags.chapter2_done)return chapter3Stage(flags);
  if(flags.ravi_companion_unlocked)return {key:flags.forest_bench_done?"forest_return":flags.puzzle_flowers_gate_complete?"forest_bench":flags.forest_gate_open?"forest_petal":"forest_gate",destination:"glowwood_forest"};
