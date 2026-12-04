@@ -1,12 +1,12 @@
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=9";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=25";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=18";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=26";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=19";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=2";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=1";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=2";
-import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=3";
+import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=4";
 let hintVisible=false,hintWasActive=false,pierBlockedMs=0,pierBusy=false,c3Busy=false,c3Visual=null;
 import {showDialogue} from "./dialogue.js";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
@@ -293,7 +293,7 @@ function collectStar(){
 }
 // Imagem de autoria da jogadora. Se ainda não estiver publicada, mantém a cena original.
 const starsArt=$("under-stars-art"),starsImage=$("under-stars-image");
-const starsArtUrl=new URL("../assets/ui/debaixo_das_estrelas.png",import.meta.url).href;
+const starsArtUrl=new URL("../assets/ui/debaixo_das_estrelas.png?v=2",import.meta.url).href;
 let starsArtReady=false;
 function syncStarsArt(){
  const show=c3Visual==="night"&&state.map==="star_hill"&&starsArtReady;
@@ -304,11 +304,14 @@ starsImage.onload=()=>{starsArtReady=starsImage.naturalWidth>0;starsArt.style.se
 starsImage.onerror=()=>{starsArtReady=false;syncStarsArt()};
 starsImage.src=starsArtUrl;
 function underStars(){
- const f=state.flags;clearInputs();state.moving=false;c3Visual="night";syncStarsArt();
+ const f=state.flags,replay=!!f.trust_conversation_done;clearInputs();state.moving=false;c3Visual="night";syncStarsArt();
  const restore=stageForestRavi(state,blocked,visibleNPCs(state.map),c3BenchRavi(POINTS.hillBench));
  beats(c3Scenes.underStars,()=>choose("MIMI","",c3Scenes.starReplies.map(r=>r[0]),i=>{
-  f.star_intimacy_reply=i;beats([...c3Scenes.starReplies[i][1],...c3Scenes.starEnd],()=>{
-   restore();c3Visual=null;syncStarsArt();f.trust_conversation_done=true;if(!(state.gallery??=[]).includes("under_stars"))state.gallery.push("under_stars");c3Save()
+  if(!replay)f.star_intimacy_reply=i;
+  beats([...c3Scenes.starReplies[i][1],...c3Scenes.starEnd],()=>{
+   restore();c3Visual=null;syncStarsArt();
+   if(!replay){f.trust_conversation_done=true;if(!(state.gallery??=[]).includes("under_stars"))state.gallery.push("under_stars");c3Save()}
+   else{clearInputs();setObjective(storyObjective())}
   })
  }));
 }
@@ -319,6 +322,8 @@ function finishChapterThree(){
 function interactChapter3(o){
  clearInputs();
  if(o.c3==="clue"){say("MARCO",o.name+" — "+o.angle+"°.",clearInputs);return}
+ // A revisita ao banco não depende do objetivo atual.
+ if(o.c3==="hillBench"&&state.map==="star_hill"&&(state.flags?.puzzle_constellation_complete||state.flags?.trust_conversation_done)){underStars();return}
  const stage=chapter3Stage(state.flags);
  if(!stage||stage.point?.c3!==o.c3)return;
  switch(o.c3){case "lakeIntro":lakeIntro();break;case "reflections":openReflections();break;case "crystal":collectLakeCrystal();break;case "lakeBench":lakeBench();break;case "asteria":meetAsteria();break;case "stars":openConstellation();break;case "fragment":collectStar();break;case "hillBench":underStars();break}

@@ -8,9 +8,12 @@ export function chapter3Stage(f={}){
  if(!row)return null;const [,key,destination,point,objective]=row;return {key,destination,point:POINTS[point]||null,objective};
 }
 export function chapter3Objects(state,npcs=[]){
- const s=chapter3Stage(state.flags||{});if(!s||s.destination!==state.map||!s.point)return [];
- const list=s.key==="asteria"&&npcs.some(n=>n.id==="asteria")?[]:[s.point];
- if(state.map==="reflection_lake"&&!state.flags?.puzzle_reflections_complete)list.push(...MARKS);
+ const f=state.flags||{},s=chapter3Stage(f);
+ const active=s&&s.destination===state.map&&s.point;
+ const list=active&&!(s.key==="asteria"&&npcs.some(n=>n.id==="asteria"))?[s.point]:[];
+ if(active&&state.map==="reflection_lake"&&!f.puzzle_reflections_complete)list.push(...MARKS);
+ // O banco permanece interativo após desbloquear a cena, mesmo em capítulos posteriores.
+ if(state.map==="star_hill"&&(f.puzzle_constellation_complete||f.trust_conversation_done)&&!list.some(o=>o.c3==="hillBench"))list.push(POINTS.hillBench);
  return list.filter(o=>o.c3);
 }
 export function reflectionSolved(values){return values.length===4&&values.every((v,i)=>v===[90,180,270,0][i])}
