@@ -157,7 +157,7 @@ const maps={
         "name": "Estante",
         "lines": [
           "Tantos livros. Acho que ja li todos de Guapoduo.",
-          "Até agora."
+          "Por enquanto."
         ]
       },
       {
@@ -166,8 +166,8 @@ const maps={
         "r": 32,
         "name": "Cama",
         "lines": [
-          "Se eu voltar a dormir agora, ainda conta como ter vivido o dia?",
-          "Não me responde. Prefiro não saber."
+          "A cama tava tão aconchegante...",
+          "Quero voltar a dormir"
         ]
       },
       {
@@ -176,8 +176,8 @@ const maps={
         "r": 22,
         "name": "Janela",
         "lines": [
-          "Vespera está tranquila hoje.",
-          "É exatamente quando uma coisa absurda resolve acontecer."
+          "A cidade está tranquila hoje.",
+          "Vai acontecer algo..."
         ]
       },
       {
@@ -187,7 +187,7 @@ const maps={
         "name": "Escrivaninha",
         "lines": [
           "Pera. Aquilo estava na mesa?",
-          "Uma carta."
+          "Uma carta..."
         ]
       },
       {
