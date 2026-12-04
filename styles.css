@@ -275,3 +275,14 @@ body{display:block;background:#392e30}
 #gallery-screen .gallery-reflection{display:block;max-width:100%;max-height:54dvh;width:auto;height:auto;object-fit:contain;margin:8px auto 16px;border:1px solid #b6a4c9}
 @media(max-height:420px){#umbrella-reflection-image{padding-bottom:90px}}
 @media(prefers-reduced-motion:reduce){#umbrella-reflection-art,#app.reflection-art-visible #umbrella-reflection-art{transition:none}#umbrella-reflection-art::after{animation:none}}
+
+/* Trilha sonora — controles idênticos no menu inicial e durante a partida. */
+.music-settings{display:grid;gap:6px;width:100%;padding:8px 10px;border:1px solid #bba4ce;background:#211b2bea;color:#fff;text-align:center;border-radius:5px}
+.music-settings[hidden]{display:none!important}
+.music-volume-label{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;font-size:clamp(11px,1.6vw,15px);text-align:left}
+.music-volume-label input{grid-column:1/-1;width:100%;height:26px;margin:0;accent-color:#c6a6dd;touch-action:pan-x}
+.music-settings [data-music-mute]{width:100%;margin:0;min-height:32px}
+.music-settings [data-music-status]{font-size:11px;color:#f3d9b6}
+.music-settings [data-music-status]:empty{display:none}
+#title-extra .music-settings{margin:8px auto;max-width:320px}
+@media(max-height:420px){.music-settings{gap:3px;padding:5px 8px}.music-volume-label input{height:22px}}
