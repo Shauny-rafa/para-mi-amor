@@ -20,6 +20,16 @@ function createPuzzle(title,kind){
  d.style.cssText="width:min(94vw,510px);max-height:92dvh;overflow:auto;color:#f7edf4;background:#30283a;border:2px solid #bba4ce;border-radius:12px;padding:12px;text-align:center";
  d.innerHTML='<style>#'+d.id+'::backdrop{background:#17131edb}#'+d.id+' button{touch-action:manipulation}#'+d.id+' h2{font-size:clamp(16px,3vw,23px);margin:4px}#'+d.id+' p{font-size:13px;margin:6px}#'+d.id+' .c3-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}#'+d.id+' .c3-actions button{padding:6px 9px;font-size:12px}</style><h2></h2><p class="intro"></p><div class="board"></div><p class="feedback" aria-live="polite"></p><div class="c3-actions"><button data-act="hint">Dica</button><button data-act="reset">Reiniciar</button><button data-act="solve">Auto-solução</button><button data-act="leave">Sair</button></div>';
  document.body.append(d);d.querySelector("h2").textContent=title;
+ if(kind==="constellation"){
+  const inscription=document.createElement("button");
+  inscription.type="button";inscription.textContent="Ler inscrição";
+  inscription.setAttribute("aria-expanded","false");
+  const clue=document.createElement("p");clue.hidden=true;clue.textContent="Inscrição do pedestal: 2 → 5 → 1 → 4 → 6 → 3";
+  clue.style.cssText="color:#ffe4a3;font-weight:bold";
+  d.querySelector(".intro").after(inscription,clue);
+  inscription.onclick=()=>{clue.hidden=!clue.hidden;inscription.setAttribute("aria-expanded",String(!clue.hidden));inscription.textContent=clue.hidden?"Ler inscrição":"Ocultar inscrição"};
+  d.addEventListener("close",()=>{clue.hidden=true;inscription.setAttribute("aria-expanded","false");inscription.textContent="Ler inscrição"});
+ }
  const board=d.querySelector(".board"),feedback=d.querySelector(".feedback");
  let values=[],order=[],success=null,leave=null,hints=0;
  const stars=[[22,25],[68,12],[82,69],[41,77],[43,40],[18,63]];
@@ -34,7 +44,7 @@ function createPuzzle(title,kind){
    const icons=["♠","★","✿","☾"],names=["Árvore","Estrela","Flor","Lua"];
    for(let i=0;i<4;i++){const b=document.createElement("button");b.style.cssText="min-width:0;padding:8px 1px;display:grid;justify-items:center;gap:6px;font-size:12px";const symbol=document.createElement("span");symbol.textContent=icons[i]+" ↑";symbol.style.cssText="font-size:clamp(16px,4vw,28px);display:block;transform:rotate("+values[i]+"deg);";b.append(symbol,document.createTextNode(names[i]),document.createTextNode(values[i]+"°"));b.setAttribute("aria-label",names[i]+", "+values[i]+" graus, girar");b.onclick=()=>{values[i]=(values[i]+90)%360;render();if(reflectionSolved(values))finish()};board.append(b)}
   }else{
-   d.querySelector(".intro").textContent="Toque nas estrelas para traçar a constelação. Consulte o padrão gravado no pedestal.";
+   d.querySelector(".intro").textContent="Toque nas estrelas para traçar a constelação. A inscrição do pedestal pode ser consultada aqui.";
    board.style.cssText="position:relative;height:clamp(125px,32dvh,230px);margin:8px 0;background:#15182e;border:1px solid #66628b;border-radius:8px";
    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("preserveAspectRatio","none");svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
    if(order.length>1){const line=document.createElementNS(svg.namespaceURI,"polyline");line.setAttribute("points",order.map(id=>stars[id-1].join(",")).join(" "));line.setAttribute("fill","none");line.setAttribute("stroke","#ebca91");line.setAttribute("stroke-width","0.8");svg.append(line)}board.append(svg);
@@ -65,7 +75,13 @@ export function drawChapter3Ground(ctx,state,camera,visual){
   }
  }
  if(m==="star_hill"&&f.lake_conversation_done){
-  if(!f.puzzle_constellation_complete)textAt("2 → 5 → 1 → 4 → 6 → 3",416,258);
+  if(!f.constellation_solved&&!f.puzzle_constellation_complete){
+   // Placa pequena na base do pedestal, dentro da área sólida existente.
+   ctx.fillStyle="#47384e";ctx.fillRect(405,235,22,10);
+   ctx.fillStyle="#bda171";ctx.fillRect(406,236,20,8);
+   ctx.fillStyle="#58425d";ctx.fillRect(407,237,18,6);
+   textAt("✦",416,243,"#ffe4a3");
+  }
   if(f.constellation_solved&&!f.puzzle_constellation_complete)sparkle(POINTS.fragment,"#ffe4a3");
   if(visual==="envelope"){ctx.strokeStyle="#f8df9b";ctx.lineWidth=1;ctx.strokeRect(403,187,26,17);ctx.beginPath();ctx.moveTo(403,187);ctx.lineTo(416,198);ctx.lineTo(429,187);ctx.stroke()}
  }
