@@ -1,7 +1,7 @@
 export function showDialogue(ui,scene,onClose){
  const speaker=String(scene.speaker??"MIMI").trim();
  ui.speaker.textContent=speaker;
- ui.speaker.classList.toggle("ravi-portrait-visible",speaker.toUpperCase()==="RAVI");
+ if(ui.portrait)ui.portrait.hidden=speaker.toUpperCase()!=="RAVI";
  ui.speaker.hidden=!speaker;
  ui.dialogueText.textContent=scene.text||"";
  ui.choices.replaceChildren();

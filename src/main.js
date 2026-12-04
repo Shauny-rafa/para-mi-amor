@@ -10,9 +10,9 @@ import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflection
 import {CLOCK,MARKS as CLOCK_MARKS,RULES as CLOCK_RULES,scenes as c4Scenes,chapter4Stage,chapter4Objects,createClockPuzzle,clockPath,ARGUMENT,COURTYARD_BENCH,stationStoryWait,laterScenes} from "./chapter4.js?v=3";
 import {scenes as finalScenes,ENDINGS,chapter5Stage,chapter5Objects,restoreAwardedMemories,createFinalPuzzle} from "./chapter5.js?v=1";
 let hintVisible=false,hintWasActive=false,pierBlockedMs=0,pierBusy=false,c3Busy=false,c3Visual=null;
-import {showDialogue} from "./dialogue.js?v=3";
+import {showDialogue} from "./dialogue.js?v=4";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
-const ui={dialogue:$("dialogue"),speaker:$("speaker"),dialogueText:$("dialogue-text"),choices:$("choices"),dialogueNext:$("dialogue-next")};
+const ui={dialogue:$("dialogue"),speaker:$("speaker"),portrait:$("ravi-dialogue-portrait"),dialogueText:$("dialogue-text"),choices:$("choices"),dialogueNext:$("dialogue-next")};
 let state=safePosition(initialState()),keys=new Set(),last=0,moveClock=0,timeClock=0,interactions=0;
 // O teclado e os toques são independentes; cada dedo possui seu próprio estado.
 const touchPointers=new Map();

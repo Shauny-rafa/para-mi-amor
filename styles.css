@@ -248,11 +248,13 @@ body{display:block;background:#392e30}
 #ending-screen #ending-copy{font-family:"Determination Dialogue","VT323",monospace;font-size:clamp(22px,3vw,32px);line-height:1.3;margin:20px 0}
 @media(max-height:420px){#final-mechanism{padding:8px;font-size:18px}#final-mechanism .anchor-slot{padding:4px}#final-mechanism h2{font-size:24px}#final-mechanism p{margin:4px 0}#final-mechanism select,#final-mechanism button{min-height:32px;padding:4px}}
 
-/* Retrato original da Ravi, acima da placa de nome. */
-#dialogue #speaker.ravi-portrait-visible::before{
- content:"";position:absolute;left:0;bottom:calc(100% + 8px);
- height:clamp(92px,34dvh,280px);aspect-ratio:447 / 452;
- background:url("./assets/ui/ravi-portrait.png") left bottom / contain no-repeat;
- pointer-events:none;image-rendering:auto;
+
+/* Retrato como elemento independente: não depende do border-image do nome. */
+#dialogue #ravi-dialogue-portrait{
+ position:absolute;display:block;left:clamp(12px,4vw,56px);bottom:calc(100% + 40px);
+ width:auto;height:clamp(96px,34dvh,280px);max-width:48vw;object-fit:contain;object-position:left bottom;
+ z-index:3;pointer-events:none;image-rendering:auto;user-select:none;
 }
-@media(max-height:420px){#dialogue #speaker.ravi-portrait-visible::before{height:clamp(70px,32dvh,135px);bottom:calc(100% + 5px)}}
+#dialogue #ravi-dialogue-portrait[hidden]{display:none!important}
+#dialogue:has(#choices:not(:empty)):has(#dialogue-text:empty):has(#dialogue-next:disabled) #ravi-dialogue-portrait{display:none}
+@media(max-height:420px){#dialogue #ravi-dialogue-portrait{height:clamp(68px,32dvh,135px);bottom:calc(100% + 31px)}}
