@@ -512,10 +512,9 @@ function completeEnding(kind){
  const f=state.flags;if(f.postgame_active)return;const ending=ENDINGS[kind];
  f[ending.id+"_seen"]=true;f.postgame_active=true;f.correspondence_closed=true;f.ending_id=ending.id;if(kind==="true")f.sanctuary_unlocked=true;
  addC4Gallery(ending.id);state.journal??={};state.journal.epilogue=ending.text;state.journal.nextClue="";state.map="mimi_home_main";state.x=256;state.y=242;state.facing="down";state.minute=kind==="true"?7*60:20*60;safePosition(state);clearInputs();resetRavi();setRaviMode(state,"follow");syncNPCs(state,blocked);syncRavi(state,blocked,visibleNPCs(state.map));finalSave();
- $("ending-title").textContent=ending.title;$("ending-copy").textContent=ending.text;$("ending-credits").hidden=true;endingDialog.showModal()
+ $("ending-title").textContent=ending.title;$("ending-copy").textContent=ending.text;endingDialog.showModal()
 }
 function postgameLetter(){beats([...finalScenes.postLetter,...(state.raviMode==="follow"&&raviActor(state)?finalScenes.postRavi:[]),...finalScenes.postEnd],openLetter)}
-$("ending-credits-button").onclick=()=>{$("ending-credits").hidden=false};
 $("ending-continue").onclick=()=>{endingDialog.close();clearInputs()};
 endingDialog.addEventListener("cancel",e=>{e.preventDefault();endingDialog.close();clearInputs()});
 $("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}galleryDialog.showModal()};
