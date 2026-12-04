@@ -148,16 +148,22 @@ body{display:block;background:#392e30}
 /* V59 — tipografia pixelada para as falas, com suporte aos acentos do português. */
 @font-face{
  font-family:"Determination Dialogue";
- src:local("Determination Mono"),local("Determination Mono Web"),url("./assets/Determination.otf") format("opentype");
+ src:url("./assets/DeterminationMonoWebRegular-Z5oq.ttf") format("truetype");
+ font-style:normal;font-weight:400;font-display:swap;
+}
+@font-face{
+ font-family:"Determination Sans";
+ src:url("./assets/DeterminationSansWebRegular-369X.ttf") format("truetype");
  font-style:normal;font-weight:400;font-display:swap;
 }
 #dialogue{
  --speech-font:"Determination Dialogue","VT323",monospace;
+ --ui-font:"Determination Sans","Determination Dialogue","VT323",monospace;
  font-family:var(--speech-font);
  font-weight:400;
 }
 #dialogue #speaker{
- font-family:var(--speech-font);font-size:clamp(20px,2.2vw,32px);
+ font-family:var(--ui-font);font-size:clamp(20px,2.2vw,32px);
  font-weight:400;letter-spacing:.025em;line-height:1.05;
 }
 #dialogue #dialogue-text{
@@ -165,7 +171,7 @@ body{display:block;background:#392e30}
  font-weight:400;line-height:1.12;
 }
 #dialogue #choices button,#dialogue #dialogue-next{
- font-family:var(--speech-font);font-size:clamp(18px,1.8vw,26px);
+ font-family:var(--ui-font);font-size:clamp(18px,1.8vw,26px);
  font-weight:400;line-height:1.1;
 }
 @media(max-height:420px){
