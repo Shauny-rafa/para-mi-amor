@@ -105,3 +105,42 @@ body{display:block;background:#392e30}
 #app.stars-art-visible .choices button{background:#3d4664;border-color:#a5b1d0}
 #app.stars-art-visible .topbar,#app.stars-art-visible .touch-controls,#app.stars-art-visible .objective{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#under-stars-art,#app.stars-art-visible #under-stars-art{transition:none}}
+
+/* V58: moldura retro preta e branca inspirada na referência da autora. */
+#app #dialogue,#app.stars-art-visible #dialogue{
+ --dialogue-frame:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M6%200H30V2H34V6H36V30H34V34H30V36H6V34H2V30H0V6H2V2H6Z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M7%203H29V5H31V7H33V29H31V31H29V33H7V31H5V29H3V7H5V5H7Z%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M9%206H27V8H30V28H27V30H9V28H6V8H9Z%22%2F%3E%3C%2Fsvg%3E");
+ z-index:4;position:absolute;left:max(4%,env(safe-area-inset-left));right:max(4%,env(safe-area-inset-right));bottom:max(3%,env(safe-area-inset-bottom));min-height:0;max-height:none;overflow:visible;
+ padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;
+}
+#dialogue .dialogue-body,#dialogue #speaker{
+ border:12px solid transparent;border-image:var(--dialogue-frame) 12 fill / 12px / 0 stretch;
+ background:none;border-radius:0;box-shadow:none;color:#fff;
+}
+#dialogue .dialogue-body{
+ position:relative;min-height:clamp(108px,22dvh,210px);max-height:64dvh;overflow-y:auto;overflow-x:hidden;
+ padding:clamp(12px,2dvh,20px) clamp(10px,2vw,26px) 8px;
+ display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;
+}
+#dialogue #speaker{
+ position:absolute;top:0;left:clamp(12px,4vw,56px);transform:translateY(-58%);z-index:2;
+ display:block;min-width:clamp(116px,20vw,260px);max-width:80%;width:max-content;
+ padding:3px 12px;text-align:left;font-size:clamp(12px,1.7vw,19px);line-height:1.2;font-weight:800;letter-spacing:.045em;overflow-wrap:anywhere;
+}
+#dialogue #speaker[hidden]{display:none}
+#dialogue #dialogue-text{color:#fff;font-size:clamp(14px,1.8vw,21px);line-height:1.45;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#dialogue #dialogue-text:empty,#dialogue #choices:empty{display:none}
+#dialogue #choices{display:flex;flex-wrap:wrap;gap:8px}
+#dialogue #choices button,#dialogue #dialogue-next{background:#000;border:1px solid #fff;color:#fff;border-radius:0;box-shadow:2px 2px 0 #777;font-size:clamp(12px,1.4vw,16px);padding:6px 12px;min-height:36px;white-space:normal}
+#dialogue #dialogue-next{float:none;align-self:flex-end;margin-top:auto}
+#dialogue #dialogue-next:disabled{display:none}
+#dialogue #choices button:focus-visible,#dialogue #dialogue-next:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#dialogue #choices button:active,#dialogue #dialogue-next:active{background:#fff;color:#000}
+@media(hover:hover){#dialogue #choices button:hover,#dialogue #dialogue-next:hover{background:#fff;color:#000}}
+#app.stars-art-visible #dialogue .dialogue-body{min-height:clamp(96px,17dvh,156px);max-height:48dvh}
+@media(max-height:420px){
+ #dialogue .dialogue-body{min-height:90px;max-height:68dvh;padding:12px 8px 4px;gap:5px}
+ #dialogue #speaker{padding:1px 8px;font-size:12px}
+ #dialogue #dialogue-text{font-size:14px}
+ #dialogue #choices button,#dialogue #dialogue-next{min-height:32px;padding:4px 8px}
+ #app.stars-art-visible #dialogue .dialogue-body{min-height:82px;max-height:60dvh}
+}
