@@ -1,12 +1,12 @@
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=13";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,saveFinalCheckpoint,loadFinalCheckpoint,getGlobalGallery,CHAPTER_TITLES} from "./state.js?v=3";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=34";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=27";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=35";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=28";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=3";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=2";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=3";
-import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=5";
+import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=6";
 import {CLOCK,MARKS as CLOCK_MARKS,RULES as CLOCK_RULES,scenes as c4Scenes,chapter4Stage,chapter4Objects,createClockPuzzle,clockPath,ARGUMENT,COURTYARD_BENCH,stationStoryWait,laterScenes} from "./chapter4.js?v=3";
 import {scenes as finalScenes,ENDINGS,chapter5Stage,chapter5Objects,restoreAwardedMemories,createFinalPuzzle} from "./chapter5.js?v=1";
 let hintVisible=false,hintWasActive=false,pierBlockedMs=0,pierBusy=false,c3Busy=false,c3Visual=null;
@@ -267,9 +267,9 @@ function c3Add(item,evidence,gallery,discovery){
  state.inventory??={};add(state.inventory.special??=[],item);add(state.memories??=[],item);add(state.evidence??=[],evidence);add(state.gallery??=[],gallery);state.journal??={};add(state.journal.discoveries??=[],discovery);
 }
 function c3Scene(lines,done=()=>{},position=null,visual=null){
- clearInputs();state.moving=false;c3Visual=visual;
+ clearInputs();state.moving=false;c3Visual=visual;syncReflectionArt();
  const restore=stageForestRavi(state,blocked,visibleNPCs(state.map),position);
- beats(lines,()=>{restore();c3Visual=null;clearInputs();done()});
+ beats(lines,()=>{restore();c3Visual=null;syncReflectionArt();clearInputs();done()});
 }
 function lakeIntro(){
  const f=state.flags;if(f.lake_intro){say("","Não siga o espelho: encontre as margens.",clearInputs);return}
@@ -277,7 +277,13 @@ function lakeIntro(){
 }
 function openReflections(){
  clearInputs();state.moving=false;
- reflectionsUI.show(()=>{c3Scene(c3Scenes.reflection,()=>{state.flags.reflections_solved=true;c3Save()},null,"reflection")},clearInputs);
+ reflectionsUI.show(()=>showUmbrellaReflection(false),clearInputs);
+}
+function showUmbrellaReflection(replay=false){
+ c3Scene(c3Scenes.reflection,()=>{
+  if(!replay)state.flags.reflections_solved=true;
+  addC4Gallery("umbrella_reflection");c3Save();
+ },null,"reflection");
 }
 function collectLakeCrystal(){
  c3Scene(c3Scenes.crystal,()=>{state.flags.puzzle_reflections_complete=true;c3Add("lake_crystal","future_possible","lake_reflections","Os reflexos mostram possibilidades, não previsões.");c3Save();say("DESCOBERTA","Cristal do Lago obtido · Reflexos alinhados · Caso atualizado",clearInputs)});
@@ -307,10 +313,22 @@ function collectStar(){
  c3Scene(c3Scenes.fragment,()=>{state.flags.puzzle_constellation_complete=true;c3Add("star_memory","double_clock_mark","star_constellation","Uma constelação forma uma carta; o fragmento traz a marca de um relógio dividido.");c3Save();say("DESCOBERTA","Memória Estelar obtida · Constelação Esquecida resolvida · Caso atualizado",clearInputs)});
 }
 // Imagem de autoria da jogadora. Se ainda não estiver publicada, mantém a cena original.
+const reflectionArt=$("umbrella-reflection-art"),reflectionImage=$("umbrella-reflection-image");
+const reflectionArtUrl=new URL("../assets/ui/reflexo_guarda_chuva.png?v=69ef0d8",import.meta.url).href;
+let reflectionArtReady=false;
+function syncReflectionArt(){
+ const show=c3Visual==="reflection"&&state.map==="reflection_lake"&&reflectionArtReady;
+ $("app").classList.toggle("reflection-art-visible",show);
+ reflectionArt.setAttribute("aria-hidden",String(!show));
+}
+reflectionImage.onload=()=>{reflectionArtReady=reflectionImage.naturalWidth>0;syncReflectionArt()};
+reflectionImage.onerror=()=>{reflectionArtReady=false;syncReflectionArt()};
+reflectionImage.src=reflectionArtUrl;
 const starsArt=$("under-stars-art"),starsImage=$("under-stars-image");
 const starsArtUrl=new URL("../assets/ui/debaixo_das_estrelas.png?v=2",import.meta.url).href;
 let starsArtReady=false;
 function syncStarsArt(){
+ syncReflectionArt();
  const show=c3Visual==="night"&&state.map==="star_hill"&&starsArtReady;
  $("app").classList.toggle("stars-art-visible",show);
  starsArt.setAttribute("aria-hidden",String(!show));
@@ -337,6 +355,7 @@ function finishChapterThree(){
 function interactChapter3(o){
  clearInputs();
  if(o.c3==="clue"){say("MARCO",o.name+" — "+o.angle+"°.",clearInputs);return}
+ if(o.c3==="reflectionReplay"&&state.map==="reflection_lake"&&state.flags?.puzzle_reflections_complete){showUmbrellaReflection(true);return}
  // A revisita ao banco não depende do objetivo atual.
  if(o.c3==="hillBench"&&state.map==="star_hill"&&(state.flags?.puzzle_constellation_complete||state.flags?.trust_conversation_done)){underStars();return}
  const stage=chapter3Stage(state.flags);
@@ -517,7 +536,7 @@ function completeEnding(kind){
 function postgameLetter(){beats([...finalScenes.postLetter,...(state.raviMode==="follow"&&raviActor(state)?finalScenes.postRavi:[]),...finalScenes.postEnd],openLetter)}
 $("ending-continue").onclick=()=>{endingDialog.close();clearInputs()};
 endingDialog.addEventListener("cancel",e=>{e.preventDefault();endingDialog.close();clearInputs()});
-$("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}galleryDialog.showModal()};
+$("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);const unlocked=ids.has("umbrella_reflection")||ids.has("lake_reflections")||state.flags?.reflections_solved||state.flags?.puzzle_reflections_complete;const label=document.createElement("p");label.textContent=unlocked?"Um possível amanhã":"Memória ainda não descoberta";list.append(label);if(unlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=reflectionArtUrl;img.alt="Um possível amanhã — Mimi e Ravi sob o guarda-chuva";list.append(img)}galleryDialog.showModal()};
 $("gallery-close").onclick=()=>{galleryDialog.close();clearInputs()};galleryDialog.addEventListener("cancel",e=>{e.preventDefault();galleryDialog.close();clearInputs()});
 $("final-checkpoint-button").onclick=()=>{
  const previous=loadFinalCheckpoint(state.activeSlot);if(!previous){$("menu-status").textContent="Ainda não há um ponto de escolha de final nesta partida.";return}

@@ -14,6 +14,7 @@ export function chapter3Objects(state,npcs=[]){
  if(active&&state.map==="reflection_lake"&&!f.puzzle_reflections_complete)list.push(...MARKS);
  // O banco permanece interativo após desbloquear a cena, mesmo em capítulos posteriores.
  if(state.map==="star_hill"&&(f.puzzle_constellation_complete||f.trust_conversation_done)&&!list.some(o=>o.c3==="hillBench"))list.push(POINTS.hillBench);
+ if(state.map==="reflection_lake"&&f.puzzle_reflections_complete)list.push({...POINTS.reflections,name:"Um possível amanhã",c3:"reflectionReplay"});
  return list.filter(o=>o.c3);
 }
 export function reflectionSolved(values){return values.length===4&&values.every((v,i)=>v===[90,180,270,0][i])}

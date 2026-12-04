@@ -7,7 +7,7 @@
   <meta name="description" content="Só mais uma noite">
   <title>Só mais uma noite</title>
   <link rel="preload" as="image" href="./assets/ui/ravi-portrait.png?v=289b39f">
-  <link rel="stylesheet" href="styles.css?v=39">
+  <link rel="stylesheet" href="styles.css?v=40">
 <style>
 #start-screen .start-card button{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;background:linear-gradient(to bottom,#c3d4b3 0 12%,#91aa83 12% 78%,#60765c 78%)!important;border:3px solid #e4cdeb!important;border-radius:0!important;box-shadow:0 0 0 3px #514060,0 5px 0 3px #30243e,inset 0 0 0 2px #71896a!important;clip-path:none!important;color:#fffdf5!important;font-family:'Press Start 2P',monospace!important;font-weight:bold!important;text-transform:uppercase;letter-spacing:2px;min-width:140px;min-height:36px;padding:8px 14px!important;text-shadow:2px 2px #435640!important}
 #start-screen .start-card button::before,#start-screen .start-card button::after{display:none}
@@ -56,6 +56,7 @@
     <section id="start-screen" class="start-screen" aria-label="Tela inicial"><img src="./assets/title_background.png?v=6" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;image-rendering:pixelated"><div class="start-layer"></div><div class="start-layer near"></div><img class="decor-art decor-branch" src="./assets/ramo.png?v=13" alt="" onerror="this.hidden=true"><img class="decor-art decor-branch right" src="./assets/ramo.png?v=13" alt="" onerror="this.hidden=true"><img class="decor-art decor-flower" src="./assets/flor.png?v=13" alt="" onerror="this.hidden=true"><img class="decor-art decor-flower left" src="./assets/flor.png?v=13" alt="" onerror="this.hidden=true"><div class="start-card"><h1>SÓ MAIS<br>UMA NOITE</h1><div id="title-actions" class="title-actions"><button id="title-play">Jogar</button><button id="title-settings">Configurações</button><button id="title-exit">Sair</button></div><div id="slot-panel" class="hidden"><img class="menu-art" src="./assets/livro_magico.png?v=13" alt="" onerror="this.hidden=true"><label for="start-slot">Escolha sua partida</label><div id="slot-cards" role="group" aria-label="Partidas"></div><select id="start-slot" hidden><option value="0">Partida 1</option><option value="1">Partida 2</option><option value="2">Partida 3</option></select><button id="start-new">Novo jogo</button><button id="start-continue">Continuar</button><button id="title-back">Voltar</button></div><div id="title-extra" class="hidden"><img id="extra-art" class="menu-art" alt="" hidden><p id="extra-text"></p><label id="motion-label"><input type="checkbox" id="motion-toggle" checked> Partículas animadas</label><button id="extra-back">Voltar</button></div></div></section><header class="topbar"><span class="logo">Só mais uma noite</span><button id="menu-button" aria-label="Abrir menu">☰</button></header>
     <section class="game-frame">
       <canvas id="game" width="320" height="180" aria-label="Mundo do jogo"></canvas>
+      <div id="umbrella-reflection-art" aria-hidden="true"><img id="umbrella-reflection-image" alt="Mimi e Ravi sob um guarda-chuva, no reflexo da água" draggable="false"></div>
       <div id="under-stars-art" aria-hidden="true"><img id="under-stars-image" alt="Mimi e Ravi sentadas num banco sob as estrelas" draggable="false"></div>
       <div id="objective" class="objective">Explore o quarto.</div>
       <div id="dialogue" class="dialogue hidden" role="dialog" aria-live="polite">
@@ -69,7 +70,7 @@
       </div>
       <div id="menu" class="menu hidden">
         <div class="menu-card"><h1>Só mais uma noite</h1><p>Vespera guarda lembranças em cada canto.</p>
-          <button data-menu="resume">Continuar</button><button id="fullscreen-toggle" type="button">Tela cheia</button><button data-menu="save">Salvar</button><button data-menu="load">Carregar</button><button id="final-checkpoint-button">Voltar à escolha de final</button><button id="final-gallery-button">Galeria de finais</button><button data-menu="close">Voltar ao jogo</button>
+          <button data-menu="resume">Continuar</button><button id="fullscreen-toggle" type="button">Tela cheia</button><button data-menu="save">Salvar</button><button data-menu="load">Carregar</button><button id="final-checkpoint-button">Voltar à escolha de final</button><button id="final-gallery-button">Galeria de finais e memórias</button><button data-menu="close">Voltar ao jogo</button>
           <small id="menu-status">O salvamento usa a partida selecionada na tela inicial.</small>
         </div>
       </div>
@@ -87,9 +88,9 @@
       <div class="letter-actions"><button id="letter-zoom" type="button" aria-pressed="false">Ampliar</button><button id="letter-close" type="button" autofocus>Fechar carta</button></div>
     </dialog>
     <dialog id="ending-screen" aria-label="Final da história"><h1 id="ending-title"></h1><p id="ending-copy"></p><div class="final-actions"><button id="ending-continue">Continuar em Vespera</button></div></dialog>
-    <dialog id="gallery-screen" aria-label="Galeria de finais"><h2>Galeria de finais</h2><div id="ending-gallery-list"></div><button id="gallery-close">Voltar</button></dialog>
+    <dialog id="gallery-screen" aria-label="Galeria de finais e memórias"><h2>Galeria de finais e memórias</h2><div id="ending-gallery-list"></div><button id="gallery-close">Voltar</button></dialog>
   </main>
-  <script type="module" src="src/main.js?v=72"></script>
+  <script type="module" src="src/main.js?v=75"></script>
 <script type="module">
 import {loadGame} from "./src/state.js?v=3";
 const $=id=>document.getElementById(id),sel=$("start-slot"),cards=$("slot-cards");
