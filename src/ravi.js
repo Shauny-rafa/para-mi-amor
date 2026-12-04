@@ -1,4 +1,5 @@
 import {FOREST_BENCH} from "./forest.js?v=2";
+import {COURTYARD_WAIT,stationStoryWait} from "./chapter4.js?v=2";
 // Roteiro v3.1: encontro C1-01/C1-02 e companhia C2-03.
 // A companhia livre exige a conclusão futura do puzzle da biblioteca.
 export const scene={"arrival":[["VOZ","Não, não, não—!"],["VOZ","Eu falei para você não fazer isso!"],["MIMI","...Com quem ela está falando?"]],"meeting":[["RAVI","Se você é uma árvore mágica, sua educação é péssima."],["MIMI","..."],["RAVI","..."],["MIMI","Você está discutindo com uma árvore?"],["RAVI","Estou negociando."],["MIMI","E quem está ganhando?"],["RAVI","A árvore. Mas é temporário."],["MIMI","Claro."],["RAVI","Você veio ajudar ou comentar minha derrota?"],["MIMI","Estou vendo como você perde pra uma árvore, pff."],["RAVI","Tem ingressos? Porque eu não autorizei."]],"replies":[["Eu cobro por resgates de árvores.",[["RAVI","Pago com gratidão. Ela vale uns três Lúmen."],["MIMI","Você está devendo à árvore também?"]]],["Fica quietinha. Vou ajudar.",[["RAVI","Mal me conhece e já está mandando em mim."],["MIMI","Você prefere continuar pendurada?"]]],["Por que você subiu aí?",[["RAVI","Investigação muito séria."],["MIMI","Isso explica a pose?"],["RAVI","Essa parte é confidencial."]]]],"rescue":[["RAVI","Pouso impecável."],["MIMI","Você quase beijou o chão."],["RAVI","Era minha intenção. Agradecer pela recepção."],["MIMI","Que pessoa peculiar."],["RAVI","Ravenna. Mas se você falar Ravenna com essa cara séria, vou achar que fiz alguma coisa errada. Me chama de Ravi."],["MIMI","..."],["RAVI","O quê?"],["MIMI","Seu nome é Ravenna?"],["RAVI","É. Tô sendo procurada?"],["MIMI","Talvez por uma árvore."],["RAVI","Essa não conta."],["MIMI","Mimi."],["RAVI","Prazer, Mimi. Meio torto, mas prazer."],["RAVI","Eu estava tentando pegar aquela flor."],["MIMI","Valia quase morrer?"],["RAVI","Eu não ia morrer. Ia só passar vergonha."],["MIMI","Conseguiu."],["RAVI","Ela... parecia me chamar. Sei que soa bobo."],["MIMI","Hoje eu recebi uma carta na minha letra, endereçada a uma desconhecida."],["RAVI","Nossa. E eu achei que meu dia tinha sido estranho."],["MIMI","A desconhecida se chama Ravenna."],["RAVI","..."],["RAVI","Tá. Agora fiquei preocupada também."]],"unlock":[["RAVI","Posso ir com você até o bosque?"],["MIMI","A gente acabou de sair da biblioteca."],["RAVI","É uma ótima distância para começar."],["MIMI","Você tem algum lugar para estar?"],["RAVI","Tenho. Aqui, por enquanto."]],"unlockReplies":[["Tá. Mas sem se perder.",[["RAVI","Eu? Nunca. A árvore se perdeu em mim."]]],["Eu queria te chamar, na verdade.",[["RAVI","Você podia ter começado por aí."]]],["Vamos ver se você sabe acompanhar.",[["RAVI","Desafio aceito."]]]]};
@@ -72,6 +73,19 @@ function updateBenchWalk(dt,state,n,blocked,others){
 export function syncRavi(state,blocked,others=[]){
  const f=state.flags||{};
  if(rescueTime)return;
+ // Espera narrativa independente do modo de companhia escolhido pela jogadora.
+ if(stationStoryWait(f)){
+  if(state.map!=="station_exterior"){actor=null;route=[];return}
+  if(actor?.map!==state.map||!actor.storyWaiting){
+   const candidates=[COURTYARD_WAIT,{x:194,y:376},{x:132,y:369}];
+   const p=candidates.find(p=>!blocked(p.x,p.y,5,state.map)&&dist(p,state)>12&&!others.some(o=>dist(p,o)<13))||candidates.find(p=>!blocked(p.x,p.y,5,state.map));
+   actor=p?make(state.map,p.x,p.y):null;
+   if(actor){actor.storyWaiting=true;actor.facing="left"}
+   route=[];replan=0;
+  }
+  return;
+ }
+ if(actor?.storyWaiting){delete actor.storyWaiting;route=[];replan=0}
  // A cena do banco tem prioridade sobre o modo livre, sem apagar a preferência.
  if(benchPending(state)){
   if(state.map!=="glowwood_forest"){actor=null;route=[];return}
@@ -185,6 +199,7 @@ export function updateRavi(dt,state,blocked,others){
  const n=raviActor(state);
  if(pierYield&&(state.map!=="reflection_lake"||n!==pierYield.actor)){pierYield=null}
  if(!n)return;
+ if(stationStoryWait(state.flags)){n.moving=false;n.following=false;n.walkPhase=0;return}
  if(pierYield){
   if(pierYield.walking||pierArea(state)){n.moving=false;return}
   pierYield=null;route=[];replan=0;
