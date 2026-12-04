@@ -1,4 +1,4 @@
-import {raviActor} from "./ravi.js?v=10";
+import {raviActor} from "./ravi.js?v=11";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=4";
 import {drawCharacter} from "./sprites.js?v=4";
 import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=2";

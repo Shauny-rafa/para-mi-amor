@@ -1,9 +1,9 @@
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=10";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=11";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=29";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=22";
-import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=2";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=30";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=23";
+import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=3";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=1";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=2";
 import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=4";
@@ -117,7 +117,7 @@ function talkRavi(){
  if(!f.ravi_met){
   if(!f.garden_voice_heard){storyArrival();return}
   if(f.ravi_tree_asked){rescueBusy=true;startRescue();return}
-  beats(raviScene.meeting,()=>choose("MIMI","",raviScene.replies.map(r=>r[0]),i=>beats([...raviScene.replies[i][1],["RAVI","Tá, tá. Uma mãozinha?"]],()=>{f.meeting_reply=i;f.ravi_tree_asked=true;setObjective(storyObjective());clearInputs()})));return
+  beats(raviScene.meeting,()=>choose("MIMI","",raviScene.replies.map(r=>r[0]),i=>beats([...raviScene.replies[i][1],["RAVI","Tá, tá. Agora pode dar uma mãozinha?"]],()=>{f.meeting_reply=i;f.ravi_tree_asked=true;setObjective(storyObjective());clearInputs()})));return
  }
  if(!f.ravi_companion_unlocked){if(state.map==="whisper_library"){say("RAVI",f.puzzle_pages_complete?"Vamos sair da biblioteca?":f.library_intro?"A inscrição deve ser uma pista.":"Vamos falar com Noa.",clearInputs);return}if(f.puzzle_fountain_complete&&!f.chapter1_done){finishChapterOne();return}say("RAVI",f.chapter1_done?"A gente precisa descobrir o que a biblioteca sabe sobre a fonte.":f.fountain_solved?"Olha, a flor!":"Tá. Agora fiquei preocupada também.",clearInputs);return}
  const mode=state.raviMode||"dismiss",options=mode==="follow"?["Espera aqui","Até depois"]:mode==="wait"?["Vamos continuar","Até depois"]:["Vamos juntas?","Até depois"];
