@@ -1,9 +1,9 @@
-import {raviActor} from "./ravi.js?v=12";
+import {raviActor} from "./ravi.js?v=13";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=4";
 import {drawCharacter} from "./sprites.js?v=4";
 import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=3";
 import {drawChapter3Ground} from "./chapter3.js?v=5";
-import {drawClockGround} from "./chapter4.js?v=2";
+import {drawClockGround} from "./chapter4.js?v=3";
 const W=320,H=180,T=16;
 export const bounds={width:W,height:H,tile:T};
 const maps={

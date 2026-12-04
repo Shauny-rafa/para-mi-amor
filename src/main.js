@@ -1,13 +1,13 @@
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=12";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=13";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,CHAPTER_TITLES} from "./state.js?v=2";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=32";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=25";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=33";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=26";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=3";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=2";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=3";
 import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=5";
-import {CLOCK,MARKS as CLOCK_MARKS,RULES as CLOCK_RULES,scenes as c4Scenes,chapter4Stage,chapter4Objects,createClockPuzzle,clockPath,ARGUMENT,COURTYARD_BENCH,stationStoryWait,laterScenes} from "./chapter4.js?v=2";
+import {CLOCK,MARKS as CLOCK_MARKS,RULES as CLOCK_RULES,scenes as c4Scenes,chapter4Stage,chapter4Objects,createClockPuzzle,clockPath,ARGUMENT,COURTYARD_BENCH,stationStoryWait,laterScenes} from "./chapter4.js?v=3";
 let hintVisible=false,hintWasActive=false,pierBlockedMs=0,pierBusy=false,c3Busy=false,c3Visual=null;
 import {showDialogue} from "./dialogue.js?v=2";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
@@ -344,7 +344,7 @@ function interactChapter3(o){
 function stationArrival(){
  const f=state.flags;if(f.station_intro)return;
  const silas=visibleNPCs(state.map).find(n=>n.id==="silas");
- c3Scene([...c4Scenes.arrival,...(silas?c4Scenes.silas:[]),["","Uma voz guarda cinco pétalas; outra responde sete batidas."]],()=>{f.station_intro=true;c3Save()});
+ c3Scene([...c4Scenes.arrival,...(silas?c4Scenes.silas:[]),["INSCRIÇÃO","Uma voz guarda cinco pétalas; outra responde sete batidas."]],()=>{f.station_intro=true;c3Save()});
 }
 function openDoubleClock(){
  const f=state.flags;if(f.chapter4_done){say("","O mecanismo central aceita quatro âncoras; pode-se apenas encerrar a correspondência de forma segura ou aprofundar a estabilização.",clearInputs);return}

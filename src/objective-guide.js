@@ -1,12 +1,12 @@
 // Seta de objetivo: sem mapa, sem minimapa e sem alterar os controles.
-import {mapObjects,blocked} from "./world.js?v=32";
-import {meeting,raviActor} from "./ravi.js?v=12";
+import {mapObjects,blocked} from "./world.js?v=33";
+import {meeting,raviActor} from "./ravi.js?v=13";
 import {FOUNTAIN,FLOWER,BENCH} from "./fountain.js?v=3";
 import {PAGES,NOA} from "./library.js?v=2";
 import {visibleNPCs} from "./npcs.js?v=4";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH} from "./forest.js?v=3";
 import {chapter3Stage} from "./chapter3.js?v=5";
-import {chapter4Stage} from "./chapter4.js?v=2";
+import {chapter4Stage} from "./chapter4.js?v=3";
 function nextExit(from,to,objects){
  if(from===to)return null;
  const seen=new Set([from]),queue=[{map:from,first:null}];
