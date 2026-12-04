@@ -251,10 +251,14 @@ body{display:block;background:#392e30}
 
 /* Retrato como elemento independente: não depende do border-image do nome. */
 #dialogue #ravi-dialogue-portrait{
- position:absolute;display:block;left:clamp(12px,4vw,56px);bottom:calc(100% + 40px);
- width:auto;height:clamp(96px,34dvh,280px);max-width:48vw;object-fit:contain;object-position:left bottom;
- z-index:3;pointer-events:none;image-rendering:auto;user-select:none;
+ position:absolute;display:block;left:clamp(12px,4vw,56px);bottom:calc(100% - 28px);
+ width:auto;height:clamp(116px,41dvh,350px);max-width:48vw;object-fit:contain;object-position:left bottom;
+ z-index:1;pointer-events:none;image-rendering:auto;user-select:none;
 }
+/* A base cortada fica coberta pelo quadro e pela placa do nome. */
+#dialogue .dialogue-body{z-index:2}
+#dialogue #speaker{z-index:3}
+#dialogue:has(#ravi-dialogue-portrait:not([hidden])) .dialogue-body{max-height:48dvh}
 #dialogue #ravi-dialogue-portrait[hidden]{display:none!important}
 #dialogue:has(#choices:not(:empty)):has(#dialogue-text:empty):has(#dialogue-next:disabled) #ravi-dialogue-portrait{display:none}
-@media(max-height:420px){#dialogue #ravi-dialogue-portrait{height:clamp(68px,32dvh,135px);bottom:calc(100% + 31px)}}
+@media(max-height:420px){#dialogue #ravi-dialogue-portrait{height:clamp(84px,39dvh,165px);bottom:calc(100% - 20px)}}
