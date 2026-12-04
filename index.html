@@ -7,7 +7,7 @@
   <meta name="description" content="Só mais uma noite">
   <title>Só mais uma noite</title>
   <link rel="preload" as="image" href="./assets/ui/ravi-portrait.png?v=289b39f">
-  <link rel="stylesheet" href="styles.css?v=41">
+  <link rel="stylesheet" href="styles.css?v=42">
 <style>
 #start-screen .start-card button{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;background:linear-gradient(to bottom,#c3d4b3 0 12%,#91aa83 12% 78%,#60765c 78%)!important;border:3px solid #e4cdeb!important;border-radius:0!important;box-shadow:0 0 0 3px #514060,0 5px 0 3px #30243e,inset 0 0 0 2px #71896a!important;clip-path:none!important;color:#fffdf5!important;font-family:'Press Start 2P',monospace!important;font-weight:bold!important;text-transform:uppercase;letter-spacing:2px;min-width:140px;min-height:36px;padding:8px 14px!important;text-shadow:2px 2px #435640!important}
 #start-screen .start-card button::before,#start-screen .start-card button::after{display:none}
@@ -58,6 +58,7 @@
     <section class="game-frame">
       <canvas id="game" width="320" height="180" aria-label="Mundo do jogo"></canvas>
       <div id="umbrella-reflection-art" aria-hidden="true"><img id="umbrella-reflection-image" alt="Mimi e Ravi sob um guarda-chuva, no reflexo da água" draggable="false"></div>
+      <div id="sanctuary-art" aria-hidden="true"><img id="sanctuary-image" alt="Mimi e Ravi juntas no Santuário das Memórias" draggable="false"></div>
       <div id="under-stars-art" aria-hidden="true"><img id="under-stars-image" alt="Mimi e Ravi sentadas num banco sob as estrelas" draggable="false"></div>
       <div id="objective" class="objective">Explore o quarto.</div>
       <div id="dialogue" class="dialogue hidden" role="dialog" aria-live="polite">
@@ -91,7 +92,7 @@
     <dialog id="ending-screen" aria-label="Final da história"><h1 id="ending-title"></h1><p id="ending-copy"></p><div class="final-actions"><button id="ending-continue">Continuar em Vespera</button></div></dialog>
     <dialog id="gallery-screen" aria-label="Galeria de finais e memórias"><h2>Galeria de finais e memórias</h2><div id="ending-gallery-list"></div><button id="gallery-close">Voltar</button></dialog>
   </main>
-  <script type="module" src="src/main.js?v=76"></script>
+  <script type="module" src="src/main.js?v=77"></script>
 <script type="module">
 import {loadGame} from "./src/state.js?v=3";
 const $=id=>document.getElementById(id),sel=$("start-slot"),cards=$("slot-cards");

@@ -266,14 +266,13 @@ body{display:block;background:#392e30}
 
 /* Visão do lago: ilustração original da autora, sem recorte nem alteração do PNG. */
 #umbrella-reflection-art{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 36%,#35465b,#101b30 80%);opacity:0;visibility:hidden;transition:opacity .65s ease,visibility 0s linear .65s}
-#umbrella-reflection-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:center top;box-sizing:border-box;padding-bottom:clamp(108px,22dvh,210px);image-rendering:auto}
+#umbrella-reflection-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;box-sizing:border-box;padding:0;image-rendering:auto}
 #umbrella-reflection-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(176deg,transparent 0 60px,rgba(173,215,248,.08) 63px,transparent 68px 116px);animation:reflection-ripple 4s linear infinite;opacity:.55}
 @keyframes reflection-ripple{from{transform:translateY(-116px)}to{transform:translateY(116px)}}
 #app.reflection-art-visible #umbrella-reflection-art{visibility:visible;opacity:1;transition:opacity .65s ease}
 #app.reflection-art-visible #ravi-dialogue-portrait{display:none}
 #app.reflection-art-visible .topbar,#app.reflection-art-visible .touch-controls,#app.reflection-art-visible .objective{visibility:hidden}
 #gallery-screen .gallery-reflection{display:block;max-width:100%;max-height:54dvh;width:auto;height:auto;object-fit:contain;margin:8px auto 16px;border:1px solid #b6a4c9}
-@media(max-height:420px){#umbrella-reflection-image{padding-bottom:90px}}
 @media(prefers-reduced-motion:reduce){#umbrella-reflection-art,#app.reflection-art-visible #umbrella-reflection-art{transition:none}#umbrella-reflection-art::after{animation:none}}
 
 /* Trilha sonora — controles idênticos no menu inicial e durante a partida. */
@@ -286,3 +285,11 @@ body{display:block;background:#392e30}
 .music-settings [data-music-status]:empty{display:none}
 #title-extra .music-settings{margin:8px auto;max-width:320px}
 @media(max-height:420px){.music-settings{gap:3px;padding:5px 8px}.music-volume-label input{height:22px}}
+
+/* Arte original do final verdadeiro: tela inteira, com a caixa de diálogo à frente. */
+#sanctuary-art{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:#221a35;opacity:0;visibility:hidden;transition:opacity .65s ease,visibility 0s linear .65s}
+#sanctuary-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;image-rendering:auto}
+#app.sanctuary-art-visible #sanctuary-art{visibility:visible;opacity:1;transition:opacity .65s ease}
+#app.sanctuary-art-visible #ravi-dialogue-portrait{display:none}
+#app.sanctuary-art-visible .topbar,#app.sanctuary-art-visible .touch-controls,#app.sanctuary-art-visible .objective{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#sanctuary-art,#app.sanctuary-art-visible #sanctuary-art{transition:none}}

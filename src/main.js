@@ -315,7 +315,7 @@ function collectStar(){
 }
 // Imagem de autoria da jogadora. Se ainda não estiver publicada, mantém a cena original.
 const reflectionArt=$("umbrella-reflection-art"),reflectionImage=$("umbrella-reflection-image");
-const reflectionArtUrl=new URL("../assets/ui/reflexo_guarda_chuva.png?v=69ef0d8",import.meta.url).href;
+const reflectionArtUrl=new URL("../assets/ui/reflexo_guarda_chuva.png?v=fed9594",import.meta.url).href;
 let reflectionArtReady=false;
 function syncReflectionArt(){
  const show=c3Visual==="reflection"&&state.map==="reflection_lake"&&reflectionArtReady;
@@ -325,11 +325,22 @@ function syncReflectionArt(){
 reflectionImage.onload=()=>{reflectionArtReady=reflectionImage.naturalWidth>0;syncReflectionArt()};
 reflectionImage.onerror=()=>{reflectionArtReady=false;syncReflectionArt()};
 reflectionImage.src=reflectionArtUrl;
+const sanctuaryArt=$("sanctuary-art"),sanctuaryImage=$("sanctuary-image");
+const sanctuaryArtUrl=new URL("../assets/ui/santuario_das_memorias_composicao.png?v=cc69fd6",import.meta.url).href;
+let sanctuaryArtReady=false;
+function syncSanctuaryArt(){
+ const show=c3Visual==="sanctuary-art"&&state.map==="true_ending_sanctuary"&&sanctuaryArtReady;
+ $("app").classList.toggle("sanctuary-art-visible",show);
+ sanctuaryArt.setAttribute("aria-hidden",String(!show));
+}
+sanctuaryImage.onload=()=>{sanctuaryArtReady=sanctuaryImage.naturalWidth>0;syncSanctuaryArt()};
+sanctuaryImage.onerror=()=>{sanctuaryArtReady=false;syncSanctuaryArt()};
+sanctuaryImage.src=sanctuaryArtUrl;
 const starsArt=$("under-stars-art"),starsImage=$("under-stars-image");
 const starsArtUrl=new URL("../assets/ui/debaixo_das_estrelas.png?v=2",import.meta.url).href;
 let starsArtReady=false;
 function syncStarsArt(){
- syncReflectionArt();
+ syncReflectionArt();syncSanctuaryArt();
  const show=c3Visual==="night"&&state.map==="star_hill"&&starsArtReady;
  $("app").classList.toggle("stars-art-visible",show);
  starsArt.setAttribute("aria-hidden",String(!show));
@@ -521,12 +532,12 @@ function sanctuaryScene(){
  const f=state.flags;if(f.postgame_active||f.true_sanctuary_done){say("MIMI","Todas as lembranças estão aqui.",clearInputs);return}
  if(f.final_choice!=="B"||!f.correspondence_fully_stabilized)return;
  clearInputs();state.moving=false;const restore=stageForestRavi(state,blocked,visibleNPCs(state.map));
- const done=i=>{f.final_affection=i;f.true_sanctuary_done=true;restore();c3Visual=null;setRaviMode(state,"follow");syncRavi(state,blocked,visibleNPCs(state.map));finalSave()};
+ const done=i=>{f.final_affection=i;f.true_sanctuary_done=true;addC4Gallery("sanctuary_memories");restore();c3Visual=null;syncSanctuaryArt();setRaviMode(state,"follow");syncRavi(state,blocked,visibleNPCs(state.map));finalSave()};
  const pick=()=>choose("MIMI","",finalScenes.affectionOptions,i=>{
  if(i===2){beats(finalScenes.kiss,()=>romanticGesture(()=>{f.first_kiss_happened=true;beats(finalScenes.kissAfter,()=>done(i))}));return}
  romanticGesture(()=>beats(i===0?finalScenes.hug:finalScenes.hands,()=>done(i)))
  });
- c3Visual="sanctuary-envelope";beats(finalScenes.trueArrival,()=>{c3Visual=null;beats([...finalScenes.trueLetter,...finalScenes.trueLove],pick)});
+ c3Visual="sanctuary-envelope";beats(finalScenes.trueArrival,()=>{c3Visual="sanctuary-art";syncSanctuaryArt();beats([...finalScenes.trueLetter,...finalScenes.trueLove],()=>{c3Visual=null;syncSanctuaryArt();pick()})});
 }
 function completeEnding(kind){
  const f=state.flags;if(f.postgame_active)return;const ending=ENDINGS[kind];
@@ -537,7 +548,7 @@ function completeEnding(kind){
 function postgameLetter(){beats([...finalScenes.postLetter,...(state.raviMode==="follow"&&raviActor(state)?finalScenes.postRavi:[]),...finalScenes.postEnd],openLetter)}
 $("ending-continue").onclick=()=>{endingDialog.close();clearInputs()};
 endingDialog.addEventListener("cancel",e=>{e.preventDefault();endingDialog.close();clearInputs()});
-$("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);const unlocked=ids.has("umbrella_reflection")||ids.has("lake_reflections")||state.flags?.reflections_solved||state.flags?.puzzle_reflections_complete;const label=document.createElement("p");label.textContent=unlocked?"Um possível amanhã":"Memória ainda não descoberta";list.append(label);if(unlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=reflectionArtUrl;img.alt="Um possível amanhã — Mimi e Ravi sob o guarda-chuva";list.append(img)}galleryDialog.showModal()};
+$("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);const unlocked=ids.has("umbrella_reflection")||ids.has("lake_reflections")||state.flags?.reflections_solved||state.flags?.puzzle_reflections_complete;const label=document.createElement("p");label.textContent=unlocked?"Um possível amanhã":"Memória ainda não descoberta";list.append(label);if(unlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=reflectionArtUrl;img.alt="Um possível amanhã — Mimi e Ravi sob o guarda-chuva";list.append(img)}const sanctuaryUnlocked=ids.has("sanctuary_memories")||ids.has(ENDINGS.true.id)||state.flags?.true_sanctuary_done;const sanctuaryLabel=document.createElement("p");sanctuaryLabel.textContent=sanctuaryUnlocked?"Santuário das Memórias":"Memória ainda não descoberta";list.append(sanctuaryLabel);if(sanctuaryUnlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=sanctuaryArtUrl;img.alt="Santuário das Memórias — Mimi e Ravi juntas no bosque";list.append(img)}galleryDialog.showModal()};
 $("gallery-close").onclick=()=>{galleryDialog.close();clearInputs()};galleryDialog.addEventListener("cancel",e=>{e.preventDefault();galleryDialog.close();clearInputs()});
 $("final-checkpoint-button").onclick=()=>{
  const previous=loadFinalCheckpoint(state.activeSlot);if(!previous){$("menu-status").textContent="Ainda não há um ponto de escolha de final nesta partida.";return}
