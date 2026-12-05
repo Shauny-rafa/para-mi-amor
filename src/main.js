@@ -3,8 +3,8 @@ import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,start
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,saveFinalCheckpoint,loadFinalCheckpoint,getGlobalGallery,CHAPTER_TITLES} from "./state.js?v=3";
 import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=37";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=30";
-import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=3";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=31";
+import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=4";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=2";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=3";
 import {POINTS,scenes as c3Scenes,chapter3Stage,chapter3Objects,createReflectionsPuzzle,createConstellationPuzzle,drawChapter3} from "./chapter3.js?v=7";
@@ -141,6 +141,14 @@ function tickFountainWalk(dt){
  if(d<=step){a.x=p[0];a.y=p[1];fountainWalk.points.shift();return}
  a.walkPhase=(a.walkPhase||0)+dt;a.x+=dx/d*step;a.y+=dy/d*step;a.facing=Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up";a.moving=true;
 }
+function showFountainVision(){
+ clearInputs();state.moving=false;
+ const illustrated=fountainImageReady;
+ const done=()=>{fountainVisual=false;syncFountainArt();fountainBusy=false;if(illustrated){state.flags.fountain_vision_seen=true;addC4Gallery("fountain_awakens")}setObjective(storyObjective());clearInputs();saveGame(state)};
+ const play=()=>{fountainBusy=false;beats(illustrated?fountainScenes.reflection:fountainScenes.reflectionFallback,done)};
+ if(!illustrated){play();return}
+ fountainVisual=true;fountainBusy=true;syncFountainArt();setTimeout(play,1500);
+}
 function openFountain(){
  clearInputs();fountainUI.show(()=>{
   clearInputs();state.flags.fountain_solved=true;fountainEffect=1600;fountainBusy=true;
@@ -154,7 +162,7 @@ function collectCrystalFlower(){
   const add=(a,item)=>{if(!a.includes(item))a.push(item)};
   state.inventory??={};add(state.inventory.special??=[],"crystal_flower");
   add(state.memories??=[],"crystal_flower");add(state.evidence??=[],"water_echo");add(state.gallery??=[],"fountain_awakens");
-  state.journal??={};add(state.journal.discoveries??=[],"Ecos de lembranças — reflexo de duas pessoas na Fonte das Quatro Estações.");
+  state.journal??={};add(state.journal.discoveries??=[],f.fountain_vision_seen?"Ecos de lembranças — duas figuras nas pétalas da Flor Cristalina.":"Ecos de lembranças — reflexo de duas pessoas na Fonte das Quatro Estações.");
   setObjective(storyObjective());saveGame(state);
   say("DESCOBERTA","Flor Cristalina obtida · Fonte resolvida · Caso atualizado",()=>{
    walkRaviForScene([[400,270],[333,270],[303,270]],()=>{clearInputs();saveGame(state)});
@@ -177,7 +185,7 @@ function interactFountainObject(o){
  if(o.story==="flower"){collectCrystalFlower();return}
  if(o.story==="bench"){finishChapterOne();return}
  if(!f.ravi_met){say("MIMI","Uma asa presa, galhos quebrados… acho melhor falar com aquela garota primeiro.",clearInputs);return}
- if(f.puzzle_fountain_complete){say("MIMI","A fonte está tranquila agora.",clearInputs);return}
+ if(f.puzzle_fountain_complete){if(fountainImageReady)showFountainVision();else say("MIMI","A fonte está tranquila agora.",clearInputs);return}
  if(f.fountain_solved){say("MIMI","A flor caiu perto da fonte.",clearInputs);return}
  if(f.fountain_intro){openFountain();return}
  walkRaviForScene([[333,270],[400,270],[400,290]],()=>{
@@ -314,6 +322,17 @@ function collectStar(){
  c3Scene(c3Scenes.fragment,()=>{state.flags.puzzle_constellation_complete=true;c3Add("star_memory","double_clock_mark","star_constellation","Uma constelação forma uma carta; o fragmento traz a marca de um relógio dividido.");c3Save();say("DESCOBERTA","Memória Estelar obtida · Constelação Esquecida resolvida · Caso atualizado",clearInputs)});
 }
 // Imagem de autoria da jogadora. Se ainda não estiver publicada, mantém a cena original.
+const fountainArt=$("fountain-art"),fountainImage=$("fountain-image");
+const fountainArtUrl=new URL("../assets/ui/flor_cristalina.png?v=80",import.meta.url).href;
+let fountainVisual=false,fountainImageReady=false;
+function syncFountainArt(){
+ const show=fountainVisual&&state.map==="garden_of_hours"&&fountainImageReady;
+ $("app").classList.toggle("fountain-art-visible",show);
+ fountainArt.setAttribute("aria-hidden",String(!show));
+}
+fountainImage.onload=()=>{fountainImageReady=fountainImage.naturalWidth>0;syncFountainArt()};
+fountainImage.onerror=()=>{fountainImageReady=false;syncFountainArt()};
+fountainImage.src=fountainArtUrl;
 const reflectionArt=$("umbrella-reflection-art"),reflectionImage=$("umbrella-reflection-image");
 const reflectionArtUrl=new URL("../assets/ui/reflexo_guarda_chuva.png?v=fed9594",import.meta.url).href;
 let reflectionArtReady=false;
@@ -340,7 +359,7 @@ const starsArt=$("under-stars-art"),starsImage=$("under-stars-image");
 const starsArtUrl=new URL("../assets/ui/debaixo_das_estrelas.png?v=2",import.meta.url).href;
 let starsArtReady=false;
 function syncStarsArt(){
- syncReflectionArt();syncSanctuaryArt();
+ fountainVisual=false;syncFountainArt();syncReflectionArt();syncSanctuaryArt();
  const show=c3Visual==="night"&&state.map==="star_hill"&&starsArtReady;
  $("app").classList.toggle("stars-art-visible",show);
  starsArt.setAttribute("aria-hidden",String(!show));
@@ -548,7 +567,7 @@ function completeEnding(kind){
 function postgameLetter(){beats([...finalScenes.postLetter,...(state.raviMode==="follow"&&raviActor(state)?finalScenes.postRavi:[]),...finalScenes.postEnd],openLetter)}
 $("ending-continue").onclick=()=>{endingDialog.close();clearInputs()};
 endingDialog.addEventListener("cancel",e=>{e.preventDefault();endingDialog.close();clearInputs()});
-$("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);const unlocked=ids.has("umbrella_reflection")||ids.has("lake_reflections")||state.flags?.reflections_solved||state.flags?.puzzle_reflections_complete;const label=document.createElement("p");label.textContent=unlocked?"Um possível amanhã":"Memória ainda não descoberta";list.append(label);if(unlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=reflectionArtUrl;img.alt="Um possível amanhã — Mimi e Ravi sob o guarda-chuva";list.append(img)}const sanctuaryUnlocked=ids.has("sanctuary_memories")||ids.has(ENDINGS.true.id)||state.flags?.true_sanctuary_done;const sanctuaryLabel=document.createElement("p");sanctuaryLabel.textContent=sanctuaryUnlocked?"Santuário das Memórias":"Memória ainda não descoberta";list.append(sanctuaryLabel);if(sanctuaryUnlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=sanctuaryArtUrl;img.alt="Santuário das Memórias — Mimi e Ravi juntas no bosque";list.append(img)}galleryDialog.showModal()};
+$("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);const flowerUnlocked=ids.has("fountain_awakens")||state.flags?.puzzle_fountain_complete;const flowerLabel=document.createElement("p");flowerLabel.textContent=flowerUnlocked?"Flor Cristalina":"Memória ainda não descoberta";list.append(flowerLabel);if(flowerUnlocked&&fountainImageReady){const img=document.createElement("img");img.className="gallery-reflection";img.src=fountainArtUrl;img.alt="Flor Cristalina — Mimi e Ravi diante da fonte";list.append(img)}const unlocked=ids.has("umbrella_reflection")||ids.has("lake_reflections")||state.flags?.reflections_solved||state.flags?.puzzle_reflections_complete;const label=document.createElement("p");label.textContent=unlocked?"Um possível amanhã":"Memória ainda não descoberta";list.append(label);if(unlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=reflectionArtUrl;img.alt="Um possível amanhã — Mimi e Ravi sob o guarda-chuva";list.append(img)}const sanctuaryUnlocked=ids.has("sanctuary_memories")||ids.has(ENDINGS.true.id)||state.flags?.true_sanctuary_done;const sanctuaryLabel=document.createElement("p");sanctuaryLabel.textContent=sanctuaryUnlocked?"Santuário das Memórias":"Memória ainda não descoberta";list.append(sanctuaryLabel);if(sanctuaryUnlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=sanctuaryArtUrl;img.alt="Santuário das Memórias — Mimi e Ravi juntas no bosque";list.append(img)}galleryDialog.showModal()};
 $("gallery-close").onclick=()=>{galleryDialog.close();clearInputs()};galleryDialog.addEventListener("cancel",e=>{e.preventDefault();galleryDialog.close();clearInputs()});
 $("final-checkpoint-button").onclick=()=>{
  const previous=loadFinalCheckpoint(state.activeSlot);if(!previous){$("menu-status").textContent="Ainda não há um ponto de escolha de final nesta partida.";return}
@@ -649,7 +668,7 @@ function frame(t){
  if(!paused()){timeClock+=dt;while(timeClock>=6000){timeClock-=6000;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;}}}
  if(pierBusy&&tickPierYield(dt,state,blocked)){pierBusy=false;clearInputs()}
  if(fountainWalk)tickFountainWalk(dt);
- if(fountainEffect>0){fountainEffect=Math.max(0,fountainEffect-dt);if(!fountainEffect){fountainBusy=false;beats(fountainScenes.reflection,()=>{setObjective(storyObjective());clearInputs()})}}
+ if(fountainEffect>0){fountainEffect=Math.max(0,fountainEffect-dt);if(!fountainEffect){showFountainVision()}}
  if(rescueBusy&&tickRescue(dt)){rescueBusy=false;beats(raviScene.rescue,()=>{state.flags.ravi_met=true;setObjective(storyObjective());syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()})}
  if(!paused())updateNPCs(dt,state,blocked);move(dt);if(!paused()){updatePet(dt,state);updateRavi(dt,state,blocked,visibleNPCs(state.map));storyArrival()}
  const hintActive=!paused()&&!document.hidden;

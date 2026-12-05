@@ -293,3 +293,11 @@ body{display:block;background:#392e30}
 #app.sanctuary-art-visible #ravi-dialogue-portrait{display:none}
 #app.sanctuary-art-visible .topbar,#app.sanctuary-art-visible .touch-controls,#app.sanctuary-art-visible .objective{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#sanctuary-art,#app.sanctuary-art-visible #sanctuary-art{transition:none}}
+
+/* Flor Cristalina: arte em tela inteira, com breve pausa antes da primeira fala. */
+#fountain-art{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:#17251a;opacity:0;visibility:hidden;transition:opacity .65s ease,visibility 0s linear .65s}
+#fountain-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;image-rendering:auto}
+#app.fountain-art-visible #fountain-art{visibility:visible;opacity:1;transition:opacity .65s ease}
+#app.fountain-art-visible #ravi-dialogue-portrait{display:none}
+#app.fountain-art-visible .topbar,#app.fountain-art-visible .touch-controls,#app.fountain-art-visible .objective{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#fountain-art,#app.fountain-art-visible #fountain-art{transition:none}}
