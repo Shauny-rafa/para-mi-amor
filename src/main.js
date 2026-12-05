@@ -1,3 +1,4 @@
+import {OUTINGS,outingOptions,activeOuting,outingObjects,outingLabel,outingDialogue,finishOuting} from "./outings.js?v=1";
 import {createGiftMenu,giveGift} from "./gifts.js?v=2";
 import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,COOKING_BEFORE,COOKING_AFTER} from "./cooking.js?v=1";
 import {createSleepTransition} from "./sleep-transition.js?v=1";
@@ -5,7 +6,7 @@ import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./ga
 import {SHOPS,createShop} from "./commerce.js?v=2";
 import {createInventory} from "./inventory.js?v=5";
 import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=2";
-import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=2";
+import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=3";
 import {createMusicController} from "./music.js?v=2";
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=13";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
@@ -117,6 +118,28 @@ function storyArrival(){
  if(stationStoryWait(f)&&state.map==="station_exterior"&&Math.hypot(state.x-COURTYARD_BENCH.x,state.y-COURTYARD_BENCH.y)<=COURTYARD_BENCH.r){stationReconcile();return true}
  return false
 }
+function inviteOuting(){
+ const choices=outingOptions(state);
+ if(!choices.length){say("RAVI","Vamos terminar o que estamos fazendo primeiro? Depois a gente pode passear.",clearInputs);return}
+ choose("RAVI","Onde você quer ir?",[...choices.map(o=>o.title),...(activeOuting(state)?["Cancelar passeio"]:[]),"Voltar"],i=>{
+  if(i===choices.length&&activeOuting(state)){state.outing=null;saveGame(state);say("RAVI","Tudo bem. A gente pode ir depois.",clearInputs);return}
+  const o=choices[i];if(!o)return;
+  state.outing={id:o.id};setRaviMode(state,"follow");syncRavi(state,blocked,visibleNPCs(state.map));saveGame(state);
+  say("RAVI","Vamos juntas! "+o.location+".",clearInputs)
+ })
+}
+function playOuting(o){
+ const outing=activeOuting(state),a=raviActor(state);
+ if(!outing||outing.id!==o.outing)return;
+ if(!a||Math.hypot(a.x-state.x,a.y-state.y)>65){say("MIMI","Vou esperar a Ravi chegar mais perto.",clearInputs);return}
+ clearInputs();state.moving=false;faceRavi(state);
+ const first=!state.flags?.[outing.flag],lines=outingDialogue(state,outing);
+ beats(lines,()=>{
+  if(!finishOuting(state,outing,saveGame)){say("MIMI","Não consegui salvar esse momento.",clearInputs);return}
+  if(first)gardenNotice("Memória desbloqueada: "+outing.title);
+  clearInputs()
+ })
+}
 function talkRavi(){
  const f=state.flags??={};clearInputs();faceRavi(state);
  if(stationStoryWait(f)&&state.map==="station_exterior"){
@@ -134,10 +157,11 @@ function talkRavi(){
  }
  if(!f.ravi_companion_unlocked){if(state.map==="whisper_library"){say("RAVI",f.puzzle_pages_complete?"Vamos sair da biblioteca?":f.library_intro?"A inscrição deve ser uma pista.":"Vamos falar com Noa.",clearInputs);return}if(f.puzzle_fountain_complete&&!f.chapter1_done){finishChapterOne();return}say("RAVI",f.chapter1_done?"A gente precisa descobrir o que a biblioteca sabe sobre a fonte.":f.fountain_solved?"Olha, a flor!":"Tá. Agora fiquei preocupada também.",clearInputs);return}
  const mode=state.raviMode||"dismiss",options=mode==="follow"?["Espera aqui","Até depois"]:mode==="wait"?["Vamos continuar","Até depois"]:["Vamos juntas?","Até depois"];
- options.push("Dar presente","Voltar");
+ options.push("Dar presente","Passar um tempo juntas","Voltar");
  choose("RAVI","",options,i=>{
   if(i===2){giftUI.open();return}
-  if(i===3){clearInputs();return}
+  if(i===3){inviteOuting();return}
+  if(i===4){clearInputs();return}
   setRaviMode(state,i===1?"dismiss":mode==="follow"?"wait":"follow");syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()
  })
 }
@@ -587,7 +611,7 @@ $("final-gallery-button").onclick=()=>{
  const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);
  const hint=document.createElement("p");hint.className="gallery-hint";hint.textContent="Toque em uma imagem para reviver a cena, com diálogos e música.";list.append(hint);
  const grid=document.createElement("div");grid.className="gallery-memory-grid";list.append(grid);
- const art={flower:fountainArtUrl,reflection:reflectionArtUrl,stars:starsArtUrl,sanctuary:sanctuaryArtUrl,cooking:new URL("../assets/maps/mimi_home_main.png",import.meta.url).href};
+ const art={flower:fountainArtUrl,reflection:reflectionArtUrl,stars:starsArtUrl,sanctuary:sanctuaryArtUrl,cooking:new URL("../assets/maps/mimi_home_main.png",import.meta.url).href,...Object.fromEntries(OUTINGS.map(o=>[o.map,new URL("../assets/maps/"+o.map+".png",import.meta.url).href]))};
  for(const entry of memoryEntries(ids,state.flags||{},art,fountainScenes,c3Scenes,finalScenes,ENDINGS.true.id)){
   const button=document.createElement("button");button.type="button";button.className="gallery-memory-card";button.disabled=!entry.unlocked;
   if(entry.unlocked){
@@ -637,9 +661,10 @@ document.addEventListener("fullscreenchange",updateFullscreenButton);updateFulls
 
 let gardenNoticeTimer=null;
 function gardenNotice(message){const el=$("garden-notice");el.textContent=message;el.hidden=false;clearTimeout(gardenNoticeTimer);gardenNoticeTimer=setTimeout(()=>{el.hidden=true},3200)}
-function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual);drawCourtyardHeart(ctx,camera);drawQuestMarkers(ctx,state,camera);drawForage(ctx,state,camera)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi||o?.gardenPlot||o?.cooking?"Interagir: "+o.name:state.objective;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
-function nearest(){const candidates=[...cookingObjects(state),...gardenObjects(state),...questObjects(state),...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter5Objects(state),...chapter4Objects(state),...chapter3Objects(state,visibleNPCs(state.map)),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>(a.c5?-1:a.c4||a.c3&&a.c3!=="clue"?0:1)-(b.c5?-1:b.c4||b.c3&&b.c3!=="clue"?0:1)||a.d-b.d)[0]}
+function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual);drawCourtyardHeart(ctx,camera);drawQuestMarkers(ctx,state,camera);drawForage(ctx,state,camera)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi||o?.gardenPlot||o?.cooking||o?.outing?"Interagir: "+o.name:(outingLabel(state)||state.objective);$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
+function nearest(){const candidates=[...outingObjects(state),...cookingObjects(state),...gardenObjects(state),...questObjects(state),...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter5Objects(state),...chapter4Objects(state),...chapter3Objects(state,visibleNPCs(state.map)),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>(a.c5?-1:a.c4||a.c3&&a.c3!=="clue"?0:1)-(b.c5?-1:b.c4||b.c3&&b.c3!=="clue"?0:1)||a.d-b.d)[0]}
 function interact(){if(sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o)return;
+if(o.outing){playOuting(o);return}
 if(o.cooking){clearInputs();state.moving=false;cookingUI.open();return}
 if(o.gardenPlot){clearInputs();state.moving=false;interactGarden(state,o.gardenPlot,{choose,say,save:saveGame,clearInputs,notify:gardenNotice});return}
 if(o.sidequest){sidequests.interact(o);return}
