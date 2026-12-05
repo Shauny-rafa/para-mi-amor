@@ -1,4 +1,4 @@
-import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=1";
+import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=2";
 import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=1";
 import {createMusicController} from "./music.js?v=2";
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=13";

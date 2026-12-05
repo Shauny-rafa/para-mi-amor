@@ -804,8 +804,29 @@ export function createSidequests({getState,save,beats,choose,say,clearInputs,rav
  }
  return {talk,interact,renderJournal,get open(){return dialog.open}};
 }
+// Fichas do Silas: ícone em pixel art de alto contraste, numerado de 1 a 3.
+function drawSilasSheet(ctx,o){
+ const x=Math.round(o.x),y=Math.round(o.y)-29;
+ // Sombra e contorno escuro para leitura sobre qualquer piso.
+ ctx.fillStyle="rgba(25,18,37,.6)";ctx.fillRect(x-12,y+2,26,28);
+ ctx.fillStyle="#f4cfff";ctx.fillRect(x-11,y-1,22,28);
+ ctx.fillStyle="#352640";ctx.fillRect(x-10,y,20,26);
+ ctx.fillStyle="#fff6df";ctx.fillRect(x-8,y+2,16,22);
+ // Dobra e linhas do documento.
+ ctx.fillStyle="#c4afce";ctx.fillRect(x+3,y+2,5,5);
+ ctx.fillStyle="#785c86";ctx.fillRect(x-5,y+5,6,2);ctx.fillRect(x-5,y+9,10,2);
+ ctx.fillStyle="#352640";ctx.fillRect(x-6,y+13,12,10);
+ const digits=["010/110/010/010/111","110/001/010/100/111","110/001/010/001/110"];
+ ctx.fillStyle="#ffffff";
+ (digits[o.index]||digits[0]).split("/").forEach((line,j)=>[...line].forEach((bit,i)=>{if(bit==="1")ctx.fillRect(x-3+i*2,y+13+j*2,2,2)}));
+ // Pequeno ponto no chão indica a posição real de interação.
+ ctx.fillStyle="#fff1b4";ctx.fillRect(x-2,o.y-2,4,3);
+}
 export function drawQuestMarkers(ctx,state,camera){
  ctx.save();ctx.translate(-camera.cx,-camera.cy);
- for(const o of questObjects(state)){ctx.fillStyle=o.kind==="reward"?"#f9e0a0":"#d6b7f4";ctx.fillRect(o.x-2,o.y-10,4,4);ctx.fillStyle="#fff";ctx.fillRect(o.x-1,o.y-11,2,2)}
+ for(const o of questObjects(state)){
+  if(o.sidequest==="silas"&&o.kind==="target"){drawSilasSheet(ctx,o);continue}
+  ctx.fillStyle=o.kind==="reward"?"#f9e0a0":"#d6b7f4";ctx.fillRect(o.x-2,o.y-10,4,4);ctx.fillStyle="#fff";ctx.fillRect(o.x-1,o.y-11,2,2)
+ }
  ctx.restore();
 }
