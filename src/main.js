@@ -1,3 +1,4 @@
+import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=1";
 import {createMusicController} from "./music.js?v=2";
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=13";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
@@ -567,7 +568,26 @@ function completeEnding(kind){
 function postgameLetter(){beats([...finalScenes.postLetter,...(state.raviMode==="follow"&&raviActor(state)?finalScenes.postRavi:[]),...finalScenes.postEnd],openLetter)}
 $("ending-continue").onclick=()=>{endingDialog.close();clearInputs()};
 endingDialog.addEventListener("cancel",e=>{e.preventDefault();endingDialog.close();clearInputs()});
-$("final-gallery-button").onclick=()=>{const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=(ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto");list.append(p)}const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);const flowerUnlocked=ids.has("fountain_awakens")||state.flags?.puzzle_fountain_complete;const flowerLabel=document.createElement("p");flowerLabel.textContent=flowerUnlocked?"Flor Cristalina":"Memória ainda não descoberta";list.append(flowerLabel);if(flowerUnlocked&&fountainImageReady){const img=document.createElement("img");img.className="gallery-reflection";img.src=fountainArtUrl;img.alt="Flor Cristalina — Mimi e Ravi diante da fonte";list.append(img)}const unlocked=ids.has("umbrella_reflection")||ids.has("lake_reflections")||state.flags?.reflections_solved||state.flags?.puzzle_reflections_complete;const label=document.createElement("p");label.textContent=unlocked?"Um possível amanhã":"Memória ainda não descoberta";list.append(label);if(unlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=reflectionArtUrl;img.alt="Um possível amanhã — Mimi e Ravi sob o guarda-chuva";list.append(img)}const sanctuaryUnlocked=ids.has("sanctuary_memories")||ids.has(ENDINGS.true.id)||state.flags?.true_sanctuary_done;const sanctuaryLabel=document.createElement("p");sanctuaryLabel.textContent=sanctuaryUnlocked?"Santuário das Memórias":"Memória ainda não descoberta";list.append(sanctuaryLabel);if(sanctuaryUnlocked){const img=document.createElement("img");img.className="gallery-reflection";img.src=sanctuaryArtUrl;img.alt="Santuário das Memórias — Mimi e Ravi juntas no bosque";list.append(img)}galleryDialog.showModal()};
+const memoryReplay=createMemoryReplay(document,$("memory-replay"),()=>{clearInputs();syncSceneMusic()});
+$("final-gallery-button").onclick=()=>{
+ const ids=new Set([...getGlobalGallery(),...(state.gallery||[])]),list=$("ending-gallery-list");list.replaceChildren();
+ for(const item of Object.values(ENDINGS)){const p=document.createElement("p");p.textContent=ids.has(item.id)?"Desbloqueado — "+item.title:"Final ainda não descoberto";list.append(p)}
+ const heading=document.createElement("h3");heading.textContent="Memórias";list.append(heading);
+ const hint=document.createElement("p");hint.className="gallery-hint";hint.textContent="Toque em uma imagem para reviver a cena, com diálogos e música.";list.append(hint);
+ const grid=document.createElement("div");grid.className="gallery-memory-grid";list.append(grid);
+ const art={flower:fountainArtUrl,reflection:reflectionArtUrl,stars:starsArtUrl,sanctuary:sanctuaryArtUrl};
+ for(const entry of memoryEntries(ids,state.flags||{},art,fountainScenes,c3Scenes,finalScenes,ENDINGS.true.id)){
+  const button=document.createElement("button");button.type="button";button.className="gallery-memory-card";button.disabled=!entry.unlocked;
+  if(entry.unlocked){
+   const img=document.createElement("img");img.src=entry.src;img.alt="";img.loading="lazy";img.draggable=false;button.append(img);
+   const caption=document.createElement("span");caption.textContent=entry.title;button.append(caption);
+   const action=document.createElement("small");action.textContent="Rever memória ▸";button.append(action);
+   button.setAttribute("aria-label","Rever memória: "+entry.title);button.onclick=()=>memoryReplay.open(entry,button);
+  }else{const locked=document.createElement("span");locked.textContent="Memória ainda não descoberta";button.append(locked)}
+  grid.append(button);
+ }
+ galleryDialog.showModal();
+};
 $("gallery-close").onclick=()=>{galleryDialog.close();clearInputs()};galleryDialog.addEventListener("cancel",e=>{e.preventDefault();galleryDialog.close();clearInputs()});
 $("final-checkpoint-button").onclick=()=>{
  const previous=loadFinalCheckpoint(state.activeSlot);if(!previous){$("menu-status").textContent="Ainda não há um ponto de escolha de final nesta partida.";return}
@@ -726,7 +746,7 @@ const sceneTracks=Object.freeze({
 const backgroundMusic=createMusicController($("background-music"),document,localStorage,sceneTracks);
 // A música acompanha a ilustração efetivamente visível; a galeria não aciona a trilha.
 const musicSceneClasses=[["fountain-art-visible","flower"],["reflection-art-visible","reflection"],["stars-art-visible","stars"],["sanctuary-art-visible","sanctuary"]];
-const syncSceneMusic=()=>backgroundMusic.setScene(musicSceneClasses.find(([cls])=>$("app").classList.contains(cls))?.[1]||null);
+const syncSceneMusic=()=>backgroundMusic.setScene(memoryReplay.activeKey||musicSceneClasses.find(([cls])=>$("app").classList.contains(cls))?.[1]||null);
 new MutationObserver(syncSceneMusic).observe($("app"),{attributes:true,attributeFilter:["class"]});
 syncSceneMusic();
 const slotSelect=$("start-slot");
