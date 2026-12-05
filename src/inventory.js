@@ -1,3 +1,4 @@
+import {shopProduct} from "./commerce.js?v=1";
 // Inventário visual: leitura dos dados reais de cada partida, sem modificar os itens.
 export const CATEGORIES=[["common","Comuns"],["special","Especiais"],["gifts","Presentes"],["missions","Missões"]];
 const ITEMS={
@@ -33,7 +34,8 @@ export function inventoryEntries(state){
    const q=state.sidequests?.[quest];if(q&&q.stage!=="done"&&q.found?.length&&!counts.has(id))counts.set(id,new Set(q.found).size);
   }
   for(const [id,count] of counts){
-   const [name,description,shape,color]=ITEMS[id]||[id.replace(/_/g," ").replace(/^./,x=>x.toUpperCase()),"Item guardado na bolsa da Mimi.","bag","#b8cba3"];
+   const product=shopProduct(id);
+   const [name,description,shape,color]=(product?[product.name,product.description,"bag","#b8cba3"]:ITEMS[id])||[id.replace(/_/g," ").replace(/^./,x=>x.toUpperCase()),"Item guardado na bolsa da Mimi.","bag","#b8cba3"];
    entries.push({id,category,count,name,description,shape,color});
   }
  }

@@ -364,3 +364,30 @@ body{display:block;background:#392e30}
 #inventory-screen button:focus-visible{outline:2px solid #f4d8ff;outline-offset:2px}
 @media(max-height:450px){#inventory-screen{padding:9px;font-size:17px}.inventory-head{padding-bottom:4px}.inventory-head h2{font-size:24px}#inventory-tabs{margin:5px 0}#inventory-tabs button{min-height:30px;padding:4px 7px}#inventory-grid,#inventory-detail{max-height:58dvh}#inventory-grid .inventory-slot{min-height:40px;padding:6px 9px}#inventory-detail{padding:7px}}
 @media(max-width:520px) and (orientation:portrait){.inventory-layout{grid-template-columns:1fr}#inventory-grid{max-height:40dvh}#inventory-detail{max-height:none}.inventory-head{flex-wrap:wrap}}
+
+/* Comércio de Vespera — interface textual, sem ícones. */
+#shop-screen{box-sizing:border-box;width:min(95vw,820px);max-height:94dvh;overflow:auto;padding:clamp(10px,2vw,22px);color:#f7edf4;background:#2c243a;border:3px solid #c7afd8;border-radius:4px;box-shadow:inset 0 0 0 3px #665575,0 12px 40px #17131e;font-family:"Determination Sans",monospace;font-size:clamp(16px,2vw,23px)}
+#shop-screen::backdrop{background:#17131edb}
+#shop-screen button{font:inherit;touch-action:manipulation;border-radius:3px;min-height:36px}
+#shop-screen button:disabled{opacity:.45;cursor:default}
+#shop-screen button:focus-visible{outline:2px solid #f4d8ff;outline-offset:2px}
+#shop-coins{margin-left:auto;white-space:nowrap;color:#f5de9d;background:#40364b;border:1px solid #b7a373;padding:6px 10px}
+#shop-tabs{display:flex;gap:6px;margin:10px 0}
+#shop-tabs button{flex:1;background:#483957;border:1px solid #b39bc6}
+#shop-tabs button[aria-pressed="true"]{background:#a6b99c;color:#212a23;border-color:#e1e9cd}
+.shop-rule{font-size:.82em;color:#d2c2de;margin:6px 0}
+#shop-status{font-size:.9em;min-height:1.2em;margin:6px 0;color:#f1b6b9}
+#shop-status[data-ok="true"]{color:#d6e5bd}
+#shop-list{display:grid;gap:8px}
+.shop-product{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;background:#40354e;border:2px solid #77638a}
+.shop-info{flex:1;min-width:0}
+.shop-info h3{font-size:1em;color:#f5d8ec;margin:0 0 4px}
+.shop-description,.shop-owned{font-size:.82em;color:#d2c2de;margin:4px 0;overflow-wrap:anywhere}
+.shop-owned{color:#f5de9d}
+.shop-product-actions{display:flex;flex-direction:column;gap:5px;align-items:stretch;min-width:142px}
+.shop-stepper{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shop-stepper button{min-width:40px;padding:3px 8px}
+.shop-product-actions>button{background:#52664e;border-color:#a6b99c;padding:5px 9px}
+.shop-empty{padding:16px;text-align:center;color:#d2c2de}
+@media(max-height:450px){#shop-screen{padding:9px;font-size:17px}.shop-product{padding:6px 8px}.shop-description{font-size:.78em}#shop-screen button{min-height:30px}#shop-tabs{margin:5px 0}}
+@media(max-width:480px){.shop-product{flex-direction:column;align-items:stretch}.shop-product-actions{flex-direction:row;justify-content:space-between}}
