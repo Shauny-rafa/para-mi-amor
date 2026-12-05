@@ -11,6 +11,10 @@ export const PLANTS=Object.freeze([
 ]);
 const getPlant=id=>PLANTS.find(p=>p.seed===id);
 const getPlot=id=>PLOTS.find(p=>p.id===id);
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const edge=(s,p)=>({x:clamp(s.x,p.cx-24,p.cx+24),y:clamp(s.y,p.cy-24,p.cy+24)});
+const distanceToPlot=(s,p)=>{const a=edge(s,p);return Math.hypot(s.x-a.x,s.y-a.y)};
+export function trialAvailable(s,seed){return !!getPlant(seed)&&!s.garden?._trials?.[seed]}
 export function gameMinute(s){return (Math.max(1,Math.floor(s.day||1))-1)*1440+Math.max(0,Math.min(1439,Math.floor(s.minute||0)))}
 const dayStart=t=>Math.floor(t/1440)*1440;
 export function plotCrop(s,id){const crop=s.garden?.[id];return crop&&getPlant(crop.seed)&&Number.isFinite(crop.readyAt)?crop:null}
@@ -23,11 +27,15 @@ function commit(s,garden,inventory,save){
  if(!ok){if(hasGarden)s.garden=oldGarden;else delete s.garden;if(hasInv)s.inventory=oldInv;else delete s.inventory}
  return ok
 }
-export function plant(s,id,seed,save){
+export function plant(s,id,seed,save,trial=false){
  const p=getPlant(seed);
- if(s.map!=="mimi_garden"||!getPlot(id)||!p||plotCrop(s,id)||!seedCount(s,seed))return false;
- const now=gameMinute(s),items=[...s.inventory.common];items.splice(items.indexOf(seed),1);
- return commit(s,{...s.garden,[id]:{seed,plantedAt:now,readyAt:dayStart(now)+p.days*1440,watered:false}},{...s.inventory,common:items},save)
+ if(s.map!=="mimi_garden"||!getPlot(id)||!p||plotCrop(s,id))return false;
+ if(trial?!trialAvailable(s,seed):!seedCount(s,seed))return false;
+ const now=gameMinute(s),items=Array.isArray(s.inventory?.common)?[...s.inventory.common]:[];
+ if(!trial)items.splice(items.indexOf(seed),1);
+ const garden={...s.garden,[id]:{seed,plantedAt:now,readyAt:dayStart(now)+p.days*1440,watered:false}};
+ if(trial)garden._trials={...s.garden?._trials,[seed]:true};
+ return commit(s,garden,{...s.inventory,common:items},save)
 }
 // Períodos de 6 horas (madrugada/manhã/tarde/noite); rega só acelera uma vez.
 export function water(s,id,save){
@@ -42,7 +50,7 @@ export function harvestNearby(s,save){
  if(s.map!=="mimi_garden")return [];
  const harvested=[],garden={...s.garden},items=Array.isArray(s.inventory?.common)?[...s.inventory.common]:[];
  for(const plot of PLOTS){
-  if(!mature(s,plot.id)||Math.hypot(s.x-plot.x,s.y-plot.y)>12)continue;
+  if(!mature(s,plot.id)||distanceToPlot(s,plot)>10)continue;
   const p=getPlant(plotCrop(s,plot.id).seed);
   items.push(p.item,p.item);delete garden[plot.id];harvested.push(p.name)
  }
@@ -51,7 +59,7 @@ export function harvestNearby(s,save){
 }
 export function gardenObjects(s){
  if(s.map!=="mimi_garden")return [];
- return PLOTS.map((p,i)=>({x:p.x,y:p.y,r:22,name:"Canteiro "+(i+1),gardenPlot:p.id}))
+ return PLOTS.map((p,i)=>({...edge(s,p),r:17,name:"Canteiro "+(i+1),gardenPlot:p.id}))
 }
 export function maturityLabel(s,crop){
  const t=crop.readyAt;if(gameMinute(s)>=t)return "Pronta para colher";
@@ -70,22 +78,68 @@ export function interactGarden(s,id,{choose,say,save,clearInputs,notify}){
    else clearInputs()
   });return
  }
- const available=PLANTS.filter(p=>seedCount(s,p.seed)>0);
- if(!available.length){say("MIMI","Não tenho sementes. Posso comprar algumas com Íris na Praça das Lanternas.",clearInputs);return}
- choose("MIMI","O que vou plantar?",[...available.map(p=>p.name+" ("+seedCount(s,p.seed)+" sementes · "+p.days+" dia"+(p.days===1?"":"s")+")"),"Agora não"],i=>{
-  if(i>=available.length){clearInputs();return}
-  const p=available[i];if(plant(s,id,p.seed,save))say("MIMI","Vamos ver se você gosta de morar aqui.",clearInputs);else say("MIMI","Não consegui plantar agora.",clearInputs)
+ const available=PLANTS.filter(p=>seedCount(s,p.seed)>0).map(p=>({...p,trial:false}));
+ const trials=PLANTS.filter(p=>!seedCount(s,p.seed)&&trialAvailable(s,p.seed)).map(p=>({...p,trial:true}));
+ const options=[...available,...trials];
+ if(!options.length){say("MIMI","Já usei as sementes de teste. Posso comprar mais com Íris na Praça das Lanternas.",clearInputs);return}
+ choose("MIMI",available.length?"O que vou plantar?":"Posso experimentar o cultivo sem gastar sementes.",[...options.map(p=>p.name+(p.trial?" (teste grátis)":" ("+seedCount(s,p.seed)+" sementes)")+" · "+p.days+" dia"+(p.days===1?"":"s")),"Agora não"],i=>{
+  if(i>=options.length){clearInputs();return}
+  const p=options[i];if(plant(s,id,p.seed,save,p.trial))say("MIMI","Vamos ver se você gosta de morar aqui.",clearInputs);else say("MIMI","Não consegui plantar agora.",clearInputs)
  })
 }
-export function drawGarden(ctx,s,camera){
- if(s.map!=="mimi_garden")return;
+// Extrai a própria textura de terra do PNG original. As 36 células de 16px
+// dos quatro canteiros compartilham essa textura; descartamos as cores das plantas.
+// Nenhum pixel fora dos quatro canteiros é modificado.
+const soilCache=new WeakMap();
+export function soilTile(pixels,width){
+ const counts=new Map(),samples=[];
+ const brown=(r,g,b)=>r>=g+5&&g>=b+2&&r>=40&&r<=175&&g>=22&&g<=130&&b>=10;
+ const keyAt=(x,y)=>{const i=(y*width+x)*4;return (pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2]};
+ for(const p of PLOTS)for(let ty=0;ty<3;ty++)for(let tx=0;tx<3;tx++){
+  const tile=[];
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+   const k=keyAt(p.cx-24+tx*16+x,p.cy-24+ty*16+y);
+   const r=k>>16,g=(k>>8)&255,b=k&255;
+   if(brown(r,g,b)){tile.push(k);counts.set(k,(counts.get(k)||0)+1)}else tile.push(null)
+  }
+  samples.push(tile)
+ }
+ const palette=[...counts].sort((a,b)=>b[1]-a[1]).filter(([k,n])=>n>=12).map(([k])=>k);
+ const allowed=new Set(palette.slice(0,24));
+ const tile=Array.from({length:256},(_,i)=>{
+  const freq=new Map();
+  for(const s of samples){const k=s[i];if(k!==null&&allowed.has(k))freq.set(k,(freq.get(k)||0)+1)}
+  return [...freq].sort((a,b)=>b[1]-a[1]||(counts.get(b[0])||0)-(counts.get(a[0])||0))[0]?.[0]??null
+ });
+ // Em pontos totalmente cobertos por folhas, use um vizinho da mesma textura.
+ for(let i=0;i<256;i++)if(tile[i]===null){
+  const x=i%16,y=i>>4;let pick=null;
+  for(let d=1;d<=16&&pick===null;d++)for(const [dx,dy] of [[d,0],[-d,0],[0,d],[0,-d]]){
+   if(x+dx<0||x+dx>15||y+dy<0||y+dy>15)continue;
+   const k=tile[(y+dy)*16+x+dx];if(k!==null){pick=k;break}
+  }
+  tile[i]=pick??palette[0]??0x76503c
+ }
+ const result=new Uint8ClampedArray(16*16*4);
+ tile.forEach((k,i)=>{result[i*4]=k>>16;result[i*4+1]=(k>>8)&255;result[i*4+2]=k&255;result[i*4+3]=255});
+ return result
+}
+function originalSoil(img){
+ if(soilCache.has(img))return soilCache.get(img);
+ const source=document.createElement("canvas");source.width=img.naturalWidth;source.height=img.naturalHeight;
+ const sc=source.getContext("2d",{willReadFrequently:true});sc.drawImage(img,0,0);
+ const rgba=sc.getImageData(0,0,source.width,source.height).data;
+ const tile=document.createElement("canvas");tile.width=tile.height=16;
+ const tc=tile.getContext("2d"),data=tc.createImageData(16,16);data.data.set(soilTile(rgba,source.width));tc.putImageData(data,0,0);
+ soilCache.set(img,tile);return tile
+}
+export function drawGarden(ctx,s,camera,img){
+ if(s.map!=="mimi_garden"||!img)return;
+ const soil=originalSoil(img);
  ctx.save();ctx.translate(-camera.cx,-camera.cy);
  for(const plot of PLOTS){
   const crop=plotCrop(s,plot.id),x=plot.cx,y=plot.cy;
-  // Bordas de terra dentro dos canteiros existentes, sem alterar os tiles ou colisões.
-  ctx.fillStyle="#674d46";ctx.fillRect(x-19,y-17,38,34);
-  ctx.fillStyle=crop?.watered?"#57423f":"#987057";ctx.fillRect(x-16,y-14,32,28);
-  ctx.fillStyle="#ad8567";ctx.fillRect(x-14,y-10,28,1);ctx.fillRect(x-14,y+1,28,1);ctx.fillRect(x-14,y+11,28,1);
+  for(let ty=0;ty<3;ty++)for(let tx=0;tx<3;tx++)ctx.drawImage(soil,x-24+tx*16,y-24+ty*16);
   if(!crop)continue;
   const p=getPlant(crop.seed),ripe=mature(s,plot.id),grown=gameMinute(s)>crop.plantedAt;
   for(const [dx,dy] of [[-8,-4],[8,8]]){
@@ -98,7 +152,7 @@ export function drawGarden(ctx,s,camera){
     ctx.fillStyle=p.center;ctx.fillRect(a-1,b-9,3,3)
    }else if(grown){ctx.fillStyle="#b5c584";ctx.fillRect(a-2,b-7,5,3)}
   }
-  if(ripe){ctx.fillStyle="#fff2b7";ctx.fillRect(x-1,y-23,3,7);ctx.fillRect(x-3,y-21,7,3);ctx.fillRect(plot.x-2,plot.y-2,4,4)}
+  if(ripe){ctx.fillStyle="#fff2b7";ctx.fillRect(x-1,y-21,3,7);ctx.fillRect(x-3,y-19,7,3)}
  }
  ctx.restore()
 }

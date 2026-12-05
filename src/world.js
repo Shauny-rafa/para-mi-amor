@@ -1,3 +1,4 @@
+import {drawGarden} from "./gardening.js?v=2";
 import {raviActor} from "./ravi.js?v=13";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=4";
 import {drawCharacter} from "./sprites.js?v=4";
@@ -4974,6 +4975,8 @@ export function drawWorld(ctx,state,chapterVisual=null){
  ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);ctx.fillStyle="#392e30";ctx.fillRect(0,0,W,H);
  if(!img.complete||img.naturalWidth!==m.w||img.naturalHeight!==m.h){ctx.fillStyle="#eee0ed";ctx.font="10px monospace";ctx.fillText(img.complete?"Não foi possível carregar o mapa.":"Carregando mapa...",12,90);return}
  ctx.save();ctx.translate(-cx,-cy);ctx.drawImage(img,0,0);
+ // O cultivo pertence ao chão, atrás de Mimi e Ravi.
+ drawGarden(ctx,state,{cx:0,cy:0},img);
  // Pistas e cristais pertencem ao cenário, não à camada acima dos personagens.
  drawChapter3Ground(ctx,state,{cx:0,cy:0},chapterVisual);drawClockGround(ctx,state);drawFinalGround(ctx,state,chapterVisual);
  const actors=[{y:state.y,draw:()=>drawMimi(ctx,state)}];
