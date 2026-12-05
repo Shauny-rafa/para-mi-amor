@@ -1,21 +1,12 @@
+import {giftDialogue} from "./gift-dialogues.js?v=1";
 import {PRODUCTS} from "./commerce.js?v=2";
 // Presentes não interferem em afinidade, história principal ou finais.
-const flowers=new Set(["small_bouquet","lavender_bouquet","daisy","lavender","moonflower"]);
-const foods=new Set(["packaged_cookies","lavender_tea","honey_cookies","fruit_pie","star_soup","memory_cake"]);
-const treasures=new Set(["decorative_lantern","small_amulet","star_pendant"]);
 const gardenFlowers=[
  {id:"daisy",name:"Margarida",description:"Flor cultivada no jardim da Mimi.",category:"common"},
  {id:"lavender",name:"Lavanda",description:"Lavanda cultivada no jardim da Mimi.",category:"common"},
  {id:"moonflower",name:"Flor-da-lua",description:"Flor-da-lua cultivada no jardim da Mimi.",category:"common"}
 ];
 const catalog=[...PRODUCTS.filter(p=>p.category==="gifts"),...gardenFlowers];
-export const GIFT_REPLIES={
- flower:"Eu vou guardar. Dessa vez sem subir em árvore.",
- food:"Você sabe exatamente como me convencer.",
- treasure:"Posso dizer que é meu tesouro secreto?",
- other:"Obrigada, Mimi. É muito fofo você ter lembrado de mim."
-};
-export function giftReaction(id){return GIFT_REPLIES[flowers.has(id)?"flower":foods.has(id)?"food":treasures.has(id)?"treasure":"other"]}
 export function giftOptions(s){
  return catalog.map(p=>({...p,count:Array.isArray(s.inventory?.[p.category])?s.inventory[p.category].filter(id=>id===p.id).length:0})).filter(p=>p.count>0)
 }
@@ -28,10 +19,12 @@ export function giveGift(s,id,save,available){
  s.inventory={...s.inventory,[p.category]:items};
  // Registro simples das lembranças oferecidas, não é uma pontuação de relacionamento.
  const log=Array.isArray(oldLog)?oldLog:[];
+ const previousCount=log.filter(entry=>entry?.id===p.id).length;
+ const dialogue=giftDialogue(id,previousCount);
  s.giftsGiven=[...log,{id:p.id,day:s.day||1,minute:s.minute||0}];
  let ok=false;try{ok=save(s)!==false}catch{}
  if(!ok){s.inventory=oldInventory;if(hadLog)s.giftsGiven=oldLog;else delete s.giftsGiven;return {ok:false,message:"Não consegui salvar. O presente continua na bolsa."}}
- return {ok:true,item:p,reply:giftReaction(id)}
+ return {ok:true,item:p,dialogue,deliveryNumber:previousCount+1}
 }
 export function createGiftMenu(root,dialog,getState,onSelect,onClose){
  const list=root.getElementById("gift-list"),close=root.getElementById("gift-close");

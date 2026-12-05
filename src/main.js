@@ -1,4 +1,4 @@
-import {createGiftMenu,giveGift} from "./gifts.js?v=1";
+import {createGiftMenu,giveGift} from "./gifts.js?v=2";
 import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,COOKING_BEFORE,COOKING_AFTER} from "./cooking.js?v=1";
 import {createSleepTransition} from "./sleep-transition.js?v=1";
 import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./gardening.js?v=2";
@@ -782,11 +782,7 @@ const giftUI=createGiftMenu(document,giftDialog,()=>state,p=>{
   const available=!!a&&Math.hypot(a.x-state.x,a.y-state.y)<=36;
   const result=giveGift(state,p.id,saveGame,available);
   if(!result.ok){say("MIMI",result.message,clearInputs);return}
-  beats([["MIMI","Vi isso e pensei em você."],["RAVI",result.reply]],()=>{
-   choose("MIMI","",["Não exagera. Foi um acidente de carinho.","Voltar"],reply=>{
-    if(reply===0)say("RAVI","Que acidentes excelentes.",clearInputs);else clearInputs()
-   })
-  })
+  beats(result.dialogue,clearInputs)
  })
 },clearInputs);
 const cookingDialog=$("cooking-screen");
