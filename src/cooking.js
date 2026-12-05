@@ -91,7 +91,7 @@ export function cook(s,id,save){
 export function cookingObjects(s){return s.map==="mimi_home_main"?[{x:450,y:105,r:29,name:"Fogão",cooking:true}]:[]}
 export function forageReady(s,p){return s.map===p.map&&today(s)>=(s.forage?.[p.id]||1)}
 export function collectForage(s,save){
- const points=FORAGE.filter(p=>forageReady(s,p)&&Math.hypot(s.x-p.x,s.y-p.y)<=12);
+ const points=FORAGE.filter(p=>forageReady(s,p)&&Math.hypot(s.x-p.x,s.y-p.y)<=18);
  if(!points.length)return [];
  const common=[...(s.inventory?.common||[])],forage={...s.forage},flags={...s.flags};
  for(const p of points){common.push(p.item);forage[p.id]=today(s)+2;if(p.item==="luminous_herb")flags.luminous_herb_found=true}

@@ -50,7 +50,7 @@ export function harvestNearby(s,save){
  if(s.map!=="mimi_garden")return [];
  const harvested=[],garden={...s.garden},items=Array.isArray(s.inventory?.common)?[...s.inventory.common]:[];
  for(const plot of PLOTS){
-  if(!mature(s,plot.id)||distanceToPlot(s,plot)>10)continue;
+  if(!mature(s,plot.id)||distanceToPlot(s,plot)>15)continue;
   const p=getPlant(plotCrop(s,plot.id).seed);
   items.push(p.item,p.item);delete garden[plot.id];harvested.push(p.name)
  }

@@ -1,8 +1,9 @@
+import {interactionRadius,nearestInteraction} from "./interaction-range.js?v=1";
 import {OUTINGS,outingOptions,activeOuting,outingObjects,outingLabel,outingDialogue,finishOuting} from "./outings.js?v=3";
 import {createGiftMenu,giveGift} from "./gifts.js?v=2";
-import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,COOKING_BEFORE,COOKING_AFTER} from "./cooking.js?v=1";
+import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,COOKING_BEFORE,COOKING_AFTER} from "./cooking.js?v=2";
 import {createSleepTransition} from "./sleep-transition.js?v=1";
-import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./gardening.js?v=2";
+import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./gardening.js?v=3";
 import {SHOPS,createShop} from "./commerce.js?v=2";
 import {createInventory} from "./inventory.js?v=5";
 import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=2";
@@ -12,7 +13,7 @@ import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,start
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,saveFinalCheckpoint,loadFinalCheckpoint,getGlobalGallery,CHAPTER_TITLES} from "./state.js?v=3";
 import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=38";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=32";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=33";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=4";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=2";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=3";
@@ -673,8 +674,8 @@ document.addEventListener("fullscreenchange",updateFullscreenButton);updateFulls
 
 let gardenNoticeTimer=null;
 function gardenNotice(message){const el=$("garden-notice");el.textContent=message;el.hidden=false;clearTimeout(gardenNoticeTimer);gardenNoticeTimer=setTimeout(()=>{el.hidden=true},3200)}
-function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual);drawCourtyardHeart(ctx,camera);drawQuestMarkers(ctx,state,camera);drawForage(ctx,state,camera)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.outing==="tea"?"TOMAR CHÁ":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi||o?.gardenPlot||o?.cooking||o?.outing?"Interagir: "+o.name:(outingLabel(state)||state.objective);$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
-function nearest(){const candidates=[...outingObjects(state,raviActor(state)),...cookingObjects(state),...gardenObjects(state),...questObjects(state),...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter5Objects(state),...chapter4Objects(state),...chapter3Objects(state,visibleNPCs(state.map)),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>(a.c5?-2:a.c4||a.c3&&a.c3!=="clue"?-1:a.outing?0:1)-(b.c5?-2:b.c4||b.c3&&b.c3!=="clue"?-1:b.outing?0:1)||a.d-b.d)[0]}
+function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual);drawCourtyardHeart(ctx,camera);drawQuestMarkers(ctx,state,camera);drawForage(ctx,state,camera)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.outing==="tea"?"TOMAR CHÁ":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.name?"Interagir: "+o.name:(outingLabel(state)||state.objective);$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
+function nearest(){const candidates=[...outingObjects(state,raviActor(state)),...cookingObjects(state),...gardenObjects(state),...questObjects(state),...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter5Objects(state),...chapter4Objects(state),...chapter3Objects(state,visibleNPCs(state.map)),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return nearestInteraction(state,candidates)}
 function interact(){if(sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o){if(activeOuting(state)?.id==="tea"&&state.map==="mimi_home_main")say("MIMI","Vou me aproximar da mesa de centro ou da mesa de jantar.",clearInputs);return;}
 if(o.outing){playOuting(o);return}
 if(o.cooking){clearInputs();state.moving=false;cookingUI.open();return}
@@ -816,7 +817,7 @@ const giftUI=createGiftMenu(document,giftDialog,()=>state,p=>{
  choose("MIMI","Dar "+p.name+" para Ravi?",["Sim","Agora não"],i=>{
   if(i!==0){giftUI.open();return}
   const a=raviActor(state);
-  const available=!!a&&Math.hypot(a.x-state.x,a.y-state.y)<=36;
+  const available=!!a&&Math.hypot(a.x-state.x,a.y-state.y)<=interactionRadius({r:36});
   const result=giveGift(state,p.id,saveGame,available);
   if(!result.ok){say("MIMI",result.message,clearInputs);return}
   beats(result.dialogue,clearInputs)

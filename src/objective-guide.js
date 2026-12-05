@@ -1,3 +1,4 @@
+import {interactionRadius} from "./interaction-range.js?v=1";
 // Seta de objetivo: sem mapa, sem minimapa e sem alterar os controles.
 import {mapObjects,blocked} from "./world.js?v=38";
 import {meeting,raviActor} from "./ravi.js?v=13";
@@ -73,7 +74,7 @@ function findPath(start,target,r,blocked,step=6){
 }
 let cache=null;
 function waypoint(state,target){
- const r=Math.max(7,(target.r||24)-4),obstacle=(x,y)=>blocked(x,y,3,state.map);
+ const r=Math.max(7,interactionRadius(target)-4),obstacle=(x,y)=>blocked(x,y,3,state.map);
  if(distance(state,target)<=r)return target;
  if(clearLine(state,approach(state,target,r),obstacle)){cache=null;return target}
  const key=state.map+":"+target.x+":"+target.y+":"+r;
@@ -132,7 +133,7 @@ export function drawObjectiveArrow(ctx,state,camera){
  const point=waypoint(state,target),w=ctx.canvas.width,h=ctx.canvas.height;
  const px=state.x-camera.cx,py=state.y-camera.cy-13;
  let dx=point.x-state.x,dy=point.y-state.y,angle=Math.atan2(dy,dx);
- const near=distance(state,target)<=(target.r||24);
+ const near=distance(state,target)<=interactionRadius(target);
  let x=px+Math.cos(angle)*26,y=py+Math.sin(angle)*26;
  if(near){x=target.x-camera.cx;y=target.y-camera.cy-23;angle=Math.PI/2}
  x=Math.max(12,Math.min(w-12,x));y=Math.max(29,Math.min(h-12,y));
