@@ -38,7 +38,7 @@ export function clockPath(state,start,target,blocked,others=[]){
 export function createClockPuzzle(){
  const d=document.createElement("dialog");d.id="double-clock-puzzle";d.setAttribute("aria-label","Relógio de Duas Vozes");
  d.style.cssText="width:min(94vw,560px);max-height:92dvh;overflow:auto;background:#15121c;color:white;border:2px solid #e7dfed;padding:12px;text-align:center;font-family:Determination,monospace";
- d.innerHTML='<h2 style="margin:4px">Relógio de Duas Vozes</h2><p>Uma voz guarda cinco pétalas; outra responde sete batidas.</p><div class="clock-dials" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div><p class="clock-status" aria-live="polite"></p><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px"><button data-a="confirm">Sincronizar</button><button data-a="hint">Dica</button><button data-a="reset">Reiniciar</button><button data-a="solve">Auto-solução</button><button data-a="exit">Sair</button></div>';
+ d.innerHTML='<h2 style="margin:4px">Relógio de Duas Vozes</h2><p>Uma voz guarda cinco pétalas; outra responde sete batidas.</p><div class="clock-dials" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div><p class="clock-status" aria-live="polite"></p><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px"><button data-a="confirm">Sincronizar</button><button data-a="hint">Dica</button><button data-a="reset">Reiniciar</button><button data-a="exit">Sair</button></div>';
  document.body.append(d);
  const board=d.querySelector(".clock-dials"),status=d.querySelector(".clock-status");let values=[0,0],hints=0,done=null,cancel=null;
  function render(){
@@ -60,7 +60,6 @@ export function createClockPuzzle(){
  d.querySelector('[data-a="confirm"]').onclick=confirm;
  d.querySelector('[data-a="hint"]').onclick=()=>{status.textContent=["RAVI: A inscrição fala de duas quantidades.","RAVI: Pétalas para Mimi, batidas para mim.","RAVI: Cinco e sete. Agora vamos sincronizar."][Math.min(hints++,2)]};
  d.querySelector('[data-a="reset"]').onclick=()=>{values=[0,0];status.textContent="";render()};
- d.querySelector('[data-a="solve"]').onclick=()=>{if(window.confirm("Resolver automaticamente este enigma?")){values=[5,7];confirm()}};
  d.querySelector('[data-a="exit"]').onclick=()=>close(false);d.addEventListener("cancel",e=>{e.preventDefault();close(false)});
  for(const e of ["contextmenu","dragstart","selectstart"])d.addEventListener(e,ev=>ev.preventDefault());
  return {get open(){return d.open},show(onDone,onCancel){done=onDone;cancel=onCancel;hints=0;values=[0,0];status.textContent="";render();d.showModal()}};

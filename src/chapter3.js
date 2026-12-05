@@ -22,7 +22,7 @@ export function connectStar(order,id){return id===[2,5,1,4,6,3][order.length]?[.
 function createPuzzle(title,kind){
  const d=document.createElement("dialog");d.id="c3-"+kind;d.setAttribute("aria-label",title);
  d.style.cssText="width:min(94vw,510px);max-height:92dvh;overflow:auto;color:#f7edf4;background:#30283a;border:2px solid #bba4ce;border-radius:12px;padding:12px;text-align:center";
- d.innerHTML='<style>#'+d.id+'::backdrop{background:#17131edb}#'+d.id+' button{touch-action:manipulation}#'+d.id+' h2{font-size:clamp(16px,3vw,23px);margin:4px}#'+d.id+' p{font-size:13px;margin:6px}#'+d.id+' .c3-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}#'+d.id+' .c3-actions button{padding:6px 9px;font-size:12px}</style><h2></h2><p class="intro"></p><div class="board"></div><p class="feedback" aria-live="polite"></p><div class="c3-actions"><button data-act="hint">Dica</button><button data-act="reset">Reiniciar</button><button data-act="solve">Auto-solução</button><button data-act="leave">Sair</button></div>';
+ d.innerHTML='<style>#'+d.id+'::backdrop{background:#17131edb}#'+d.id+' button{touch-action:manipulation}#'+d.id+' h2{font-size:clamp(16px,3vw,23px);margin:4px}#'+d.id+' p{font-size:13px;margin:6px}#'+d.id+' .c3-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}#'+d.id+' .c3-actions button{padding:6px 9px;font-size:12px}</style><h2></h2><p class="intro"></p><div class="board"></div><p class="feedback" aria-live="polite"></p><div class="c3-actions"><button data-act="hint">Dica</button><button data-act="reset">Reiniciar</button><button data-act="leave">Sair</button></div>';
  document.body.append(d);d.querySelector("h2").textContent=title;
  if(kind==="constellation"){
   const inscription=document.createElement("button");
@@ -57,7 +57,6 @@ function createPuzzle(title,kind){
  }
  d.querySelector('[data-act="hint"]').onclick=()=>{const h=kind==="reflections"?["RAVI: Os quatro marcos estão espalhados pela margem.","RAVI: A árvore aponta para a direita, a estrela para baixo.","RAVI: Árvore 90°, Estrela 180°, Flor 270°, Lua 0°."]:["ASTÉRIA: O pedestal tem um padrão gravado.","RAVI: Começa pela estrela 2 e depois a 5.","ASTÉRIA: 2 → 5 → 1 → 4 → 6 → 3."];feedback.textContent=h[Math.min(hints++,2)]};
  d.querySelector('[data-act="reset"]').onclick=reset;
- d.querySelector('[data-act="solve"]').onclick=()=>{if(window.confirm("Resolver automaticamente este enigma?"))finish()};
  d.querySelector('[data-act="leave"]').onclick=close;d.addEventListener("cancel",e=>{e.preventDefault();close()});
  for(const e of ["contextmenu","dragstart","selectstart"])d.addEventListener(e,ev=>ev.preventDefault());
  return {get open(){return d.open},show(done,cancel){success=done;leave=cancel;hints=0;reset();d.showModal()}};

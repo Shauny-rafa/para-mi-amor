@@ -744,7 +744,7 @@ export function questObjects(state){
 }
 export function createSidequests({getState,save,beats,choose,say,clearInputs,raviPresent,mapName}){
  const dialog=document.createElement("dialog");dialog.id="sidequest-puzzle";dialog.setAttribute("aria-label","Enigma opcional");
- dialog.innerHTML='<h2></h2><p class="quest-clue"></p><p class="quest-prompt"></p><div class="quest-answers"></div><p class="quest-feedback" aria-live="polite"></p><div class="quest-actions"><button data-act="hint">Dica</button><button data-act="reset">Reiniciar</button><button data-act="solve">Mostrar solução</button><button data-act="exit">Sair</button></div>';
+ dialog.innerHTML='<h2></h2><p class="quest-clue"></p><p class="quest-prompt"></p><div class="quest-answers"></div><p class="quest-feedback" aria-live="polite"></p><div class="quest-actions"><button data-act="hint">Dica</button><button data-act="reset">Reiniciar</button><button data-act="exit">Sair</button></div>';
  document.body.append(dialog);
  const board=dialog.querySelector(".quest-answers"),feedback=dialog.querySelector(".quest-feedback"),prompt=dialog.querySelector(".quest-prompt");
  let current=null,step=0,seq=[],hints=0,done=null;
@@ -764,7 +764,6 @@ export function createSidequests({getState,save,beats,choose,say,clearInputs,rav
  const closePuzzle=()=>{done=null;current=null;dialog.close();clearInputs()};
  dialog.querySelector('[data-act="hint"]').onclick=()=>{if(current)feedback.textContent=current.puzzle.hints[Math.min(hints++,2)]};
  dialog.querySelector('[data-act="reset"]').onclick=()=>{if(current){step=0;seq=[];feedback.textContent="";render()}};
- dialog.querySelector('[data-act="solve"]').onclick=()=>{if(current){feedback.textContent=current.puzzle.hints[2];if(window.confirm("Concluir este enigma com a solução?"))finishPuzzle()}};
  dialog.querySelector('[data-act="exit"]').onclick=closePuzzle;dialog.addEventListener("cancel",e=>{e.preventDefault();closePuzzle()});
  function ready(q){const s=get(q);s.stage="ready";save();play(q.after,()=>say("MISSÃO","Volte a falar com "+q.name+".",clearInputs))}
  function complete(q){play(q.end,()=>{

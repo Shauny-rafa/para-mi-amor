@@ -28,7 +28,7 @@ export function anchorsSolved(values){return values.length===4&&ANCHORS.every((a
 export function resonanceSolved(values){return values.length===4&&values.every((v,i)=>v===i)}
 export function createFinalPuzzle(){
  const d=document.createElement("dialog");d.id="final-mechanism";d.setAttribute("aria-label","Correspondência dos Instantes");
- d.innerHTML='<h2></h2><p class="final-description"></p><div class="anchor-board"></div><p class="final-status" aria-live="polite"></p><div class="final-actions"><button data-a="confirm">Confirmar</button><button data-a="hint">Dica</button><button data-a="reset">Reiniciar</button><button data-a="solve">Mostrar solução</button><button data-a="exit">Sair</button></div>';
+ d.innerHTML='<h2></h2><p class="final-description"></p><div class="anchor-board"></div><p class="final-status" aria-live="polite"></p><div class="final-actions"><button data-a="confirm">Confirmar</button><button data-a="hint">Dica</button><button data-a="reset">Reiniciar</button><button data-a="exit">Sair</button></div>';
  document.body.append(d);const board=d.querySelector(".anchor-board"),status=d.querySelector(".final-status"),title=d.querySelector("h2"),desc=d.querySelector(".final-description");let deep=false,values=[],hint=0,done=null,cancel=null;
  function render(){board.replaceChildren();for(let i=0;i<4;i++){
  const a=ANCHORS[i],slot=document.createElement("div");slot.className="anchor-slot";const p=document.createElement("strong");p.textContent=a[2];slot.append(p);
@@ -41,7 +41,6 @@ export function createFinalPuzzle(){
  d.querySelector('[data-a="confirm"]').onclick=confirm;
  d.querySelector('[data-a="hint"]').onclick=()=>{status.textContent=["RAVI: Cada inscrição fala de um momento do nosso caminho.","RAVI: A flor veio primeiro. A página nos aproximou.","RAVI: Flor, página, lago e estrela."][Math.min(hint++,2)]};
  d.querySelector('[data-a="reset"]').onclick=reset;
- d.querySelector('[data-a="solve"]').onclick=()=>{if(window.confirm("Resolver automaticamente este enigma?")){values=deep?[0,1,2,3]:ANCHORS.map(a=>a[0]);confirm()}};
  d.querySelector('[data-a="exit"]').onclick=()=>close(false);d.addEventListener("cancel",e=>{e.preventDefault();close(false)});
  return {get open(){return d.open},show(stabilize,onDone,onCancel){deep=stabilize;done=onDone;cancel=onCancel;title.textContent=deep?"Ressonância das Memórias":"Correspondência dos Instantes";desc.textContent=deep?"Ative as memórias na ordem dos suportes. Ravi estabiliza o lado direito quando Mimi confirma.":"Combine cada memória com sua inscrição. Nenhum objeto será consumido.";reset();d.showModal()}};
 }
