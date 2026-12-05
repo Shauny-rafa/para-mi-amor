@@ -351,10 +351,18 @@ export const OUTINGS=[
 ];
 export function outingOptions(s){return s.flags?.ravi_companion_unlocked?OUTINGS.filter(o=>s.flags?.[o.unlock]):[]}
 export function activeOuting(s){return outingOptions(s).find(o=>o.id===s.outing?.id)||null}
+// A mesa de centro tem uma xícara; a mesa de jantar também serve para o chá.
+export const TEA_TABLES=[{left:73,top:164,right:124,bottom:200},{left:347,top:205,right:425,bottom:252}];
 export function outingObjects(s){
- const o=activeOuting(s);return o&&s.map===o.map&&s.raviMode==="follow"?[{x:o.x,y:o.y,r:30,name:o.location,outing:o.id}]:[]
+ const o=activeOuting(s);
+ if(!o||s.map!==o.map||s.raviMode!=="follow")return [];
+ if(o.id==="tea")return TEA_TABLES.map(t=>({
+  x:Math.max(t.left,Math.min(t.right,s.x)),y:Math.max(t.top,Math.min(t.bottom,s.y)),
+  r:23,name:"Tomar chá com Ravi",outing:o.id
+ }));
+ return [{x:o.x,y:o.y,r:30,name:o.location,outing:o.id}]
 }
-export function outingLabel(s){const o=activeOuting(s);return o?"Passeio: "+o.location:null}
+export function outingLabel(s){const o=activeOuting(s);return o?(o.id==="tea"?"Passeio: mesa de centro ou mesa de jantar":"Passeio: "+o.location):null}
 export function outingDialogue(s,o){
  if(!s.flags?.[o.flag])return o.lines;
  const count=Math.max(1,Math.floor(Number(s.outingVisits?.[o.id])||1));

@@ -1,4 +1,4 @@
-import {outingMemories} from "./outings.js?v=1";
+import {outingMemories} from "./outings.js?v=2";
 import {COOKING_BEFORE,COOKING_AFTER} from "./cooking.js?v=1";
 // A galeria reproduz apenas a narrativa: nenhuma função de mapa, recompensa ou save é chamada.
 export function memoryEntries(ids,flags,art,flower,c3,final,endingId){
