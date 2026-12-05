@@ -323,7 +323,7 @@ function collectStar(){
 }
 // Imagem de autoria da jogadora. Se ainda não estiver publicada, mantém a cena original.
 const fountainArt=$("fountain-art"),fountainImage=$("fountain-image");
-const fountainArtUrl=new URL("../assets/ui/flor_cristalina.png?v=80",import.meta.url).href;
+const fountainArtUrl=new URL("../assets/ui/flor_cristalina.png?v=bc09428",import.meta.url).href;
 let fountainVisual=false,fountainImageReady=false;
 function syncFountainArt(){
  const show=fountainVisual&&state.map==="garden_of_hours"&&fountainImageReady;
