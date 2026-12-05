@@ -336,3 +336,33 @@ body{display:block;background:#392e30}
 #sidequest-journal h2,#sidequest-puzzle h2{margin:0;color:#f5d8ec;font-size:clamp(23px,3vw,32px)}
 #sidequest-list section{border-bottom:1px solid #75647b;padding:8px 0}#sidequest-list h3,#sidequest-list p{margin:4px 0}#sidequest-list h3{font-size:1em;color:#f5d8ec}#sidequest-list p{font-size:.9em}
 #sidequest-puzzle .quest-answers,#sidequest-puzzle .quest-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#sidequest-puzzle button,#sidequest-journal button{font:inherit;min-height:38px;touch-action:manipulation}#sidequest-puzzle button:disabled{opacity:.4}#sidequest-puzzle .quest-feedback{color:#f1d9a9;min-height:1.2em}
+
+/* Bolsa da Mimi — interface em pixel art, verde e roxa, adaptada ao toque. */
+#inventory-screen{box-sizing:border-box;width:min(95vw,820px);max-height:94dvh;overflow:auto;padding:clamp(10px,2vw,22px);color:#f7edf4;background:#2c243a;border:3px solid #c7afd8;border-radius:4px;box-shadow:inset 0 0 0 3px #665575,0 12px 40px #17131e;font-family:"Determination Sans",monospace;font-size:clamp(16px,2vw,23px)}
+#inventory-screen::backdrop{background:#17131edb}
+.inventory-head{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:2px solid #8b769c;padding-bottom:10px}
+.inventory-head h2{font-size:clamp(24px,3.7vw,38px);margin:0;color:#edcde6}
+.inventory-head p{margin:3px 0 0;color:#d2c2de;font-size:.85em}
+#inventory-coins{margin-left:auto;white-space:nowrap;color:#f5de9d;background:#40364b;border:1px solid #b7a373;padding:6px 10px}
+#inventory-screen button{font:inherit;touch-action:manipulation;border-radius:3px}
+#inventory-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+#inventory-tabs button{min-height:36px;flex:1 1 auto;padding:6px 9px;background:#483957;border:1px solid #b39bc6;color:#f3e6f4;font-size:.88em}
+#inventory-tabs button[aria-pressed="true"]{background:#a6b99c;color:#212a23;border-color:#e1e9cd;box-shadow:inset 0 -3px #788b70}
+.inventory-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;align-items:start}
+#inventory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-height:170px;align-content:start;max-height:60dvh;overflow:auto;padding:2px}
+#inventory-grid .inventory-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:104px;padding:8px 4px;background:#40354e;border:2px solid #77638a;box-shadow:inset 0 0 0 2px #31263e;color:#fff;overflow:hidden}
+#inventory-grid .inventory-slot[aria-pressed="true"]{border-color:#d7e7bc;background:#50624f;box-shadow:inset 0 0 0 2px #788f6f}
+.inventory-slot svg{width:clamp(30px,5vw,54px);height:clamp(30px,5vw,54px);flex:none}
+.inventory-slot-name{font-size:.75em;text-align:center;overflow-wrap:anywhere;line-height:1.05}
+.inventory-count{position:absolute;top:4px;right:5px;color:#fff0b9;font-size:.72em;background:#282337;padding:1px 3px}
+#inventory-detail{min-height:170px;max-height:60dvh;overflow:auto;background:#252032;border:2px solid #8a759d;padding:12px;text-align:center}
+.inventory-detail-icon svg{width:70px;height:70px}
+#inventory-detail h3{color:#f2d9ed;font-size:1.05em;margin:6px 0}
+#inventory-detail p{font-size:.88em;line-height:1.3;overflow-wrap:anywhere;margin:8px 0}
+.inventory-item-meta,.inventory-protected{color:#bfcfb0}
+.inventory-description{color:#f2e7f3}
+.inventory-empty{grid-column:1/-1;padding:20px;text-align:center;color:#d2c2de}
+.inventory-placeholder{color:#d2c2de}
+#inventory-screen button:focus-visible{outline:2px solid #f4d8ff;outline-offset:2px}
+@media(max-height:450px){#inventory-screen{padding:9px;font-size:17px}.inventory-head{padding-bottom:4px}.inventory-head h2{font-size:24px}#inventory-tabs{margin:5px 0}#inventory-tabs button{min-height:30px;padding:4px 7px}#inventory-grid,#inventory-detail{max-height:58dvh}#inventory-grid .inventory-slot{min-height:74px}.inventory-detail-icon svg{width:42px;height:42px}#inventory-detail{padding:7px}}
+@media(max-width:520px) and (orientation:portrait){.inventory-layout{grid-template-columns:1fr}#inventory-grid{max-height:40dvh}#inventory-detail{max-height:none}.inventory-head{flex-wrap:wrap}}
