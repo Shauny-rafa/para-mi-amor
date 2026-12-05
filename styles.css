@@ -329,3 +329,10 @@ body{display:block;background:#392e30}
 #memory-replay-error{position:absolute;top:20%;left:10%;right:10%;text-align:center;background:#17131edb;padding:12px}
 @media(max-height:420px){.memory-replay-body{min-height:90px;padding:14px 8px 5px;gap:5px}#memory-replay-speaker{font-size:20px}#memory-replay-text{font-size:22px}#memory-replay button{min-height:32px;font-size:18px}}
 @media(max-width:420px){.gallery-memory-grid{grid-template-columns:1fr}.memory-replay-top h2{font-size:15px}}
+
+/* Histórias opcionais dos moradores. */
+#sidequest-journal,#sidequest-puzzle{width:min(94vw,650px);max-height:92dvh;overflow:auto;background:#211b2b;color:#fff;border:2px solid #d4c5e6;border-radius:6px;padding:clamp(10px,2vw,22px);font-family:"Determination Sans",monospace;font-size:clamp(17px,2vw,23px)}
+#sidequest-journal::backdrop,#sidequest-puzzle::backdrop{background:#17131edb}
+#sidequest-journal h2,#sidequest-puzzle h2{margin:0;color:#f5d8ec;font-size:clamp(23px,3vw,32px)}
+#sidequest-list section{border-bottom:1px solid #75647b;padding:8px 0}#sidequest-list h3,#sidequest-list p{margin:4px 0}#sidequest-list h3{font-size:1em;color:#f5d8ec}#sidequest-list p{font-size:.9em}
+#sidequest-puzzle .quest-answers,#sidequest-puzzle .quest-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#sidequest-puzzle button,#sidequest-journal button{font:inherit;min-height:38px;touch-action:manipulation}#sidequest-puzzle button:disabled{opacity:.4}#sidequest-puzzle .quest-feedback{color:#f1d9a9;min-height:1.2em}

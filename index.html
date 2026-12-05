@@ -7,7 +7,7 @@
   <meta name="description" content="Só mais uma noite">
   <title>Só mais uma noite</title>
   <link rel="preload" as="image" href="./assets/ui/ravi-portrait.png?v=289b39f">
-  <link rel="stylesheet" href="styles.css?v=44">
+  <link rel="stylesheet" href="styles.css?v=45">
 <style>
 #start-screen .start-card button{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;background:linear-gradient(to bottom,#c3d4b3 0 12%,#91aa83 12% 78%,#60765c 78%)!important;border:3px solid #e4cdeb!important;border-radius:0!important;box-shadow:0 0 0 3px #514060,0 5px 0 3px #30243e,inset 0 0 0 2px #71896a!important;clip-path:none!important;color:#fffdf5!important;font-family:'Press Start 2P',monospace!important;font-weight:bold!important;text-transform:uppercase;letter-spacing:2px;min-width:140px;min-height:36px;padding:8px 14px!important;text-shadow:2px 2px #435640!important}
 #start-screen .start-card button::before,#start-screen .start-card button::after{display:none}
@@ -73,7 +73,7 @@
       </div>
       <div id="menu" class="menu hidden">
         <div class="menu-card"><h1>Só mais uma noite</h1><p>Vespera guarda lembranças em cada canto.</p>
-          <button data-menu="resume">Continuar</button><button id="fullscreen-toggle" type="button">Tela cheia</button><button data-menu="save">Salvar</button><button data-menu="load">Carregar</button><button id="final-checkpoint-button">Voltar à escolha de final</button><button id="final-gallery-button">Galeria de finais e memórias</button><button data-menu="close">Voltar ao jogo</button>
+          <button data-menu="resume">Continuar</button><button id="fullscreen-toggle" type="button">Tela cheia</button><button data-menu="save">Salvar</button><button data-menu="load">Carregar</button><button id="final-checkpoint-button">Voltar à escolha de final</button><button id="sidequests-button">Missões dos moradores</button><button id="final-gallery-button">Galeria de finais e memórias</button><button data-menu="close">Voltar ao jogo</button>
           <div class="music-settings" role="group" aria-label="Música de fundo"><label class="music-volume-label">Volume da música <span data-music-value>35%</span><input data-music-volume type="range" min="0" max="100" step="1" value="35" aria-label="Volume da música"></label><button type="button" data-music-mute aria-pressed="false">Silenciar música</button><small data-music-status role="status"></small></div><small id="menu-status">O salvamento usa a partida selecionada na tela inicial.</small>
         </div>
       </div>
@@ -92,6 +92,7 @@
     </dialog>
     <dialog id="ending-screen" aria-label="Final da história"><h1 id="ending-title"></h1><p id="ending-copy"></p><div class="final-actions"><button id="ending-continue">Continuar em Vespera</button></div></dialog>
     <dialog id="gallery-screen" aria-label="Galeria de finais e memórias"><h2>Galeria de finais e memórias</h2><div id="ending-gallery-list"></div><button id="gallery-close">Voltar</button></dialog>
+    <dialog id="sidequest-journal" aria-label="Missões dos moradores"><h2>Missões dos moradores</h2><div id="sidequest-list"></div><button id="sidequest-close" type="button">Voltar</button></dialog>
     <dialog id="memory-replay" aria-labelledby="memory-replay-title">
       <img id="memory-replay-image" alt="" draggable="false">
       <p id="memory-replay-error" hidden>Não foi possível carregar a imagem. Você ainda pode rever os diálogos.</p>
@@ -99,7 +100,7 @@
       <div class="memory-replay-dialogue"><div id="memory-replay-speaker" hidden></div><div class="memory-replay-body"><p id="memory-replay-text" aria-live="polite"></p><div id="memory-replay-choices"></div><button type="button" id="memory-replay-next">Continuar ▸</button></div></div>
     </dialog>
   </main>
-  <script type="module" src="src/main.js?v=84"></script>
+  <script type="module" src="src/main.js?v=85"></script>
 <script type="module">
 import {loadGame} from "./src/state.js?v=3";
 const $=id=>document.getElementById(id),sel=$("start-slot"),cards=$("slot-cards");
