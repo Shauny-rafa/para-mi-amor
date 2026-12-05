@@ -1,4 +1,4 @@
-import {createInventory} from "./inventory.js?v=1";
+import {createInventory} from "./inventory.js?v=2";
 import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=2";
 import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=1";
 import {createMusicController} from "./music.js?v=2";

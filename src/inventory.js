@@ -15,17 +15,6 @@ const ITEMS={
  pipo_drawings:["Desenhos de Pipo","Desenhos encontrados no bairro, na praça e no Jardim das Horas.","page","#e8b4ca"],
  station_records:["Fichas históricas","Registros antigos organizados para Silas na Estação dos Instantes.","page","#d8d4ef"]
 };
-const PIXELS={
- flower:["............",".....aa.....","..aa.aa.aa..","..aaa..aaa..","....bbbb....","..aabbbbaa..","..aaa..aaa..",".....cc.....","..cc.cc.....","...cccc.cc..",".....cccc...",".....cc....."],
- page:["............","..aaaaaaaa..","..aaaaaaab..","..aaaaaabb..","..abbbbaaa..","..aaaaaaaa..","..abbbbbba..","..aaaaaaaa..","..abbbbbaa..","..aaaaaaaa..","..aaaaaaaa..","............"],
- petal:["............",".......aaa..",".....aaaaa..","....aaaaaa..","...aaaaaaa..","..aaaaaaa...","..aaaaaa....","...aaba.....","....ba......","...b........","..b.........","............"],
- crystal:["............",".....aa.....","....abaa....","...abaaa....","..abaaaaaa..","..abaaaaaa..","...aaaaaa...","...aabaaa...","....abaaa...",".....aa.....","............","............"],
- star:[".....aa.....",".....aa.....","....aaaa....","aaaaaaaaaaaa",".aaaaaaaaaa.","..aaaaaaaa..","...aaaaaa...","...aaaaaa...","..aaa..aaa..","..aa....aa..","............","............"],
- seed:["............","......cc....",".....ccc....","....cc......","...aaaa.....","..aaaaaa....","..abaaba....","..aaaaaa....","...aaaa.....","............","............","............"],
- bookmark:["............","...aaaaaa...","...aaaaaa...","...aabbaaa..","...aaaaaa...","...aabbaaa..","...aaaaaa...","...aaaaaa...","...aa..aa...","...a....a...","............","............"],
- letter:["............","............",".aaaaaaaaaa.",".abaaaaaaba.",".aabaaaabaa.",".aaabbbbaaa.",".aabaaaabaa.",".abaaaaaaba.",".aaaaaaaaaa.","............","............","............"],
- bag:["............","....aaaa....","...abbbba...","..aaaaaaaa..","..aaaaaaaa..","..aabbaaaa..","..aabbaaaa..","..aaaaaaaa..","..aaaaaaaa..","..aaaaaaaa..","...aaaaaa...","............"]
-};
 const catName=k=>CATEGORIES.find(([id])=>id===k)?.[1]||"Comuns";
 export function inventoryEntries(state){
  const entries=[];
@@ -50,15 +39,6 @@ export function inventoryEntries(state){
  }
  return entries;
 }
-function makeIcon(root,item){
- const svg=root.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 14 14");svg.setAttribute("aria-hidden","true");svg.setAttribute("shape-rendering","crispEdges");
- const pattern=PIXELS[item.shape]||PIXELS.bag;
- const colors={a:item.color,b:item.shape==="flower"?"#f8d984":"#887797",c:"#83b18b"};
- const rect=(x,y,fill)=>{const p=root.createElementNS("http://www.w3.org/2000/svg","rect");for(const [key,val] of Object.entries({x,y,width:1,height:1,fill}))p.setAttribute(key,String(val));svg.append(p)};
- pattern.forEach((row,y)=>[...row].forEach((pixel,x)=>{if(colors[pixel])rect(x+2,y+2,"#282337")}));
- pattern.forEach((row,y)=>[...row].forEach((pixel,x)=>{if(colors[pixel])rect(x+1,y+1,colors[pixel])}));
- return svg;
-}
 export function createInventory(root,dialog,getState,onClose,readLetter){
  const get=id=>root.getElementById(id),tabs=get("inventory-tabs"),grid=get("inventory-grid"),detail=get("inventory-detail"),coins=get("inventory-coins"),summary=get("inventory-summary"),close=get("inventory-close");
  let category="all",selected=null,entries=[];
@@ -67,7 +47,7 @@ export function createInventory(root,dialog,getState,onClose,readLetter){
   selected=item?item.category+":"+item.id:null;detail.replaceChildren();
   for(const b of grid.querySelectorAll("[data-item]"))b.setAttribute("aria-pressed",String(b.dataset.item===selected));
   if(!item){detail.append(node("p","inventory-placeholder","Selecione um item para ver seus detalhes."));return}
-  const icon=node("div","inventory-detail-icon");icon.append(makeIcon(root,item));detail.append(icon,node("h3","",item.name),node("p","inventory-item-meta",catName(item.category)+" · Quantidade: "+item.count),node("p","inventory-description",item.description));
+  detail.append(node("h3","",item.name),node("p","inventory-item-meta",catName(item.category)+" · Quantidade: "+item.count),node("p","inventory-description",item.description));
   if(item.id==="letter"){const b=node("button","inventory-read","Reler carta");b.type="button";b.onclick=()=>readLetter?.();detail.append(b)}
   if(item.category==="special"&&item.id!=="letter")detail.append(node("p","inventory-protected","Guardado com carinho · Item especial"));
  }
@@ -77,7 +57,7 @@ export function createInventory(root,dialog,getState,onClose,readLetter){
   tabs.replaceChildren();
   for(const [key,label] of [["all","Tudo"],...CATEGORIES]){const count=entries.filter(e=>key==="all"||e.category===key).reduce((n,e)=>n+e.count,0);const b=node("button","inventory-tab",label+" ("+count+")");b.type="button";b.setAttribute("aria-pressed",String(key===category));b.onclick=()=>{category=key;selected=null;render()};tabs.append(b)}
   grid.replaceChildren();const visible=entries.filter(e=>category==="all"||e.category===category);
-  for(const item of visible){const b=node("button","inventory-slot");b.type="button";b.dataset.item=item.category+":"+item.id;b.setAttribute("aria-label",item.name+", quantidade "+item.count);b.append(makeIcon(root,item),node("span","inventory-slot-name",item.name),node("span","inventory-count","×"+item.count));b.onclick=()=>showDetail(item);grid.append(b)}
+  for(const item of visible){const b=node("button","inventory-slot");b.type="button";b.dataset.item=item.category+":"+item.id;b.setAttribute("aria-label",item.name+", quantidade "+item.count);b.append(node("span","inventory-slot-name",item.name),node("span","inventory-count","×"+item.count));b.onclick=()=>showDetail(item);grid.append(b)}
   if(!visible.length)grid.append(node("p","inventory-empty","Ainda não há itens nesta categoria."));
   showDetail(visible.find(i=>i.category+":"+i.id===selected)||null);
  }
