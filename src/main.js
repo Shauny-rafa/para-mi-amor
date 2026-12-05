@@ -1,4 +1,4 @@
-import {createMusicController} from "./music.js?v=1";
+import {createMusicController} from "./music.js?v=2";
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=13";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
 import {initialState,saveGame,loadGame,saveFinalCheckpoint,loadFinalCheckpoint,getGlobalGallery,CHAPTER_TITLES} from "./state.js?v=3";
@@ -717,7 +717,18 @@ window.addEventListener("pointerup",releaseTouch);
 window.addEventListener("pointercancel",releaseTouch);
 document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame(state.activeSlot);if(s){clearInputs();state=safePosition(s);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));setObjective(storyObjective());$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
 let started=false;
-const backgroundMusic=createMusicController($("background-music"));
+const sceneTracks=Object.freeze({
+ flower:new URL("../assets/audio/flor_cristalina.mp3?v=1",import.meta.url).href,
+ reflection:new URL("../assets/audio/reflexo.mp3?v=1",import.meta.url).href,
+ stars:new URL("../assets/audio/estrelas.mp3?v=1",import.meta.url).href,
+ sanctuary:new URL("../assets/audio/santuario.mp3?v=1",import.meta.url).href
+});
+const backgroundMusic=createMusicController($("background-music"),document,localStorage,sceneTracks);
+// A música acompanha a ilustração efetivamente visível; a galeria não aciona a trilha.
+const musicSceneClasses=[["fountain-art-visible","flower"],["reflection-art-visible","reflection"],["stars-art-visible","stars"],["sanctuary-art-visible","sanctuary"]];
+const syncSceneMusic=()=>backgroundMusic.setScene(musicSceneClasses.find(([cls])=>$("app").classList.contains(cls))?.[1]||null);
+new MutationObserver(syncSceneMusic).observe($("app"),{attributes:true,attributeFilter:["class"]});
+syncSceneMusic();
 const slotSelect=$("start-slot");
 function refreshSlots(){for(const option of slotSelect.options){const n=Number(option.value),saved=loadGame(n);option.textContent="Partida "+(n+1)+(saved?" — Dia "+saved.day:" — Vazia");}$("start-continue").disabled=!loadGame(Number(slotSelect.value));}
 function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=safePosition(resume?saved:{...initialState(),activeSlot:slot});resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));rescueBusy=false;interactions=0;timeClock=0;clearInputs();started=true;backgroundMusic.start();$("start-screen").classList.add("hidden");enterFullscreen();setObjective(resume?storyObjective():state.objective);if(resume)storyArrival();if(!resume)say("MIMI","Será que eu posso voltar a dormir agora?",()=>{});}
