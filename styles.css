@@ -395,3 +395,20 @@ body{display:block;background:#392e30}
 /* Avisos curtos de colheita e rega, sem bloquear a exploração. */
 #garden-notice{position:absolute;z-index:4;top:clamp(54px,15dvh,100px);left:50%;transform:translateX(-50%);max-width:85%;padding:7px 14px;background:#2c243aed;border:2px solid #b9cda9;color:#eaf3d9;font-family:"Determination Sans",monospace;font-size:clamp(16px,2vw,24px);text-align:center;pointer-events:none}
 #garden-notice[hidden]{display:none!important}
+
+/* Descanso da Mimi: escurecimento suave, lua, pequenos Zzz e amanhecer. */
+#sleep-transition{position:absolute;inset:0;z-index:18;display:grid;place-items:center;overflow:hidden;pointer-events:auto;touch-action:none;user-select:none;color:#f3dfed}
+#sleep-transition[hidden]{display:none!important}
+#sleep-night,#sleep-morning{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;opacity:0;pointer-events:none;text-align:center;font-family:"Determination Sans",monospace}
+.sleep-moon{width:clamp(38px,7vw,76px);aspect-ratio:1;border-radius:50%;background:transparent;box-shadow:inset -10px -8px #e5d4ed;transform:rotate(-18deg);filter:drop-shadow(0 0 12px #cfb4eb40)}
+.sleep-zzz{display:flex;align-items:baseline;gap:.14em;font-size:clamp(24px,4vw,44px);color:#cbb8e4;margin-top:12px;letter-spacing:2px}
+.sleep-zzz span{animation:sleep-float 1.4s ease-in-out infinite}
+.sleep-zzz span:nth-child(2){font-size:.8em;animation-delay:.16s}
+.sleep-zzz span:nth-child(3){font-size:.65em;animation-delay:.32s}
+.sleep-star{position:absolute;color:#e3caee;font-size:clamp(13px,2.4vw,25px);animation:sleep-twinkle 1.6s ease-in-out infinite alternate}
+.sleep-star-one{left:calc(50% - 14vw);top:35%}.sleep-star-two{left:calc(50% + 10vw);top:30%;animation-delay:.4s}.sleep-star-three{left:calc(50% + 15vw);top:50%;animation-delay:.8s}
+#sleep-morning p{font-size:clamp(25px,4.5vw,46px);margin:0 0 8px;color:#f5e4c9;text-shadow:2px 2px #2b2533}
+#sleep-morning small{font-size:clamp(17px,2.4vw,27px);color:#d8e4bd;letter-spacing:1px}
+@keyframes sleep-float{0%,100%{transform:translateY(2px);opacity:.55}50%{transform:translateY(-5px);opacity:1}}
+@keyframes sleep-twinkle{from{opacity:.35}to{opacity:.85}}
+@media(prefers-reduced-motion:reduce){.sleep-zzz span,.sleep-star{animation:none}}

@@ -7,7 +7,7 @@
   <meta name="description" content="Só mais uma noite">
   <title>Só mais uma noite</title>
   <link rel="preload" as="image" href="./assets/ui/ravi-portrait.png?v=289b39f">
-  <link rel="stylesheet" href="styles.css?v=49">
+  <link rel="stylesheet" href="styles.css?v=50">
 <style>
 #start-screen .start-card button{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;background:linear-gradient(to bottom,#c3d4b3 0 12%,#91aa83 12% 78%,#60765c 78%)!important;border:3px solid #e4cdeb!important;border-radius:0!important;box-shadow:0 0 0 3px #514060,0 5px 0 3px #30243e,inset 0 0 0 2px #71896a!important;clip-path:none!important;color:#fffdf5!important;font-family:'Press Start 2P',monospace!important;font-weight:bold!important;text-transform:uppercase;letter-spacing:2px;min-width:140px;min-height:36px;padding:8px 14px!important;text-shadow:2px 2px #435640!important}
 #start-screen .start-card button::before,#start-screen .start-card button::after{display:none}
@@ -99,6 +99,10 @@
  <p class="shop-rule">Somente presentes para Ravi podem ser revendidos, por metade do preço de compra (arredondada para baixo).</p>
  <p id="shop-status" role="status"></p><div id="shop-list"></div>
  </dialog>
+ <div id="sleep-transition" hidden aria-busy="false">
+ <div id="sleep-night" aria-hidden="true"><span class="sleep-star sleep-star-one">✦</span><span class="sleep-star sleep-star-two">✧</span><span class="sleep-star sleep-star-three">✦</span><div class="sleep-moon"></div><div class="sleep-zzz"><span>Z</span><span>z</span><span>z</span></div></div>
+ <div id="sleep-morning" role="status"><p>Bom dia, Mimi.</p><small id="sleep-day"></small></div>
+ </div>
  <dialog id="inventory-screen" aria-labelledby="inventory-title">
  <header class="inventory-head"><div><h2 id="inventory-title">Bolsa da Mimi</h2><p id="inventory-summary"></p></div><div id="inventory-coins" aria-label="Dinheiro"></div><button id="inventory-close" type="button">Voltar</button></header>
  <nav id="inventory-tabs" aria-label="Categorias do inventário"></nav>
@@ -112,7 +116,7 @@
       <div class="memory-replay-dialogue"><div id="memory-replay-speaker" hidden></div><div class="memory-replay-body"><p id="memory-replay-text" aria-live="polite"></p><div id="memory-replay-choices"></div><button type="button" id="memory-replay-next">Continuar ▸</button></div></div>
     </dialog>
   </main>
-  <script type="module" src="src/main.js?v=91"></script>
+  <script type="module" src="src/main.js?v=92"></script>
 <script type="module">
 import {loadGame} from "./src/state.js?v=3";
 const $=id=>document.getElementById(id),sel=$("start-slot"),cards=$("slot-cards");
