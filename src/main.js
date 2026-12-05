@@ -718,10 +718,10 @@ window.addEventListener("pointercancel",releaseTouch);
 document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame(state.activeSlot);if(s){clearInputs();state=safePosition(s);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));setObjective(storyObjective());$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
 let started=false;
 const sceneTracks=Object.freeze({
- flower:new URL("../assets/audio/flor_cristalina.mp3?v=1",import.meta.url).href,
- reflection:new URL("../assets/audio/reflexo.mp3?v=1",import.meta.url).href,
- stars:new URL("../assets/audio/estrelas.mp3?v=1",import.meta.url).href,
- sanctuary:new URL("../assets/audio/santuario.mp3?v=1",import.meta.url).href
+ flower:new URL("../assets/audio/flor_cristalina.mp3?v=d82df3f",import.meta.url).href,
+ reflection:new URL("../assets/audio/reflexo.mp3?v=1e38313",import.meta.url).href,
+ stars:new URL("../assets/audio/estrelas.mp3?v=2d0710f",import.meta.url).href,
+ sanctuary:new URL("../assets/audio/santuario.mp3?v=4fcd6a8",import.meta.url).href
 });
 const backgroundMusic=createMusicController($("background-music"),document,localStorage,sceneTracks);
 // A música acompanha a ilustração efetivamente visível; a galeria não aciona a trilha.
