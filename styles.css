@@ -391,3 +391,7 @@ body{display:block;background:#392e30}
 .shop-empty{padding:16px;text-align:center;color:#d2c2de}
 @media(max-height:450px){#shop-screen{padding:9px;font-size:17px}.shop-product{padding:6px 8px}.shop-description{font-size:.78em}#shop-screen button{min-height:30px}#shop-tabs{margin:5px 0}}
 @media(max-width:480px){.shop-product{flex-direction:column;align-items:stretch}.shop-product-actions{flex-direction:row;justify-content:space-between}}
+
+/* Avisos curtos de colheita e rega, sem bloquear a exploração. */
+#garden-notice{position:absolute;z-index:4;top:clamp(54px,15dvh,100px);left:50%;transform:translateX(-50%);max-width:85%;padding:7px 14px;background:#2c243aed;border:2px solid #b9cda9;color:#eaf3d9;font-family:"Determination Sans",monospace;font-size:clamp(16px,2vw,24px);text-align:center;pointer-events:none}
+#garden-notice[hidden]{display:none!important}

@@ -2,6 +2,9 @@ import {shopProduct} from "./commerce.js?v=1";
 // Inventário visual: leitura dos dados reais de cada partida, sem modificar os itens.
 export const CATEGORIES=[["common","Comuns"],["special","Especiais"],["gifts","Presentes"],["missions","Missões"]];
 const ITEMS={
+ daisy:["Margarida","Flor cultivada no jardim da Mimi.","flower","#fff5d7"],
+ lavender:["Lavanda","Lavanda cultivada no jardim da Mimi.","flower","#b68de8"],
+ moonflower:["Flor-da-lua","Flor-da-lua cultivada no jardim da Mimi.","flower","#c4d5ff"],
  crystal_flower:["Flor Cristalina","A flor descoberta na Fonte das Quatro Estações. Guarda um eco de duas figuras entre as pétalas.","flower","#ec93dc"],
  recovered_page:["Página Recuperada","Uma página encontrada na Biblioteca. O que ainda não aconteceu pode deixar uma marca.","page","#e9d9a9"],
  portal_petal:["Pétala do Bosque","Uma pétala que guardava duas sombras dividindo um guarda-chuva.","petal","#c9a5f5"],
