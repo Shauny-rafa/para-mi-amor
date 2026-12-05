@@ -1,3 +1,4 @@
+import {createGiftMenu,giveGift} from "./gifts.js?v=1";
 import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,COOKING_BEFORE,COOKING_AFTER} from "./cooking.js?v=1";
 import {createSleepTransition} from "./sleep-transition.js?v=1";
 import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./gardening.js?v=2";
@@ -133,7 +134,12 @@ function talkRavi(){
  }
  if(!f.ravi_companion_unlocked){if(state.map==="whisper_library"){say("RAVI",f.puzzle_pages_complete?"Vamos sair da biblioteca?":f.library_intro?"A inscrição deve ser uma pista.":"Vamos falar com Noa.",clearInputs);return}if(f.puzzle_fountain_complete&&!f.chapter1_done){finishChapterOne();return}say("RAVI",f.chapter1_done?"A gente precisa descobrir o que a biblioteca sabe sobre a fonte.":f.fountain_solved?"Olha, a flor!":"Tá. Agora fiquei preocupada também.",clearInputs);return}
  const mode=state.raviMode||"dismiss",options=mode==="follow"?["Espera aqui","Até depois"]:mode==="wait"?["Vamos continuar","Até depois"]:["Vamos juntas?","Até depois"];
- choose("RAVI","",options,i=>{setRaviMode(state,i===1?"dismiss":mode==="follow"?"wait":"follow");syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()})
+ options.push("Dar presente","Voltar");
+ choose("RAVI","",options,i=>{
+  if(i===2){giftUI.open();return}
+  if(i===3){clearInputs();return}
+  setRaviMode(state,i===1?"dismiss":mode==="follow"?"wait":"follow");syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()
+ })
 }
 
 function walkRaviForScene(points,done){
@@ -633,7 +639,7 @@ let gardenNoticeTimer=null;
 function gardenNotice(message){const el=$("garden-notice");el.textContent=message;el.hidden=false;clearTimeout(gardenNoticeTimer);gardenNoticeTimer=setTimeout(()=>{el.hidden=true},3200)}
 function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual);drawCourtyardHeart(ctx,camera);drawQuestMarkers(ctx,state,camera);drawForage(ctx,state,camera)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.npc||o?.ravi||o?.gardenPlot||o?.cooking?"Interagir: "+o.name:state.objective;$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
 function nearest(){const candidates=[...cookingObjects(state),...gardenObjects(state),...questObjects(state),...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter5Objects(state),...chapter4Objects(state),...chapter3Objects(state,visibleNPCs(state.map)),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return candidates.map(o=>({...o,d:Math.hypot(o.x-state.x,o.y-state.y)})).filter(o=>o.d<=o.r).sort((a,b)=>(a.c5?-1:a.c4||a.c3&&a.c3!=="clue"?0:1)-(b.c5?-1:b.c4||b.c3&&b.c3!=="clue"?0:1)||a.d-b.d)[0]}
-function interact(){if(sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open)||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o)return;
+function interact(){if(sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o)return;
 if(o.cooking){clearInputs();state.moving=false;cookingUI.open();return}
 if(o.gardenPlot){clearInputs();state.moving=false;interactGarden(state,o.gardenPlot,{choose,say,save:saveGame,clearInputs,notify:gardenNotice});return}
 if(o.sidequest){sidequests.interact(o);return}
@@ -667,7 +673,7 @@ if(o.to){
 if(o.name==="Cama"&&state.flags?.letterRead){choose("MIMI","Dormir até as 07:00?",["Sim","Agora não"],i=>{if(i!==0)return;clearInputs();state.moving=false;sleepTransition.start()});return}
 if(o.name==="Escrivaninha"){if(state.flags?.postgame_active){postgameLetter();return}if(!state.flags?.letterRead)sequence("MIMI",o.lines,openLetter);else openLetter();return}
 sequence("MIMI",o.lines); }
-function paused(){return sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open)||rescueBusy||!started||letterDialog.open||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
+function paused(){return sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||!started||letterDialog.open||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
 function pierJoke(){
  pierBlockedMs=0;clearInputs();state.moving=false;faceRavi(state);
  const f=state.flags??={};
@@ -713,12 +719,12 @@ function frame(t){
  if(hintActive)hintVisible=updateObjectiveHint(state,hintWasActive?hintDt:0);
  hintWasActive=hintActive;sleepTransition.tick(dt);draw();requestAnimationFrame(frame);
 }
-window.addEventListener("keydown",e=>{if(sleepTransition.active){e.preventDefault();return}if((fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open))return;if(letterDialog.open){if(e.key==="Escape"){e.preventDefault();if(!e.repeat)closeLetter()}else if(e.repeat&&e.key==="Enter")e.preventDefault();return}if(!started)return;if(!e.repeat&&e.key.toLowerCase()==="i"){e.preventDefault();openInventory();return}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
+window.addEventListener("keydown",e=>{if(sleepTransition.active){e.preventDefault();return}if((fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open))return;if(letterDialog.open){if(e.key==="Escape"){e.preventDefault();if(!e.repeat)closeLetter()}else if(e.repeat&&e.key==="Enter")e.preventDefault();return}if(!started)return;if(!e.repeat&&e.key.toLowerCase()==="i"){e.preventDefault();openInventory();return}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 window.addEventListener("blur",clearInputs);
 window.addEventListener("pagehide",clearInputs);
 document.addEventListener("visibilitychange",()=>{hintWasActive=false;if(document.hidden)clearInputs()});
-function toggleMenu(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open)||letterDialog.open||rescueBusy||!ui.dialogue.classList.contains("hidden")&&$("menu").classList.contains("hidden"))return;clearInputs();$("menu").classList.toggle("hidden")}
+function toggleMenu(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||letterDialog.open||rescueBusy||!ui.dialogue.classList.contains("hidden")&&$("menu").classList.contains("hidden"))return;clearInputs();$("menu").classList.toggle("hidden")}
 $("menu-button").onclick=toggleMenu;
 $("interact-touch").onclick=interact;
 const controls=document.querySelector(".touch-controls");
@@ -768,6 +774,21 @@ const syncSceneMusic=()=>backgroundMusic.setScene(memoryReplay.activeKey||musicS
 new MutationObserver(syncSceneMusic).observe($("app"),{attributes:true,attributeFilter:["class"]});
 syncSceneMusic();
 const sidequests=createSidequests({getState:()=>state,save:()=>saveGame(state),beats,choose,say,clearInputs,raviPresent:()=>!!raviActor(state)&&state.flags?.ravi_met,mapName});
+const giftDialog=$("gift-screen");
+const giftUI=createGiftMenu(document,giftDialog,()=>state,p=>{
+ choose("MIMI","Dar "+p.name+" para Ravi?",["Sim","Agora não"],i=>{
+  if(i!==0){giftUI.open();return}
+  const a=raviActor(state);
+  const available=!!a&&Math.hypot(a.x-state.x,a.y-state.y)<=36;
+  const result=giveGift(state,p.id,saveGame,available);
+  if(!result.ok){say("MIMI",result.message,clearInputs);return}
+  beats([["MIMI","Vi isso e pensei em você."],["RAVI",result.reply]],()=>{
+   choose("MIMI","",["Não exagera. Foi um acidente de carinho.","Voltar"],reply=>{
+    if(reply===0)say("RAVI","Que acidentes excelentes.",clearInputs);else clearInputs()
+   })
+  })
+ })
+},clearInputs);
 const cookingDialog=$("cooking-screen");
 const canCookTogether=()=>state.map==="mimi_home_main"&&!!state.flags?.ravi_companion_unlocked&&!!raviActor(state);
 const cookingUI=createCooking(document,cookingDialog,()=>state,(recipe,together)=>{
@@ -790,7 +811,7 @@ const shopDialog=$("shop-screen");
 const shopUI=createShop(document,shopDialog,()=>state,saveGame,clearInputs);
 const inventoryDialog=$("inventory-screen");
 const inventoryUI=createInventory(document,inventoryDialog,()=>state,clearInputs,openLetter);
-function openInventory(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||rescueBusy||letterDialog.open||!ui.dialogue.classList.contains("hidden")||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open)return;clearInputs();state.moving=false;inventoryUI.open()}
+function openInventory(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||rescueBusy||letterDialog.open||!ui.dialogue.classList.contains("hidden")||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)return;clearInputs();state.moving=false;inventoryUI.open()}
 $("inventory-button").onclick=openInventory;
 const questJournal=$("sidequest-journal");
 $("sidequests-button").onclick=()=>{sidequests.renderJournal($("sidequest-list"));questJournal.showModal()};
