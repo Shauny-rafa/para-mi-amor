@@ -1,9 +1,11 @@
+import {COOKING_BEFORE,COOKING_AFTER} from "./cooking.js?v=1";
 // A galeria reproduz apenas a narrativa: nenhuma função de mapa, recompensa ou save é chamada.
 export function memoryEntries(ids,flags,art,flower,c3,final,endingId){
  return [
   {key:"flower",title:"Flor Cristalina",src:art.flower,unlocked:ids.has("fountain_awakens")||!!flags.puzzle_fountain_complete||!!flags.fountain_vision_seen,lines:flower.reflection},
   {key:"reflection",title:"Um possível amanhã",src:art.reflection,unlocked:ids.has("umbrella_reflection")||ids.has("lake_reflections")||!!flags.reflections_solved||!!flags.puzzle_reflections_complete,lines:c3.reflection},
   {key:"stars",title:"Debaixo das estrelas",src:art.stars,unlocked:ids.has("under_stars")||!!flags.trust_conversation_done,lines:c3.underStars,options:c3.starReplies.map(r=>r[0]),branches:c3.starReplies.map(r=>[...r[1],...c3.starEnd])},
+  {key:"cooking",title:"Cozinhando juntas",src:art.cooking,unlocked:ids.has("cooking_together")||!!flags.cooking_with_ravi_seen,lines:[...COOKING_BEFORE,...COOKING_AFTER]},
   {key:"sanctuary",title:"Santuário das Memórias",src:art.sanctuary,unlocked:ids.has("sanctuary_memories")||ids.has(endingId)||!!flags.true_sanctuary_done,lines:[...final.trueLetter,...final.trueLove],options:final.affectionOptions,branches:[final.hug,final.hands,[...final.kiss,...final.kissAfter]]}
  ];
 }

@@ -1,7 +1,9 @@
-import {shopProduct} from "./commerce.js?v=1";
+import {shopProduct} from "./commerce.js?v=2";
 // Inventário visual: leitura dos dados reais de cada partida, sem modificar os itens.
 export const CATEGORIES=[["common","Comuns"],["special","Especiais"],["gifts","Presentes"],["missions","Missões"]];
 const ITEMS={
+ fruit:["Frutas","Frutas recolhidas ao explorar Vespera."],
+ luminous_herb:["Erva luminosa","Erva encontrada no Bosque Luminoso, ingrediente da Sopa das Estrelas."],
  daisy:["Margarida","Flor cultivada no jardim da Mimi.","flower","#fff5d7"],
  lavender:["Lavanda","Lavanda cultivada no jardim da Mimi.","flower","#b68de8"],
  moonflower:["Flor-da-lua","Flor-da-lua cultivada no jardim da Mimi.","flower","#c4d5ff"],

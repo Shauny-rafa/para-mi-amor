@@ -1,6 +1,10 @@
 // Comércio externo aprovado: catálogo único para lojas e inventário.
 export const SHOPS=Object.freeze({dona_celeste:"Padaria de Celeste",iris:"Floricultura de Íris",elio:"Banca de Élio"});
-export const PRODUCTS=Object.freeze([
+export const PRODUCTS=Object.freeze([{"id":"lavender_tea","name":"Chá de Lavanda","price":12,"category":"gifts","vendor":null,"description":"Preparado na cozinha da Mimi. Pode ser oferecido a Ravi."},
+{"id":"honey_cookies","name":"Biscoitos de Mel","price":16,"category":"gifts","vendor":null,"description":"Preparado na cozinha da Mimi. Pode ser oferecido a Ravi."},
+{"id":"fruit_pie","name":"Torta de Frutas","price":30,"category":"gifts","vendor":null,"description":"Preparado na cozinha da Mimi. Pode ser oferecido a Ravi."},
+{"id":"star_soup","name":"Sopa das Estrelas","price":24,"category":"gifts","vendor":null,"description":"Preparado na cozinha da Mimi. Pode ser oferecido a Ravi."},
+{"id":"memory_cake","name":"Bolo das Lembranças","price":40,"category":"gifts","vendor":null,"description":"Preparado na cozinha da Mimi. Pode ser oferecido a Ravi."},
   {
     "id": "flour",
     "name": "Farinha",
