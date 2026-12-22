@@ -26,5 +26,5 @@ export function drawFoodAsset(ctx,id,x,y,w,h,angle=0,stretch=false){
 export const RECIPE_ASSET={biscoito:75,bolo:21,cupcake:69,brownie:12,chocolate:59,cha:50,panqueca:41,sanduiche:80,brigadeiro:89,pao:34,sorvete:52};
 export const INGREDIENT_ASSET={"farinha":55,"açúcar":22,"manteiga":14,"ovos":10,"leite":73,"chocolate":3,"água":27,"folhas":85,"mel":24,"queijo":34,"tomate":18,"leite condensado":82,"fermento":61,"creme":33};
 export const MIXTURE_ASSET={biscoito:75,bolo:69,cupcake:69,brownie:12,chocolate:59,cha:54,panqueca:24,brigadeiro:59,pao:75,sorvete:82};
-// Sprite IDs used directly in kitchen (including book illustrations). The rest are catalogued for future recipes.
-export const KITCHEN_ASSET_IDS=new Set([...Object.values(RECIPE_ASSET),...Object.values(INGREDIENT_ASSET),...Object.values(MIXTURE_ASSET),2,5,10,17,18,20,34,40,45,49,56,58,59,67,74,88,92]);
+// Supplied sprites used by the raster kitchen. Other original images remain catalogued.
+export const KITCHEN_ASSET_IDS=new Set([...Object.entries(INGREDIENT_ASSET).filter(([k])=>!["leite","queijo","tomate","folhas"].includes(k)).map(([,v])=>v),...Object.values(MIXTURE_ASSET),2,10,17,18,20,40,45,49,56,58,59,67,74,88,92]);

@@ -1,7 +1,7 @@
 import {PLACES,DATES,DATE_LINES,RECIPES,CONSTELLATIONS,CHAT,moonPhase} from "./postgame-data.js?v=2";
-import {openCookingStep,appendDishPreview,appendRecipeIcon} from "./cooking-ui.js?v=2";
+import {openCookingStep,appendDishPreview,appendRecipeIcon} from "./cooking-ui.js?v=3";
 import {KITCHEN_STEPS} from "./cooking-gestures.js";
-import {drawFinishedDish,loadKitchenAssets} from "./cooking-art.js?v=2";
+import {drawFinishedDish,loadKitchenAssets} from "./cooking-art.js?v=3";
 import {FLOWERS,loadFlowers} from "./postgame-flowers.js";
 import {PRODUCTS,balance} from "./commerce.js?v=2";
 export const STAR_LETTER="Mimi,\n\nDe todas as estrelas que encontramos, a minha favorita é aquela que está ao meu lado. Obrigada por olhar para o céu comigo, por inventar nomes e por me dar tantos motivos para esperar o próximo dia.\n\nMesmo quando as estrelas não aparecem, eu sei que você está aqui.\n\nPara mi amor,\nRavi.";
@@ -32,8 +32,7 @@ export async function renderPostgameItemArt(s,id,host){
    for(const [i,e] of item.bouquet.entries()){const f=list.find(f=>f.id===e.id);if(!f)continue;const img=new Image();img.src=f.src;img.alt=f.label;img.style.cssText="position:absolute;left:"+e.x+"%;top:"+e.y+"%;width:"+e.w+"%;transform:translate(-50%,-50%) rotate("+e.angle+"deg);z-index:"+(i+1)+";image-rendering:auto";panel.append(img)}
    const bow=document.createElement("div");bow.style.cssText="position:absolute;z-index:500;left:42%;top:72%;height:8%;width:16%;background:"+item.ribbon+";clip-path:polygon(0 0,50% 33%,100% 0,100% 68%,56% 50%,78% 100%,50% 76%,23% 100%,44% 50%,0 68%)";panel.append(bow);
   }}catch{}}
- else if(item.decoration?.version===2){const c=document.createElement("canvas");c.width=640;c.height=340;c.style.cssText="width:100%;height:100%;object-fit:contain;image-rendering:auto";panel.append(c);const render=()=>drawFinishedDish(c.getContext("2d"),item.decoration,item.recipe);render();await loadKitchenAssets();if(c.isConnected)render()}
- else if(item.decoration){const c=document.createElement("canvas");c.width=400;c.height=250;c.style.cssText="width:100%;height:100%;object-fit:contain;image-rendering:auto";panel.append(c);const ctx=c.getContext("2d");ctx.fillStyle="#ddad79";ctx.beginPath();ctx.ellipse(200,125,145,100,0,0,Math.PI*2);ctx.fill();for(const m of item.decoration.marks||[]){ctx.fillStyle=m.c;ctx.beginPath();ctx.arc(m.x,m.y,5,0,Math.PI*2);ctx.fill()}}
+ else if(item.decoration){const c=document.createElement("canvas");c.width=640;c.height=340;c.style.cssText="width:100%;height:100%;object-fit:contain;image-rendering:auto";panel.append(c);const render=()=>drawFinishedDish(c.getContext("2d"),item.decoration,item.recipe||item.decoration.id||"bolo");render();await loadKitchenAssets();if(c.isConnected)render()}
 }
 export function closestWalkable(map,x,y,blocked){
  for(let radius=0;radius<=100;radius+=8)for(const [dx,dy] of [[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius],[radius,radius],[-radius,radius],[radius,-radius],[-radius,-radius]])if(!blocked(x+dx,y+dy,5,map))return {x:x+dx,y:y+dy};
@@ -66,7 +65,7 @@ const labelInput=(label,input)=>{const l=node("label",label);l.append(input);ret
 const palette=["#d277a1","#a77acc","#f6e7c5","#93b58d","#5b3f88","#bd474d","#e5b759","#9ce0db"];
 export function createPostgame(api){
  const d=node("dialog",null,"pg-dialog");d.id="postgame-screen";d.setAttribute("aria-label","Atividades do pós-jogo");document.body.append(d);
- const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("./postgame.css?v=3",import.meta.url);document.head.append(css);
+ const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("./postgame.css?v=4",import.meta.url);document.head.append(css);
  let elapsed=0,nextTalk=180000+Math.random()*120000,lastSlot=null,lastMap=null,stuck=0,priorDistance=0,stationary=0,walking=0,flowers=null,daySeen=null,objectElapsed=0;
  const s=()=>api.getState(),p=()=>ensurePostgame(s()),save=()=>api.save(s()),back=()=>{if(d.open)d.close();api.clear()};
  d.addEventListener("cancel",e=>{e.preventDefault();back()});

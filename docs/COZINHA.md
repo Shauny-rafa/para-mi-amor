@@ -1,6 +1,6 @@
 # Culinária interativa de Mimi
 
-A culinária do pós-jogo usa gestos por toque ou mouse e combina desenhos editáveis em canvas com as imagens fornecidas pela autora em comidas.zip. A campanha anterior não muda. Veja o [catálogo de todos os assets](ASSETS-CULINARIA.md).
+A culinária do pós-jogo usa gestos por toque ou mouse e compõe exclusivamente sprites rasterizados (os assets fornecidos pela autora em comidas.zip e complementos originais) com animação por gestos, sem ilustrações vetoriais de alimentos ou utensílios. A campanha anterior não muda. Veja o [catálogo de todos os assets](ASSETS-CULINARIA.md).
 
 ## Mecânicas
 - Cortar: deslizar nos guias sobre tomate/frutas.
@@ -25,3 +25,6 @@ Os 11 identificadores de receitas e seus desbloqueios existentes permanecem. Os 
 Testar Biscoitos para peneira, despejo, mistura, massa, molde, forno e decoração. Testar Panquecas para ovos e frigideira; Sanduíches para corte, recheio e montagem; Chocolate quente para derretimento. Guardar e revisitar pratos no inventário, entregar a Ravi, cozinhar durante encontro e conferir os controles em PC e Android.
 
 A lógica de todas as 15 etapas e a renderização dos estados foram exercitadas localmente por testes automatizados; o teste de toque físico e a publicação pelo Pages ainda exigem verificação.
+
+## Revisão visual — sprites rasterizados
+Os desenhos de alimentos e utensílios anteriores foram removidos. Os três atlas complementares originais têm 52 sprites (pratos, ingredientes, utensílios, massas cruas, moldes metálicos e confeitos; 20 + 16 + 16). Os assets enviados pela autora continuam sendo usados nas tigelas, pratos, utensílios e ingredientes compatíveis. A cobertura é composta com uma textura rasterizada colorida e recortada pela silhueta da comida. A interface e as guias de gesto permanecem funcionais. Os pratos guardados antes da revisão também são renderizados com sprites novos. Os sprites complementares são originais, não reproduções de assets de um jogo existente.

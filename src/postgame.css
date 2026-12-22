@@ -7,7 +7,7 @@
 .kitchen-stage-head{display:flex;gap:10px;justify-content:space-between;align-items:center}
 .kitchen-instruction{font-size:clamp(14px,1.8vw,19px);line-height:1.3;margin:0;color:#f6e7f3}
 .kitchen-step-counter{font-size:clamp(14px,1.6vw,18px);color:#d6b7ed;white-space:nowrap}
-.kitchen-board,.kitchen-preview{display:block;width:min(100%,calc(52dvh * 640 / 340));height:auto;aspect-ratio:640/340;max-width:100%;margin:auto;background:#ead3c3;image-rendering:auto;border:2px solid #a78aab;border-radius:12px;box-shadow:0 4px 0 #20182b77;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.kitchen-board,.kitchen-preview{display:block;width:min(100%,calc(52dvh * 640 / 340));height:auto;aspect-ratio:640/340;max-width:100%;margin:auto;background:#f0e4df;image-rendering:auto;border:2px solid #a78aab;border-radius:12px;box-shadow:0 4px 0 #20182b77;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .kitchen-preview{width:min(100%,540px);max-height:49dvh;object-fit:contain;cursor:initial;touch-action:auto}
 .kitchen-board:focus-visible{outline:3px solid #dfc4fa;outline-offset:2px}
 .kitchen-board:active{cursor:grabbing}

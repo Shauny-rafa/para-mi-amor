@@ -2,7 +2,7 @@
 
 93 imagens fornecidas pela autora em comidas.zip, organizadas em três atlas WebP transparentes. A identificação é visual; ingredientes e sabores não confirmáveis são descritos pela aparência. Veja o [catálogo visual](catalogo-culinaria.html).
 
-Os assets marcados **Em uso** ilustram etapas, componentes dos pratos ou o livro de receitas; **Reservado** não significa nova receita disponível.
+Os assets marcados **Em uso** ilustram etapas e componentes dos pratos; o livro de receitas e os pratos finais também utilizam sprites complementares originais. **Reservado** não significa nova receita disponível.
 
 ## Utensílios e louça (23)
 
@@ -10,7 +10,7 @@ Os assets marcados **Em uso** ilustram etapas, componentes dos pratos ou o livro
 |---|---|---|---|
 | 01 | Batedeira azul | `0064870e-5703-4335-b4c2-894883dc9bcb.png` | Reservado |
 | 02 | Frigideira rosa | `0204f988-62d2-4182-a2f2-21079c818b72.png` | Em uso |
-| 05 | Pincel culinário | `111bab84-a5f9-40c9-875d-a9d12519eb13.png` | Em uso |
+| 05 | Pincel culinário | `111bab84-a5f9-40c9-875d-a9d12519eb13.png` | Reservado |
 | 17 | Pano rosa de bolinhas | `31fa9228-2661-49de-b867-6dd5432cd46c.png` | Em uso |
 | 19 | Esponja azul | `3a06400f-137e-4b0b-840c-56aff30b6f14.png` | Reservado |
 | 38 | Concha azul | `72ddc6ca-c8fd-406a-bff1-cb8274100edf.png` | Reservado |
@@ -57,13 +57,13 @@ Os assets marcados **Em uso** ilustram etapas, componentes dos pratos ou o livro
 | 31 | Hambúrguer de carne grelhado | `5e9f6476-20a6-4799-a3f7-ad2bb297488f.png` | Reservado |
 | 32 | Tigela azul com pó vermelho | `5f889020-9df9-455c-86b7-376be3f5ac5f.png` | Reservado |
 | 33 | Tigela azul com creme branco | `604b1676-8dfa-431e-a299-0945fc276bd4.png` | Em uso |
-| 34 | Folha quadrada de massa ou queijo | `607d063d-81da-48cd-811e-4ab6033b6509.png` | Em uso |
+| 34 | Folha quadrada de massa ou queijo | `607d063d-81da-48cd-811e-4ab6033b6509.png` | Reservado |
 | 35 | Tigela verde com pedaços de carne crua | `63079c51-6b1b-4ab2-b9e8-b85b371793bd.png` | Reservado |
 | 37 | Tigela verde com líquido verde-claro | `692ab387-3fcc-4aaa-97d0-3633945d0413.png` | Reservado |
 | 40 | Folha de alface | `79ac5b72-e9a2-4941-b4a0-6c80f6001cf4.png` | Em uso |
 | 43 | Tigela roxa com farinha clara granulada | `7db0e69b-b9e5-4475-919b-03701da806c4.png` | Reservado |
 | 48 | Tigela azul com folhas de alface | `87699a9b-b975-4819-93fc-b815bbb3ee2b.png` | Reservado |
-| 50 | Tigela roxa com ervas secas | `908a4929-e389-4350-b2e4-8c3060a5d1c1.png` | Em uso |
+| 50 | Tigela roxa com ervas secas | `908a4929-e389-4350-b2e4-8c3060a5d1c1.png` | Reservado |
 | 53 | Tigela verde com líquido amarelo pálido | `964f6a94-053c-4a5a-9119-cd949d3ea9de.png` | Reservado |
 | 54 | Tigela verde com molho escuro | `97749345-a483-48fd-8b80-ac42d623cee7.png` | Em uso |
 | 55 | Tigela verde com pó branco fino | `993a89ee-b013-47a8-88de-6a1926fc20cb.png` | Em uso |
@@ -76,7 +76,7 @@ Os assets marcados **Em uso** ilustram etapas, componentes dos pratos ou o livro
 | 69 | Tigela roxa com massa amarela | `ae8ed3aa-2464-47c4-9a38-2978b1462fd5.png` | Em uso |
 | 70 | Tigela verde com molho avermelhado | `afabb16a-cfa2-47a4-ad4f-05dfa903d47c.png` | Reservado |
 | 72 | Tigela roxa com pó amarelo-claro | `b4ce9fec-3277-49ee-b56d-69c00c7702fa.png` | Reservado |
-| 73 | Tigela verde com ingrediente branco liso (variante) | `b7076e1f-2cef-4880-bc6b-234368e8a49d.png` | Em uso |
+| 73 | Tigela verde com ingrediente branco liso (variante) | `b7076e1f-2cef-4880-bc6b-234368e8a49d.png` | Reservado |
 | 75 | Tigela verde com massa cremosa bege | `c472f7f8-26aa-4146-8723-7684e0a78bfc.png` | Em uso |
 | 76 | Tigela verde com farinha amarelo-clara | `cafc02fc-dd9f-4152-9076-d90a7c8de110.png` | Reservado |
 | 77 | Tigela verde com farelo bege | `cb09a0b3-e79e-42df-9483-60b064291323.png` | Reservado |
@@ -84,7 +84,7 @@ Os assets marcados **Em uso** ilustram etapas, componentes dos pratos ou o livro
 | 79 | Tigela verde com cubos de carne crua | `d91168e4-4c10-4cd6-9d35-e708628176cd.png` | Reservado |
 | 82 | Tigela verde com creme branco espesso | `e7b6f0ec-aa01-4848-a5db-85f90448d744.png` | Em uso |
 | 83 | Tigela verde com líquido quase preto | `e92b496b-b89d-4615-a8b6-d6df914c4245.png` | Reservado |
-| 85 | Tigela azul com folhas verdes picadas | `ee3e0327-eec2-4e3f-bb6f-5c847410c514.png` | Em uso |
+| 85 | Tigela azul com folhas verdes picadas | `ee3e0327-eec2-4e3f-bb6f-5c847410c514.png` | Reservado |
 | 90 | Tigela vermelha com líquido rosado | `fa94c1f2-47c7-4135-a734-f05dafc9598a.png` | Reservado |
 | 93 | Tigela verde com gema ou líquido amarelo vivo | `fd34695d-7d2e-4785-bbf9-bd7e87e4ec5e.png` | Reservado |
 
@@ -96,18 +96,18 @@ Os assets marcados **Em uso** ilustram etapas, componentes dos pratos ou o livro
 | 06 | Bebida roxa decorada com canudo | `1498ae36-64d4-4669-b65a-7278a4f3ebff.png` | Reservado |
 | 11 | Fatia de bolo de chocolate em camadas | `1ce515e6-dd83-4877-897b-dc967b809a2a.png` | Reservado |
 | 16 | Torta salgada com legumes | `2f1b8c5b-3e2f-430c-a74f-45c262000c6a.png` | Reservado |
-| 21 | Bolo roxo decorado com estrelas | `3b71a9a9-6b58-49b2-b698-455ef7b685ce.png` | Em uso |
+| 21 | Bolo roxo decorado com estrelas | `3b71a9a9-6b58-49b2-b698-455ef7b685ce.png` | Reservado |
 | 26 | Três éclairs ou doces alongados com cobertura | `49739ef3-235a-4232-ba72-cfcbc1d66c26.png` | Reservado |
 | 29 | Fatia de bolo amarelo em camadas com chocolate | `56f6c4ab-f38c-45c8-b6b3-b853aff7e0e5.png` | Reservado |
 | 36 | Bolo colorido em formato de anel com fatia de rocambole | `68a95901-4d70-45cb-9f4c-df75ece86461.png` | Reservado |
 | 39 | Fatia de bolo de morango com creme | `76a2e30f-1bbb-414b-80c6-ee58dbc18066.png` | Reservado |
-| 41 | Panquecas com manteiga, ovos, bacon e batatas | `79b1d8bc-6424-4ff3-887f-7f61428c0b4d.png` | Em uso |
+| 41 | Panquecas com manteiga, ovos, bacon e batatas | `79b1d8bc-6424-4ff3-887f-7f61428c0b4d.png` | Reservado |
 | 44 | Batatas ou petisco com molho e pedaços claros | `81c368fc-3922-401d-bb36-694f81d62a89.png` | Reservado |
 | 46 | Dois doces alongados com cobertura rosa e de chocolate | `828725d4-2280-4f05-93ba-efcb141dce3e.png` | Reservado |
 | 47 | Panquecas com manteiga, ovos, batatas e acompanhamento dourado | `86e54e62-2029-482d-bbeb-0bb764dd4a26.png` | Reservado |
-| 52 | Sobremesa rosa no copo com creme e frutas | `95124738-3369-4b21-a7de-4cd21e5e9280.png` | Em uso |
+| 52 | Sobremesa rosa no copo com creme e frutas | `95124738-3369-4b21-a7de-4cd21e5e9280.png` | Reservado |
 | 66 | Fatia de bolo de cenoura decorada | `ab8c9c38-7bc9-4180-86a4-dbb918cd02d6.png` | Reservado |
-| 80 | Sanduíches de queijo colorido | `e230cbfa-b19b-428d-8d41-1a92c2ad1383.png` | Em uso |
+| 80 | Sanduíches de queijo colorido | `e230cbfa-b19b-428d-8d41-1a92c2ad1383.png` | Reservado |
 | 81 | Travessa de gratinado com molho vermelho | `e68f13e3-4a00-4bd6-b370-34665c74c8df.png` | Reservado |
 | 84 | Três pedaços de frango com molho | `ebc4df40-1f74-49c2-adbc-09ca1671503e.png` | Reservado |
-| 89 | Seis doces redondos de coco ou granulados coloridos | `f754a6fa-e66d-4229-b3b6-99e16d9e472c.png` | Em uso |
+| 89 | Seis doces redondos de coco ou granulados coloridos | `f754a6fa-e66d-4229-b3b6-99e16d9e472c.png` | Reservado |
