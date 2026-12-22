@@ -1,5 +1,6 @@
 import {createKitchenStep,KITCHEN_STEPS,KITCHEN_COLORS,SHAPES,TOPPINGS,W,H} from "./cooking-gestures.js";
-import {drawKitchen,drawFinishedDish} from "./cooking-art.js";
+import {drawKitchen,drawFinishedDish} from "./cooking-art.js?v=2";
+import {drawFoodAsset,loadKitchenAssets,RECIPE_ASSET} from "./cooking-assets.js?v=1";
 const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt!=null)a.textContent=txt;if(cls)a.className=cls;return a};
 const btn=(text,fn)=>{const b=el("button",text);b.type="button";b.onclick=fn;return b};
 function bar(container,...children){const e=el("div",null,"kitchen-buttons");e.append(...children);container.append(e);return e}
@@ -61,4 +62,6 @@ export function openCookingStep(container,kind,recipe,recipeId,{index,total,onNe
  drawKitchen(ctx,engine,recipeId);raf=requestAnimationFrame(render);
  return {engine,dispose(){finished=true;cancelAnimationFrame(raf)}}
 }
-export function appendDishPreview(container,recipe,id){const c=el("canvas",null,"kitchen-preview");c.width=W;c.height=H;c.setAttribute("aria-label","Prato preparado");container.append(c);drawFinishedDish(c.getContext("2d"),recipe,id);return c}
+export function appendDishPreview(container,recipe,id){const c=el("canvas",null,"kitchen-preview");c.width=W;c.height=H;c.setAttribute("aria-label","Prato preparado");container.append(c);const render=()=>drawFinishedDish(c.getContext("2d"),recipe,id);render();loadKitchenAssets().then(()=>{if(c.isConnected)render()});return c}
+
+export function appendRecipeIcon(button,id){const c=el("canvas",null,"kitchen-recipe-icon");c.width=140;c.height=86;c.setAttribute("aria-hidden","true");button.prepend(c);const render=()=>{const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);if(!drawFoodAsset(ctx,RECIPE_ASSET[id],70,43,132,82))c.hidden=true;else c.hidden=false};render();loadKitchenAssets().then(()=>{if(c.isConnected)render()});return c}

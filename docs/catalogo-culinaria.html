@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo da cozinha · Só mais uma noite</title>
+<style>
+:root{color-scheme:light;--fg:#392b44;--muted:#725c7e;--bg:#f6f1f8;--line:#dac9df;--accent:#79568e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}main{max-width:1050px;padding:24px 16px 64px;margin:auto}h1{margin:.5em 0 .25em;font-size:clamp(1.8rem,4vw,2.8rem)}p{line-height:1.5;margin:0 0 1rem;color:var(--muted)}a{color:#6e4e83}header{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:1;border-bottom:1px solid var(--line)}.controls{display:flex;gap:8px;flex-wrap:wrap}input,select{font:inherit;background:white;color:var(--fg);border:1px solid var(--line);padding:10px;border-radius:8px;min-width:0}input{flex:1 1 190px}#count{margin:8px 0 0;font-size:.9rem}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:10px;margin-top:15px}article{background:white;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;min-width:0}canvas{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;background:#ece6ed}h2{font-size:.98rem;margin:10px 0 4px;line-height:1.25}small{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}span.used{color:#476641}span.reserve{color:#84673d}.id{font-variant-numeric:tabular-nums;font-weight:bold;color:var(--muted)}
+</style></head>
+<body><main><a href="../">← Voltar ao jogo</a><h1>Catálogo da cozinha</h1><p>Todos os 93 assets fornecidos em <strong>comidas.zip</strong>, numerados na ordem dos nomes originais. Ingredientes visualmente ambíguos foram descritos pela aparência, não como identificação definitiva.</p>
+<header><div class="controls"><input id="search" type="search" placeholder="Buscar por nome, número ou arquivo" aria-label="Buscar asset"><select id="category" aria-label="Categoria"><option value="">Todas as categorias</option><option value="utensilio">Utensílios e louça</option><option value="ingrediente">Ingredientes</option><option value="prato">Pratos prontos</option></select><select id="use" aria-label="Uso"><option value="">Todos os assets</option><option value="used">Usados na cozinha</option><option value="reserve">Reservados</option></select></div><p id="count" aria-live="polite">Carregando catálogo…</p></header>
+<section id="grid" aria-label="Assets"></section><noscript>Ative JavaScript para ver o catálogo visual.</noscript></main>
+<script type="module">
+import {FOOD_ASSETS,ASSET_GROUP_NAMES,drawFoodAsset,loadKitchenAssets,KITCHEN_ASSET_IDS} from "../src/cooking-assets.js?v=1";
+const q=document.querySelector("#search"),cat=document.querySelector("#category"),use=document.querySelector("#use"),grid=document.querySelector("#grid"),count=document.querySelector("#count");
+const norm=s=>s.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
+function render(){const filter=norm(q.value.trim());const assets=FOOD_ASSETS.filter(a=>(!cat.value||a.category===cat.value)&&(!use.value||(use.value==="used")===KITCHEN_ASSET_IDS.has(a.id))&&(!filter||norm(a.label+" "+a.original+" "+String(a.id).padStart(2,"0")).includes(filter)));
+grid.replaceChildren();count.textContent=assets.length+" de "+FOOD_ASSETS.length+" assets";
+for(const a of assets){const article=document.createElement("article"),c=document.createElement("canvas");c.width=240;c.height=180;c.setAttribute("role","img");c.setAttribute("aria-label",a.label);drawFoodAsset(c.getContext("2d"),a.id,120,90,224,164);
+const h=document.createElement("h2");h.textContent=String(a.id).padStart(2,"0")+" · "+a.label;
+const status=document.createElement("small");status.className=KITCHEN_ASSET_IDS.has(a.id)?"used":"reserve";status.textContent=ASSET_GROUP_NAMES[a.category]+" · "+(KITCHEN_ASSET_IDS.has(a.id)?"Em uso":"Reservado");
+const file=document.createElement("small");file.textContent=a.original;article.append(c,h,status,file);grid.append(article)}
+}
+for(const field of [q,cat,use])field.addEventListener("input",render);await loadKitchenAssets();render();
+</script></body></html>

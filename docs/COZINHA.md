@@ -1,6 +1,6 @@
 # Culinária interativa de Mimi
 
-A culinária do pós-jogo usa ilustrações originais em canvas e gestos por toque ou mouse. Não há assets copiados de Cooking Mama. A campanha anterior não muda.
+A culinária do pós-jogo usa gestos por toque ou mouse e combina desenhos editáveis em canvas com as imagens fornecidas pela autora em comidas.zip. A campanha anterior não muda. Veja o [catálogo de todos os assets](ASSETS-CULINARIA.md).
 
 ## Mecânicas
 - Cortar: deslizar nos guias sobre tomate/frutas.

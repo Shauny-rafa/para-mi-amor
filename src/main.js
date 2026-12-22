@@ -1,4 +1,4 @@
-import {createPostgame,isPostgame,ensurePostgame,DAY_TICK_MS,routine,drawPostgameLight} from "./postgame.js?v=2";
+import {createPostgame,isPostgame,ensurePostgame,DAY_TICK_MS,routine,drawPostgameLight} from "./postgame.js?v=3";
 import {interactionRadius,nearestInteraction} from "./interaction-range.js?v=1";
 import {OUTINGS,outingOptions,activeOuting,outingObjects,outingLabel,outingDialogue,finishOuting} from "./outings.js?v=3";
 import {createGiftMenu,giveGift} from "./gifts.js?v=2";
@@ -6,7 +6,7 @@ import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,
 import {createSleepTransition} from "./sleep-transition.js?v=1";
 import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./gardening.js?v=3";
 import {SHOPS,createShop} from "./commerce.js?v=2";
-import {createInventory} from "./inventory.js?v=7";
+import {createInventory} from "./inventory.js?v=8";
 import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=3";
 import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=4";
 import {createMusicController} from "./music.js?v=2";

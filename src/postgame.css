@@ -42,3 +42,6 @@
  .kitchen-tool-controls button,.kitchen-buttons button{min-height:28px;padding:3px 8px;font-size:12px}
  .kitchen-swatch{width:18px;height:18px}
 }
+.kitchen-recipe-grid button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:102px;padding:6px}
+.kitchen-recipe-icon{display:block;width:min(100%,110px);height:68px;object-fit:contain;border-radius:6px;background:#eadee8;image-rendering:auto}
+.kitchen-recipe-icon[hidden]{display:none}
