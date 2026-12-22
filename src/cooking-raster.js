@@ -1,5 +1,5 @@
 // Original complementary raster artwork + supplied PNG atlas. No vector food or tool fallback.
-import {drawFoodAsset as supplied,loadKitchenAssets as loadSupplied} from "./cooking-assets.js?v=2";
+import {drawFoodAsset as supplied,loadKitchenAssets as loadSupplied} from "./cooking-assets.js?v=3";
 import {RASTER_SPRITES} from "./cooking-raster-catalog.js?v=1";
 const atlas=new Map(),brushes=new Map();
 const categories=["food","tools","stages"];

@@ -23,7 +23,7 @@ Os assets marcados **Em uso** ilustram etapas e componentes dos pratos; o livro 
 | 60 | Air fryer rosa | `9d379b59-3bb3-42a0-947a-086bcf95cc88.png` | Reservado |
 | 65 | Maçarico culinário rosa | `a8b8bf73-62b4-4ba6-84fb-92fc612766e5.png` | Reservado |
 | 67 | Faca de cozinha | `ac629bbd-9ed8-4112-87f0-6efac5e538c4.png` | Em uso |
-| 68 | Air fryer roxa | `adfe53f2-7cd1-4177-8721-d0f684fcfba5.png` | Reservado |
+| 68 | Air fryer roxa | `adfe53f2-7cd1-4177-8721-d0f684fcfba5.png` | Em uso |
 | 71 | Moedor manual azul | `b051b423-ee94-460c-ac2f-026ccc3fee55.png` | Reservado |
 | 74 | Prato rosa | `bda986b6-1595-4049-b815-b9b317482ee6.png` | Em uso |
 | 86 | Liquidificador azul e vermelho | `f02af18d-81fd-4a21-9ca2-62cf5575b04c.png` | Reservado |

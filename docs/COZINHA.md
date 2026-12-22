@@ -28,3 +28,5 @@ A lógica de todas as 15 etapas e a renderização dos estados foram exercitadas
 
 ## Revisão visual — sprites rasterizados
 Os desenhos de alimentos e utensílios anteriores foram removidos. Os três atlas complementares originais têm 52 sprites (pratos, ingredientes, utensílios, massas cruas, moldes metálicos e confeitos; 20 + 16 + 16). Os assets enviados pela autora continuam sendo usados nas tigelas, pratos, utensílios e ingredientes compatíveis. A cobertura é composta com uma textura rasterizada colorida e recortada pela silhueta da comida. A interface e as guias de gesto permanecem funcionais. Os pratos guardados antes da revisão também são renderizados com sprites novos. Os sprites complementares são originais, não reproduções de assets de um jogo existente.
+
+Na etapa de assar, o aparelho roxo enviado pela autora substitui o forno complementar. Permanece fechado e não há ilustração de comida no interior ou ao lado durante a etapa. A temperatura e o progresso continuam simulados pelo minigame.

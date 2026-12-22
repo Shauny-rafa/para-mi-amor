@@ -1,8 +1,8 @@
 // Compositing only: supplied raster assets and original complementary sprites.
 // Canvas is a surface for gesture animation, not a vector illustration system.
 import {W,H} from "./cooking-gestures.js";
-import {INGREDIENT_ASSET,MIXTURE_ASSET} from "./cooking-assets.js?v=2";
-import {sprite,loadKitchenAssets,kitchenAssetsReady,makeLayer,frosting,SUPPLEMENT_RECIPE,COOKIE_SPRITE,TOPPING_SPRITE} from "./cooking-raster.js?v=1";
+import {INGREDIENT_ASSET,MIXTURE_ASSET} from "./cooking-assets.js?v=3";
+import {sprite,loadKitchenAssets,kitchenAssetsReady,makeLayer,frosting,SUPPLEMENT_RECIPE,COOKIE_SPRITE,TOPPING_SPRITE} from "./cooking-raster.js?v=2";
 export {loadKitchenAssets};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const RAW={redondo:"raw_round","coração":"raw_heart",estrela:"raw_star",lua:"raw_moon"};
@@ -129,12 +129,11 @@ export function drawKitchen(c,engine,recipeId){
   sprite(c,58,s.held?p.x:535,s.held?p.y:250,114,117,-.25);
   if(s.held){guide(c,550,189,550,105);guide(c,550,105,535,124);guide(c,550,105,565,124)}break}
  case "forno":{
-  sprite(c,"oven",320,172,435,306);
-  // Keep the baking tray separate, so the result appears as a real raster asset.
-  const cooked=recipeId==="biscoito"?"cookie_tray":SUPPLEMENT_RECIPE[recipeId]||"cake";
-  if(s.baking&&!s.done){c.save();c.globalAlpha=.86;sprite(c,s.heat>.5?cooked:"batter_tin",277,196,126,74);c.restore()}
-  else sprite(c,s.done?cooked:"batter_tin",505,239,145,100);
-  label(c,s.temp+" °C",492,59,18);label(c,s.baking?(s.done?"Pronto!":"Assando..."):"Ajuste a temperatura",320,321,15);
+  // Use the supplied purple closed appliance. No food or tray is rendered
+  // over its door or outside it during any state of the baking minigame.
+  sprite(c,68,320,163,285,284);
+  label(c,s.temp+" °C",492,59,18);
+  label(c,s.baking?(s.done?"Pronto!":"Assando..."):"Ajuste a temperatura",320,321,15);
   break}
  case "derreter":{
   sprite(c,"hotplate",319,198,405,280);

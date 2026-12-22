@@ -1,7 +1,7 @@
 import {PLACES,DATES,DATE_LINES,RECIPES,CONSTELLATIONS,CHAT,moonPhase} from "./postgame-data.js?v=2";
-import {openCookingStep,appendDishPreview,appendRecipeIcon} from "./cooking-ui.js?v=3";
+import {openCookingStep,appendDishPreview,appendRecipeIcon} from "./cooking-ui.js?v=4";
 import {KITCHEN_STEPS} from "./cooking-gestures.js";
-import {drawFinishedDish,loadKitchenAssets} from "./cooking-art.js?v=3";
+import {drawFinishedDish,loadKitchenAssets} from "./cooking-art.js?v=4";
 import {FLOWERS,loadFlowers} from "./postgame-flowers.js";
 import {PRODUCTS,balance} from "./commerce.js?v=2";
 export const STAR_LETTER="Mimi,\n\nDe todas as estrelas que encontramos, a minha favorita é aquela que está ao meu lado. Obrigada por olhar para o céu comigo, por inventar nomes e por me dar tantos motivos para esperar o próximo dia.\n\nMesmo quando as estrelas não aparecem, eu sei que você está aqui.\n\nPara mi amor,\nRavi.";

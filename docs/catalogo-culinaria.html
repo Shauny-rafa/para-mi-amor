@@ -7,7 +7,7 @@
 <header><div class="controls"><input id="search" type="search" placeholder="Buscar por nome, número ou arquivo" aria-label="Buscar asset"><select id="category" aria-label="Categoria"><option value="">Todas as categorias</option><option value="utensilio">Utensílios e louça</option><option value="ingrediente">Ingredientes</option><option value="prato">Pratos prontos</option></select><select id="use" aria-label="Uso"><option value="">Todos os assets</option><option value="used">Usados na cozinha</option><option value="reserve">Reservados</option></select></div><p id="count" aria-live="polite">Carregando catálogo…</p></header>
 <section id="grid" aria-label="Assets"></section><noscript>Ative JavaScript para ver o catálogo visual.</noscript></main>
 <script type="module">
-import {FOOD_ASSETS,ASSET_GROUP_NAMES,drawFoodAsset,loadKitchenAssets,KITCHEN_ASSET_IDS} from "../src/cooking-assets.js?v=2";
+import {FOOD_ASSETS,ASSET_GROUP_NAMES,drawFoodAsset,loadKitchenAssets,KITCHEN_ASSET_IDS} from "../src/cooking-assets.js?v=3";
 const q=document.querySelector("#search"),cat=document.querySelector("#category"),use=document.querySelector("#use"),grid=document.querySelector("#grid"),count=document.querySelector("#count");
 const norm=s=>s.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
 function render(){const filter=norm(q.value.trim());const assets=FOOD_ASSETS.filter(a=>(!cat.value||a.category===cat.value)&&(!use.value||(use.value==="used")===KITCHEN_ASSET_IDS.has(a.id))&&(!filter||norm(a.label+" "+a.original+" "+String(a.id).padStart(2,"0")).includes(filter)));
