@@ -1,7 +1,7 @@
 import {interactionRadius} from "./interaction-range.js?v=1";
 // Seta de objetivo: sem mapa, sem minimapa e sem alterar os controles.
-import {mapObjects,blocked} from "./world.js?v=40";
-import {meeting,raviActor} from "./ravi.js?v=14";
+import {mapObjects,blocked} from "./world.js?v=41";
+import {meeting,raviActor} from "./ravi.js?v=15";
 import {FOUNTAIN,FLOWER,BENCH} from "./fountain.js?v=5";
 import {PAGES,NOA} from "./library.js?v=3";
 import {visibleNPCs} from "./npcs.js?v=5";

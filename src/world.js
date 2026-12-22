@@ -1,5 +1,5 @@
 import {drawGarden} from "./gardening.js?v=2";
-import {raviActor} from "./ravi.js?v=14";
+import {raviActor} from "./ravi.js?v=15";
 import {visibleNPCs,drawNPC} from "./npcs.js?v=5";
 import {drawCharacter} from "./sprites.js?v=4";
 import {GATE_BARRIER,FOREST_BENCH_SOLID,FOREST_BENCH,drawForestBench} from "./forest.js?v=4";

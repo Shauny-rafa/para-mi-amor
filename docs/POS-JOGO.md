@@ -4,7 +4,7 @@ O campo de nome personalizado do buquê foi retirado. O cartão, o laço e a pos
 
 ## Integração
 - Ativo exclusivamente quando a campanha marca `flags.postgame_active`, em ambos os finais. Dados adicionais permanecem em `state.postgame` no mesmo slot. Não modifica o identificador do final.
-- Ciclo de 900 segundos de jogo ativo, sem relógio visível; diálogos e interfaces pausam o tempo. NPCs normais continuam acessíveis. Ravi muda de local conforme o horário quando dispensada.
+- Ciclo de 900 segundos de jogo ativo, sem relógio visível; diálogos e interfaces pausam o tempo. NPCs normais continuam acessíveis. Quando não acompanha Mimi, Ravi fica em um ponto fixo à direita da escada da casa roxa (mapa Distrito das Hortênsias, coordenadas 215,580), independentemente do horário. A espera de cenas da campanha permanece inalterada.
 - Encontros escolhidos pelo diálogo com Ravi. Cozinhar fica restrito à casa da Mimi; a astronomia interativa só abre à noite na Colina. Outras atividades são diálogos e interações contextuais; observar as estrelas em um encontro de dia não abre o minigame.
 - Receita, presentes, descobertas, escolhas e composições gravados no save; sem afinidade, ranking ou penalidades culinárias.
 - Preço inicial de flores: 4 Lúmen; receitas compráveis: 12 Lúmen. Preços de doces/presentes são iniciais e ajustáveis. Alguns itens são encontrados pelo mapa ou aprendidos com NPCs.

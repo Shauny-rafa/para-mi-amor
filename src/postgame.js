@@ -39,9 +39,11 @@ export function closestWalkable(map,x,y,blocked){
  for(let radius=0;radius<=100;radius+=8)for(const [dx,dy] of [[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius],[radius,radius],[-radius,radius],[radius,-radius],[-radius,-radius]])if(!blocked(x+dx,y+dy,5,map))return {x:x+dx,y:y+dy};
  return {x,y};
 }
+// Casa roxa no canto sudoeste do Distrito das Hortênsias; à direita da escada.
+export const RAVI_HOME=Object.freeze({map:"hydrangea_district",x:215,y:580});
 export function routine(s,blocked){
- const p=s.minute<420?PLACES[6]:s.minute<720?PLACES[0]:s.minute<1020?PLACES[7]:s.minute<1140?PLACES[2]:PLACES[3];
- return {map:p[0],...closestWalkable(p[0],p[2]+32,p[3]+14,blocked)};
+ const {map,x,y}=RAVI_HOME;
+ return {map,...closestWalkable(map,x,y,blocked)};
 }
 export function drawPostgameLight(ctx,s){
  if(!isPostgame(s))return;

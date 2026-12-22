@@ -1,4 +1,4 @@
-import {createPostgame,isPostgame,ensurePostgame,DAY_TICK_MS,routine,drawPostgameLight} from "./postgame.js?v=6";
+import {createPostgame,isPostgame,ensurePostgame,DAY_TICK_MS,routine,drawPostgameLight} from "./postgame.js?v=7";
 import {interactionRadius,nearestInteraction} from "./interaction-range.js?v=1";
 import {OUTINGS,outingOptions,activeOuting,outingObjects,outingLabel,outingDialogue,finishOuting} from "./outings.js?v=3";
 import {createGiftMenu,giveGift} from "./gifts.js?v=2";
@@ -6,15 +6,15 @@ import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,
 import {createSleepTransition} from "./sleep-transition.js?v=1";
 import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./gardening.js?v=3";
 import {SHOPS,createShop} from "./commerce.js?v=2";
-import {createInventory} from "./inventory.js?v=11";
+import {createInventory} from "./inventory.js?v=12";
 import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=3";
 import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=4";
 import {createMusicController} from "./music.js?v=2";
-import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=14";
+import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=15";
 import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=5";
 import {initialState,saveGame,loadGame,saveFinalCheckpoint,loadFinalCheckpoint,getGlobalGallery,CHAPTER_TITLES} from "./state.js?v=3";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=40";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=35";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=41";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=36";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=5";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=3";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=4";
@@ -805,7 +805,7 @@ for(const b of pad.querySelectorAll("[data-dir]")){
 // Também libera o movimento se a captura do ponteiro não estiver disponível.
 window.addEventListener("pointerup",releaseTouch);
 window.addEventListener("pointercancel",releaseTouch);
-document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame(state.activeSlot);if(s){clearInputs();state=safePosition(s);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));setObjective(storyObjective());$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
+document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{const action=b.dataset.menu;if(action==="close"||action==="resume")toggleMenu();if(action==="save")$("menu-status").textContent=saveGame(state)?"Jogo salvo neste navegador.":"Não foi possível salvar.";if(action==="load"){const s=loadGame(state.activeSlot);if(s){clearInputs();state=safePosition(s);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncFreeRoutine();syncRavi(state,blocked,visibleNPCs(state.map));setObjective(storyObjective());$("menu-status").textContent="Jogo carregado."}else $("menu-status").textContent="Ainda não há salvamento neste espaço."}});
 let started=false;
 const sceneTracks=Object.freeze({
  flower:new URL("../assets/audio/flor_cristalina.mp3?v=d82df3f",import.meta.url).href,
@@ -861,12 +861,14 @@ $("sidequest-close").onclick=()=>{questJournal.close();clearInputs()};
 questJournal.addEventListener("cancel",e=>{e.preventDefault();questJournal.close();clearInputs()});
 const sleepTransition=createSleepTransition(document,{
  reducedMotion:()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true,
- advance:()=>{const oldDay=state.day;if(isPostgame(state)&&state.minute<420)state.day++;if(!sleepUntilMorning(state,saveGame)){state.day=oldDay;return {ok:false}};timeClock=0;syncNPCs(state,blocked);syncRavi(state,blocked,visibleNPCs(state.map));return {ok:true,day:state.day}},
+ advance:()=>{const oldDay=state.day;if(isPostgame(state)&&state.minute<420)state.day++;if(!sleepUntilMorning(state,saveGame)){state.day=oldDay;return {ok:false}};timeClock=0;syncNPCs(state,blocked);syncFreeRoutine();syncRavi(state,blocked,visibleNPCs(state.map));return {ok:true,day:state.day}},
  finish:result=>{clearInputs();if(result.ok)say("MIMI","Certo. Vamos ver o que Vespera inventa hoje.",clearInputs);else say("MIMI","Não consegui salvar o descanso.",clearInputs)}
 });
 function syncFreeRoutine(){
+ if(!isPostgame(state))return;
  ensurePostgame(state);
- if(state.raviMode!=="dismiss")return;
+ if(state.raviMode==="follow")return;
+ if(state.raviMode!=="dismiss")setRaviMode(state,"dismiss");
  const dest=routine(state,blocked),old=state.raviDismiss;
  if(!old||old.map!==dest.map||old.x!==dest.x||old.y!==dest.y){state.raviDismiss=dest;resetRavi()}
 }
@@ -879,5 +881,5 @@ const postgame=createPostgame({
 });
 const slotSelect=$("start-slot");
 function refreshSlots(){for(const option of slotSelect.options){const n=Number(option.value),saved=loadGame(n);option.textContent="Partida "+(n+1)+(saved?" — Dia "+saved.day:" — Vazia");}$("start-continue").disabled=!loadGame(Number(slotSelect.value));}
-function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=safePosition(resume?saved:{...initialState(),activeSlot:slot});ensurePostgame(state);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));rescueBusy=false;interactions=0;timeClock=0;clearInputs();started=true;backgroundMusic.start();$("start-screen").classList.add("hidden");enterFullscreen();setObjective(resume?storyObjective():state.objective);if(resume)storyArrival();if(!resume)say("MIMI","Será que eu posso voltar a dormir agora?",()=>{});}
+function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=safePosition(resume?saved:{...initialState(),activeSlot:slot});ensurePostgame(state);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncFreeRoutine();syncRavi(state,blocked,visibleNPCs(state.map));rescueBusy=false;interactions=0;timeClock=0;clearInputs();started=true;backgroundMusic.start();$("start-screen").classList.add("hidden");enterFullscreen();setObjective(resume?storyObjective():state.objective);if(resume)storyArrival();if(!resume)say("MIMI","Será que eu posso voltar a dormir agora?",()=>{});}
 $("title-play").onclick=()=>{$("title-actions").classList.add("hidden");$("slot-panel").classList.remove("hidden");refreshSlots()};$("title-back").onclick=()=>{$("slot-panel").classList.add("hidden");$("title-actions").classList.remove("hidden")};slotSelect.onchange=refreshSlots;$("start-new").onclick=()=>begin(false);$("start-continue").onclick=()=>begin(true);refreshSlots();requestAnimationFrame(frame);

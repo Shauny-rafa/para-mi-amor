@@ -99,6 +99,7 @@ export function syncRavi(state,blocked,others=[]){
  }
  if(f.ravi_companion_unlocked&&state.raviMode==="follow"){
   if(actor?.map!==state.map){const p=spot(state,blocked,others);actor=p?make(state.map,...p):null;route=[];replan=0}
+  if(actor)delete actor.homeWaiting;
   return;
  }
  if(f.ravi_companion_unlocked&&state.raviMode==="wait"&&state.raviWait?.map===state.map){
@@ -107,7 +108,23 @@ export function syncRavi(state,blocked,others=[]){
  }
  if(f.ravi_companion_unlocked){
   const p=state.raviDismiss;
-  if(state.raviMode==="dismiss"&&p?.map===state.map){if(actor?.map!==state.map){const q=!blocked(p.x,p.y,5,p.map)&&dist(p,state)>12?[p.x,p.y]:spot(state,blocked,others);actor=q?make(state.map,...q):null}return}
+  if(state.raviMode==="dismiss"&&p?.map===state.map){
+   if(f.postgame_active){
+    // Only choose a nearby free point if Mimi is standing on the fixed waiting spot.
+    // Return to the anchor after she moves away; never wander off to another map.
+    const options=[p,{map:p.map,x:p.x+18,y:p.y},{map:p.map,x:p.x,y:p.y+18},{map:p.map,x:p.x+24,y:p.y+12},{map:p.map,x:p.x-18,y:p.y+20}];
+    const clear=q=>!blocked(q.x,q.y,5,q.map)&&dist(q,state)>13&&!others.some(o=>dist(o,q)<14);
+    if(actor?.map===p.map&&actor.homeWaiting){
+     if((actor.x!==p.x||actor.y!==p.y)&&clear(p)&&dist(actor,state)>18){actor.x=p.x;actor.y=p.y;actor.facing="down"}
+    }else{
+     const q=options.find(clear)||options.find(q=>!blocked(q.x,q.y,5,q.map));
+     actor=q?make(p.map,q.x,q.y):null;if(actor)actor.homeWaiting=true;
+    }
+    return;
+   }
+   if(actor?.map!==state.map){const q=!blocked(p.x,p.y,5,p.map)&&dist(p,state)>12?[p.x,p.y]:spot(state,blocked,others);actor=q?make(state.map,...q):null}
+   return;
+  }
   actor=null;return;
  }
  if(f.chapter1_done&&(state.map==="whisper_library"||state.map==="library_exterior")){
