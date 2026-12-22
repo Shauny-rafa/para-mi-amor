@@ -1,4 +1,4 @@
-import {PLACES,DATES,DATE_LINES,RECIPES,CONSTELLATIONS,CHAT,moonPhase} from "./postgame-data.js?v=2";
+import {PLACES,DATES,DATE_LINES,RECIPES,CONSTELLATIONS,CHAT,moonPhase} from "./postgame-data.js?v=3";
 import {openCookingStep,appendDishPreview,appendRecipeIcon} from "./cooking-ui.js?v=4";
 import {KITCHEN_STEPS} from "./cooking-gestures.js";
 import {drawFinishedDish,loadKitchenAssets} from "./cooking-art.js?v=4";
@@ -9,12 +9,13 @@ export const isPostgame=s=>!!s.flags?.postgame_active;
 export const DAY_TICK_MS=900000/1440;
 export const isNight=s=>s.minute<420||s.minute>=1140;
 const byId=(arr,id)=>arr.find(a=>a[0]===id);
-const recipeName=id=>byId(RECIPES,id)?.[1]||id;
-const defaultPg=()=>({version:1,encounters:0,lastActivity:null,activeDate:null,visitedDates:{},gifts:{},recipes:["cha","biscoito"],prepared:{},items:{},stars:{},discovered:[],customStars:[],responses:{},usedDay:-1,used:[],giftDay:-1,letter:false});
+const recipeName=id=>byId(RECIPES,id)?.[1]||(id==="cha"?"Chá":id);
+const defaultPg=()=>({version:1,encounters:0,lastActivity:null,activeDate:null,visitedDates:{},gifts:{},recipes:["biscoito"],prepared:{},items:{},stars:{},discovered:[],customStars:[],responses:{},usedDay:-1,used:[],giftDay:-1,letter:false});
 export function ensurePostgame(s){
  if(!isPostgame(s))return null;
- if(s.postgame?.version===1)return s.postgame;
+ if(s.postgame?.version===1){if(s.postgame.recipes?.includes("cha"))s.postgame.recipes=s.postgame.recipes.filter(id=>id!=="cha");return s.postgame}
  s.postgame={...defaultPg(),...s.postgame,version:1};
+ if(s.postgame.recipes?.includes("cha"))s.postgame.recipes=s.postgame.recipes.filter(id=>id!=="cha");
  // Both endings share free exploration, without rewriting ending/gallery flags.
  s.outing=null;return s.postgame;
 }
@@ -83,7 +84,7 @@ export function createPostgame(api){
   if(z.lastBouquet)context.push(["bouquet","Aquele buquê ainda me faz sorrir. Você escolheu cada flor?",["Escolhi.","O laço fez todo o trabalho."],["Eu adorei.","Então agradeça ao laço por mim."]]);
   if(z.discovered.length)context.push(["constellations","Já descobrimos "+z.discovered.length+" constelações. O céu está ficando cheio de lembranças.",["Vamos descobrir mais.","Você vai me deixar dormir?"],["Vamos!","Depois de mais uma estrela."]]);
   const star=Object.values(z.stars).at(-1);if(star)context.push(["star_"+star,"Lembra da estrela que você chamou de "+star+"?",["Lembro.","Como eu esqueceria?"],["Quero olhar para ela de novo.","Ainda bem!"]]);
-  const food=Object.keys(z.prepared).at(-1);if(food)context.push(["recipe_"+food,"Fiquei pensando no nosso "+recipeName(food).toLowerCase()+". Quando vamos cozinhar de novo?",["Em breve.","Quando você limpar a cozinha."],["Vou esperar.","Pff. Chantagem culinária."]]);
+  const food=Object.keys(z.prepared).filter(id=>byId(RECIPES,id)).at(-1);if(food)context.push(["recipe_"+food,"Fiquei pensando no nosso "+recipeName(food).toLowerCase()+". Quando vamos cozinhar de novo?",["Em breve.","Quando você limpar a cozinha."],["Vou esperar.","Pff. Chantagem culinária."]]);
   if(prev.doce!==undefined)context.push(["recall_doce",prev.doce===0?"Não esqueci: chocolate quando a gente for dividir doce.":"Eu ainda tô protegendo meu estoque secreto de doces.",["Você lembra mesmo?","Dramática."],["É claro!","Com orgulho."]]);
   if(prev.carinho!==undefined)context.push(["recall_carinho",prev.carinho===0?"Você disse que gosta quando fico perto. Posso ficar?":"Eu tô praticando o silêncio. Tá funcionando?",["Pode.","Por enquanto."],["Ótimo.","Pff."]]);
   const available=[...context,...CHAT].filter(x=>!z.used.includes("chat_"+x[0]));
@@ -171,7 +172,7 @@ export function createPostgame(api){
    }for(const [name,price] of [["Chocolate",8],["Caixa de doces",12],["Brigadeiro de Celeste",8]])body.append(button(name+" · "+price+" Lúmen",()=>{s().coins=balance(s())-price;makeItem(s(),p(),"sweet",{label:name,description:"Doce da padaria."});save();render()},balance(s())<price));
   }render();
  }
- function learn(id,speaker="MIMI"){if(!p().recipes.includes(id)){p().recipes.push(id);save();api.say(speaker,"Receita aprendida: "+recipeName(id)+".",api.clear);return true}return false}
+ function learn(id,speaker="MIMI"){if(!byId(RECIPES,id))return false;if(!p().recipes.includes(id)){p().recipes.push(id);save();api.say(speaker,"Receita aprendida: "+recipeName(id)+".",api.clear);return true}return false}
  function giftShop(){
   const body=view("Presentes de Élio");
   function render(){body.replaceChildren();info(body,"Saldo: "+balance(s())+" Lúmen");for(const [label,price] of [["Pelúcia de coelho",22],["Pelúcia de estrela",25],["Pulseira",18],["Presilha de cabelo",13],["Pingente roxo",26]])body.append(button(label+" · "+price+" Lúmen",()=>{s().coins=balance(s())-price;makeItem(s(),p(),"present",{label,description:"Comprado na banca de Élio."});save();render()},balance(s())<price))}render()

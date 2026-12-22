@@ -29,4 +29,4 @@ for(const [i,kind] of Object.keys(KITCHEN_STEPS).entries()){
  tested.push(kind);
 
 }
-console.log("PASS",tested.length,"mecânicas; fluxos de todas as 11 receitas cobertos.");
+console.log("PASS",tested.length,"mecânicas; fluxos de todas as 10 receitas cobertos.");

@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {RECIPES,DATES} from "../src/postgame-data.js";
+import {ensurePostgame} from "../src/postgame.js";
+assert.equal(RECIPES.length,10);
+assert.ok(!RECIPES.some(r=>r[0]==="cha"));
+assert.ok(DATES.includes("Tomar chá juntas"));
+const fresh={flags:{postgame_active:true}};
+assert.deepEqual(ensurePostgame(fresh).recipes,["biscoito"]);
+const item={recipe:"cha",food:true,label:"Chá"};
+const old={flags:{postgame_active:true},postgame:{version:1,recipes:["cha","biscoito","bolo"],prepared:{cha:2},items:{tea_old:item}}};
+assert.deepEqual(ensurePostgame(old).recipes,["biscoito","bolo"]);
+assert.equal(old.postgame.prepared.cha,2);
+assert.equal(old.postgame.items.tea_old,item);
+console.log("PASS chá não está mais no livro/receitas; saves novos e antigos, itens e encontro preservados.");

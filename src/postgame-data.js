@@ -19,7 +19,6 @@ export const RECIPES=[
 ["cupcake","Cupcakes",["farinha","ovos","açúcar"],["ovos","peneirar","despejar","misturar","forno","decorar","toppings"]],
 ["brownie","Brownies",["chocolate","manteiga","farinha"],["derreter","peneirar","despejar","misturar","forno","toppings"]],
 ["chocolate","Chocolate quente",["leite","chocolate","açúcar"],["derreter","despejar","misturar"]],
-["cha","Chás",["água","folhas","mel"],["despejar","misturar"]],
 ["panqueca","Panquecas",["farinha","leite","ovos"],["ovos","peneirar","despejar","misturar","virar","rechear","toppings"]],
 ["sanduiche","Sanduíches",["pão","queijo","tomate"],["cortar","rechear","montar"]],
 ["brigadeiro","Brigadeiros",["leite condensado","chocolate","manteiga"],["derreter","despejar","misturar","toppings"]],

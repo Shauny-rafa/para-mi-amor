@@ -19,7 +19,7 @@ A culinária do pós-jogo usa gestos por toque ou mouse e compõe exclusivamente
 - Utensílios seguem os gestos e o preparo tem animações.
 
 ## Compatibilidade
-Os 11 identificadores de receitas e seus desbloqueios existentes permanecem. Os pratos novos guardam a composição, formato, cobertura e enfeites no mesmo inventário. Pratos antigos continuam visíveis, usando seu formato anterior. Ingredientes continuam gratuitos; erros não retiram itens nem impõem nota/punição.
+O livro contém 10 receitas; a receita de chá foi removida a pedido da autora, sem apagar itens preparados ou o encontro de tomar chá. Os demais identificadores de receitas e seus desbloqueios permanecem. Os pratos novos guardam a composição, formato, cobertura e enfeites no mesmo inventário. Pratos antigos continuam visíveis, usando seu formato anterior. Ingredientes continuam gratuitos; erros não retiram itens nem impõem nota/punição.
 
 ## Verificação
 Testar Biscoitos para peneira, despejo, mistura, massa, molde, forno e decoração. Testar Panquecas para ovos e frigideira; Sanduíches para corte, recheio e montagem; Chocolate quente para derretimento. Guardar e revisitar pratos no inventário, entregar a Ravi, cozinhar durante encontro e conferir os controles em PC e Android.

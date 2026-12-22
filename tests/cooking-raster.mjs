@@ -14,4 +14,4 @@ for(const [group,count] of Object.entries(groups)){
 for(const [id] of RECIPES)assert.ok(RASTER_SPRITES[SUPPLEMENT_RECIPE[id]]);
 for(const [id] of SHAPES)assert.ok(RASTER_SPRITES[COOKIE_SPRITE[id]]);
 for(const [id] of TOPPINGS)assert.ok(RASTER_SPRITES[TOPPING_SPRITE[id]]);
-console.log("PASS 52 sprites raster, 11 pratos, 4 moldes e 5 toppings.");
+console.log("PASS 52 sprites raster, 10 pratos, 4 moldes e 5 toppings.");
