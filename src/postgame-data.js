@@ -14,17 +14,17 @@ export const DATE_LINES=[
 ["Prometo ajudar. Só não prometo que a cozinha vai ficar limpa.","Você mexe a massa e eu faço comentários completamente úteis.","Cozinhar com você deveria ser uma receita por si só."],
 ["Você fez isso pensando em mim? Pff... eu adorei.","Vou guardar seu cartão. As flores também, se elas cooperarem.","Você tem um talento irritante para me fazer sorrir."]];
 export const RECIPES=[
-["biscoito","Biscoitos",["farinha","açúcar","manteiga"],["ordem","misturar","formato","forno","decorar"]],
-["bolo","Bolos",["farinha","ovos","leite","açúcar"],["ordem","misturar","forno","decorar"]],
-["cupcake","Cupcakes",["farinha","ovos","açúcar"],["ordem","misturar","forno","decorar"]],
-["brownie","Brownies",["chocolate","manteiga","farinha"],["ordem","misturar","forno"]],
-["chocolate","Chocolate quente",["leite","chocolate","açúcar"],["ordem","misturar"]],
-["cha","Chás",["água","folhas","mel"],["ordem","misturar"]],
-["panqueca","Panquecas",["farinha","leite","ovos"],["ordem","misturar","forno"]],
-["sanduiche","Sanduíches",["pão","queijo","tomate"],["cortar","ordem"]],
-["brigadeiro","Brigadeiros",["leite condensado","chocolate","manteiga"],["ordem","misturar","decorar"]],
-["pao","Pães caseiros",["farinha","água","fermento"],["ordem","misturar","forno"]],
-["sorvete","Sorvetes",["leite","creme","frutas"],["cortar","ordem","misturar","decorar"]]];
+["biscoito","Biscoitos",["farinha","açúcar","manteiga"],["peneirar","despejar","misturar","amassar","abrir","moldes","forno","decorar","toppings"]],
+["bolo","Bolos",["farinha","ovos","leite","açúcar"],["ovos","peneirar","despejar","misturar","forno","rechear","decorar","toppings"]],
+["cupcake","Cupcakes",["farinha","ovos","açúcar"],["ovos","peneirar","despejar","misturar","forno","decorar","toppings"]],
+["brownie","Brownies",["chocolate","manteiga","farinha"],["derreter","peneirar","despejar","misturar","forno","toppings"]],
+["chocolate","Chocolate quente",["leite","chocolate","açúcar"],["derreter","despejar","misturar"]],
+["cha","Chás",["água","folhas","mel"],["despejar","misturar"]],
+["panqueca","Panquecas",["farinha","leite","ovos"],["ovos","peneirar","despejar","misturar","virar","rechear","toppings"]],
+["sanduiche","Sanduíches",["pão","queijo","tomate"],["cortar","rechear","montar"]],
+["brigadeiro","Brigadeiros",["leite condensado","chocolate","manteiga"],["derreter","despejar","misturar","toppings"]],
+["pao","Pães caseiros",["farinha","água","fermento"],["peneirar","despejar","misturar","amassar","abrir","forno"]],
+["sorvete","Sorvetes",["leite","creme","frutas"],["cortar","despejar","misturar","decorar","toppings"]]];
 // Diagramas estilizados (não são cartas celestes para navegação).
 export const CONSTELLATIONS=[
 ["Ursa Maior",[[10,40],[25,36],[42,44],[58,55],[72,30],[91,38],[87,66],[58,55]],"Sete estrelas formam o famoso Grande Carro, parte da Ursa Maior."],

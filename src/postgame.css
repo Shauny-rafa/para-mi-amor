@@ -1,2 +1,44 @@
 .pg-dialog{position:fixed;inset:0;margin:auto;width:min(94vw,670px);max-height:94dvh;overflow:auto;background:#30253d;color:#f8ecf7;border:2px solid #d7b9e7;border-radius:12px;padding:clamp(10px,2vw,20px);font-family:Determination,system-ui,sans-serif;box-shadow:0 10px 40px #110d20bb;z-index:100}
 .pg-dialog::backdrop{background:#161022d9}.pg-wide{width:min(96vw,960px)}.pg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.pg-head h2{font-size:clamp(18px,3vw,30px);margin:0;color:#edd0f3}.pg-body{display:grid;gap:9px}.pg-body button,.pg-head button{min-height:42px;padding:9px 13px;background:#483957;color:#f8eff9;border:1px solid #a989bb;border-radius:7px;touch-action:manipulation;font-family:inherit;font-size:clamp(14px,2vw,19px);white-space:normal;overflow-wrap:anywhere}.pg-body button:disabled{opacity:.45}.pg-info{margin:0;line-height:1.5;color:#ead8ed;white-space:pre-line;font-size:clamp(15px,2vw,20px)}.pg-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.pg-actions button:empty{width:34px;min-height:34px}.pg-body progress{width:100%;height:20px;accent-color:#bf96eb}.pg-recipe-grid,.pg-flower-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}.pg-flower-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;background:#eee8ed;color:#2b2138;padding:4px;font-size:14px}.pg-flower-grid img{height:84px;width:100%;object-fit:contain;image-rendering:auto}.pg-flower-grid small{font-size:12px}.pg-bouquet-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}.pg-bouquet{position:relative;aspect-ratio:4/5;background:linear-gradient(140deg,#f4eaf4,#e1d5f0);border-radius:10px;overflow:hidden;isolation:isolate;touch-action:none}.pg-bouquet-layout .pg-flower-grid{align-content:start;max-height:390px;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}.pg-bouquet-layout .pg-flower-grid img{height:65px}.pg-bouquet-layout .pg-flower-grid button{min-height:75px}.pg-stem{position:absolute;height:auto;object-fit:contain;cursor:grab;touch-action:none;user-select:none;image-rendering:auto}.pg-selected{outline:1px dashed #6c427d;filter:drop-shadow(0 0 1px #6c427d)}.pg-bow{position:absolute;z-index:500;left:42%;top:72%;height:8%;width:16%;font-size:0;clip-path:polygon(0 0,50% 33%,100% 0,100% 68%,56% 50%,78% 100%,50% 76%,23% 100%,44% 50%,0 68%);pointer-events:none}.pg-body label{display:grid;gap:5px}.pg-body input,.pg-body textarea{font:inherit;color:#f9eff9;background:#20182b;border:1px solid #a989bb;border-radius:5px;padding:9px;width:100%;max-width:100%}.pg-oven{height:24px;border-radius:15px;position:relative;background:linear-gradient(to right,#826377 0 38%,#95c49c 38% 65%,#c47b7b 65%);overflow:hidden}.pg-oven span{position:absolute;width:4px;height:100%;background:white;left:0}.pg-cake{display:block;max-width:100%;width:100%;height:auto;max-height:45dvh;object-fit:contain;background:#181321;border-radius:8px;touch-action:none;image-rendering:auto}.pg-sky{display:block;width:100%;height:min(48dvh,430px);background:radial-gradient(ellipse at 55% 75%,#3c2858,#0d1027 70%);border:1px solid #9b83bc;border-radius:10px;touch-action:manipulation}.pg-album{border:1px solid #78618c;padding:9px;border-radius:8px}.pg-album .pg-sky{height:180px}.pg-album h3{margin:0 0 8px}@media(max-width:600px){.pg-dialog{padding:8px}.pg-bouquet-layout{grid-template-columns:1fr 1fr;gap:7px}.pg-bouquet-layout .pg-flower-grid{max-height:240px}.pg-body button{min-height:38px}.pg-recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Gesture kitchen — responsive original illustration and touch-safe canvas. */
+.pg-dialog:has(.kitchen-mode){width:min(96vw,880px);padding:clamp(9px,1.8vw,17px)}
+.kitchen-mode{gap:7px;justify-items:stretch}
+.kitchen-stage-head{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.kitchen-instruction{font-size:clamp(14px,1.8vw,19px);line-height:1.3;margin:0;color:#f6e7f3}
+.kitchen-step-counter{font-size:clamp(14px,1.6vw,18px);color:#d6b7ed;white-space:nowrap}
+.kitchen-board,.kitchen-preview{display:block;width:min(100%,calc(52dvh * 640 / 340));height:auto;aspect-ratio:640/340;max-width:100%;margin:auto;background:#ead3c3;image-rendering:auto;border:2px solid #a78aab;border-radius:12px;box-shadow:0 4px 0 #20182b77;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.kitchen-preview{width:min(100%,540px);max-height:49dvh;object-fit:contain;cursor:initial;touch-action:auto}
+.kitchen-board:focus-visible{outline:3px solid #dfc4fa;outline-offset:2px}
+.kitchen-board:active{cursor:grabbing}
+.kitchen-status{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.kitchen-status progress{appearance:none;height:9px;width:100%;margin:0;border:0;background:#251c30;border-radius:8px;overflow:hidden}
+.kitchen-status progress::-webkit-progress-bar{background:#251c30;border-radius:8px}
+.kitchen-status progress::-webkit-progress-value{background:linear-gradient(90deg,#92b48d,#d6c1e8);border-radius:8px;transition:width .12s}
+.kitchen-status progress::-moz-progress-bar{background:#a6be9a;border-radius:8px}
+.kitchen-feedback{font-size:clamp(12px,1.6vw,16px);line-height:1.2;min-height:1.2em;margin:0;color:#dfcde7}
+.kitchen-tool-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kitchen-temperature{display:flex!important;align-items:center;flex:1 1 280px;gap:8px!important;white-space:nowrap}
+.kitchen-temperature input{padding:0;min-width:80px;flex:1;accent-color:#b9d7a6}
+.kitchen-temperature span{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
+.kitchen-caption{font-size:14px;color:#cfb9d8;margin:0}
+.kitchen-buttons,.kitchen-choices{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+.kitchen-tool-controls .kitchen-choices{flex:1 1 auto}
+.kitchen-tool-controls button,.kitchen-buttons button{font-size:clamp(12px,1.65vw,17px);padding:6px 12px;min-height:36px}
+.kitchen-choices button[aria-pressed="true"]{outline:2px solid #d9c4f3;outline-offset:1px;background:#6f5a80}
+.kitchen-swatch{display:block;width:24px;height:24px;border-radius:50%;border:1px solid #f6e5f1}
+.kitchen-choices button:has(.kitchen-swatch){padding:4px;min-width:36px}
+.kitchen-next{min-width:160px;background:#71886d!important;border-color:#c0d9b2!important;font-weight:bold}
+.kitchen-next:disabled{opacity:.4!important}
+@media(max-height:520px) and (orientation:landscape){
+ .pg-dialog:has(.kitchen-mode){width:min(98vw,880px);max-height:98dvh;padding:6px 10px}
+ .pg-dialog:has(.kitchen-mode) .pg-head{margin-bottom:4px}
+ .pg-dialog:has(.kitchen-mode) .pg-head h2{font-size:17px}
+ .pg-dialog:has(.kitchen-mode) .pg-head button{min-height:29px;padding:3px 10px}
+ .kitchen-mode{gap:4px}
+ .kitchen-mode>.pg-info{font-size:12px;line-height:1.15}
+ .kitchen-board{width:min(100%,calc(49dvh * 640 / 340));border-radius:7px}
+ .kitchen-instruction,.kitchen-feedback,.kitchen-caption{font-size:12px}
+ .kitchen-tool-controls button,.kitchen-buttons button{min-height:28px;padding:3px 8px;font-size:12px}
+ .kitchen-swatch{width:18px;height:18px}
+}

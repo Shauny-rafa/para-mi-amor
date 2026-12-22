@@ -1,4 +1,4 @@
-import {postgameItem,renderPostgameItemArt} from "./postgame.js?v=1";
+import {postgameItem,renderPostgameItemArt} from "./postgame.js?v=2";
 import {shopProduct} from "./commerce.js?v=2";
 // Inventário visual: leitura dos dados reais de cada partida, sem modificar os itens.
 export const CATEGORIES=[["common","Comuns"],["special","Especiais"],["gifts","Presentes"],["missions","Missões"]];

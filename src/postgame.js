@@ -1,4 +1,7 @@
-import {PLACES,DATES,DATE_LINES,RECIPES,CONSTELLATIONS,CHAT,moonPhase} from "./postgame-data.js";
+import {PLACES,DATES,DATE_LINES,RECIPES,CONSTELLATIONS,CHAT,moonPhase} from "./postgame-data.js?v=2";
+import {openCookingStep,appendDishPreview} from "./cooking-ui.js?v=1";
+import {KITCHEN_STEPS} from "./cooking-gestures.js";
+import {drawFinishedDish} from "./cooking-art.js";
 import {FLOWERS,loadFlowers} from "./postgame-flowers.js";
 import {PRODUCTS,balance} from "./commerce.js?v=2";
 export const STAR_LETTER="Mimi,\n\nDe todas as estrelas que encontramos, a minha favorita é aquela que está ao meu lado. Obrigada por olhar para o céu comigo, por inventar nomes e por me dar tantos motivos para esperar o próximo dia.\n\nMesmo quando as estrelas não aparecem, eu sei que você está aqui.\n\nPara mi amor,\nRavi.";
@@ -29,6 +32,7 @@ export async function renderPostgameItemArt(s,id,host){
    for(const [i,e] of item.bouquet.entries()){const f=list.find(f=>f.id===e.id);if(!f)continue;const img=new Image();img.src=f.src;img.alt=f.label;img.style.cssText="position:absolute;left:"+e.x+"%;top:"+e.y+"%;width:"+e.w+"%;transform:translate(-50%,-50%) rotate("+e.angle+"deg);z-index:"+(i+1)+";image-rendering:auto";panel.append(img)}
    const bow=document.createElement("div");bow.style.cssText="position:absolute;z-index:500;left:42%;top:72%;height:8%;width:16%;background:"+item.ribbon+";clip-path:polygon(0 0,50% 33%,100% 0,100% 68%,56% 50%,78% 100%,50% 76%,23% 100%,44% 50%,0 68%)";panel.append(bow);
   }}catch{}}
+ else if(item.decoration?.version===2){const c=document.createElement("canvas");c.width=640;c.height=340;c.style.cssText="width:100%;height:100%;object-fit:contain;image-rendering:auto";panel.append(c);drawFinishedDish(c.getContext("2d"),item.decoration,item.recipe)}
  else if(item.decoration){const c=document.createElement("canvas");c.width=400;c.height=250;c.style.cssText="width:100%;height:100%;object-fit:contain;image-rendering:auto";panel.append(c);const ctx=c.getContext("2d");ctx.fillStyle="#ddad79";ctx.beginPath();ctx.ellipse(200,125,145,100,0,0,Math.PI*2);ctx.fill();for(const m of item.decoration.marks||[]){ctx.fillStyle=m.c;ctx.beginPath();ctx.arc(m.x,m.y,5,0,Math.PI*2);ctx.fill()}}
 }
 export function closestWalkable(map,x,y,blocked){
@@ -62,7 +66,7 @@ const labelInput=(label,input)=>{const l=node("label",label);l.append(input);ret
 const palette=["#d277a1","#a77acc","#f6e7c5","#93b58d","#5b3f88","#bd474d","#e5b759","#9ce0db"];
 export function createPostgame(api){
  const d=node("dialog",null,"pg-dialog");d.id="postgame-screen";d.setAttribute("aria-label","Atividades do pós-jogo");document.body.append(d);
- const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("./postgame.css",import.meta.url);document.head.append(css);
+ const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("./postgame.css?v=2",import.meta.url);document.head.append(css);
  let elapsed=0,nextTalk=180000+Math.random()*120000,lastSlot=null,lastMap=null,stuck=0,priorDistance=0,stationary=0,walking=0,flowers=null,daySeen=null,objectElapsed=0;
  const s=()=>api.getState(),p=()=>ensurePostgame(s()),save=()=>api.save(s()),back=()=>{if(d.open)d.close();api.clear()};
  d.addEventListener("cancel",e=>{e.preventDefault();back()});
@@ -224,37 +228,19 @@ export function createPostgame(api){
  }
  function cookStart(r,date){
   const together=date||api.nearRavi()&&s().raviMode==="follow";
-  const recipe={shape:"redondo",marks:[],mistakes:0,ingredients:r[2].slice()};
-  let idx=0,complete=false;
+  const recipe={version:2,id:r[0],shape:"redondo",marks:[],toppings:[],mistakes:0,ingredients:r[2].slice()};
+  let idx=0,complete=false,active=null;
   function step(){
+   active?.dispose();active=null;
    if(idx>=r[3].length){finish();return}
-   const kind=r[3][idx],body=view(r[1]+" · "+({ordem:"Ingredientes",misturar:"Misturar",formato:"Formato",forno:"Forno",decorar:"Decorar",cortar:"Cortar"})[kind],kind==="decorar");
-   if(together)info(body,pick(["Ravi: Eu ajudo! Você mexe e eu fiscalizo.","Ravi: E se colocarmos mais chocolate?","Ravi: Eu sou ótima em experimentar."]));
-   const next=()=>{idx++;step()};
-   if(kind==="ordem"){
-    info(body,"Adicione nesta ordem: "+r[2].join(" · "));let selected=0;const status=info(body,"0 / "+r[2].length);
-    for(const ing of [...r[2]].sort(()=>Math.random()-.5))body.append(button(ing,()=>{if(ing!==r[2][selected]){recipe.mistakes++;status.textContent="Pff. Essa não era a ordem. Tente a próxima correta!";return}selected++;status.textContent=selected+" / "+r[2].length;if(selected===r[2].length)next()}));
-   }else if(kind==="misturar"||kind==="cortar"){
-    let n=0;const meter=node("progress");meter.max=10;meter.value=0;body.append(meter,button(kind==="misturar"?"Mexer a massa":"Cortar ingrediente",()=>{meter.value=++n;if(n===10)next()}));
-   }else if(kind==="formato"){
-    for(const sh of ["Redondo","Coração","Estrela","Lua"])body.append(button(sh,()=>{recipe.shape=sh.toLowerCase();next()}));
-   }else if(kind==="forno"){
-    info(body,"Retire quando o ponteiro entrar na faixa verde.");const meter=node("div",null,"pg-oven"),pointer=node("span");meter.append(pointer);body.append(meter);let start=performance.now(),raf=0,value=0;
-    const tick=()=>{if(!meter.isConnected)return;value=((performance.now()-start)%2400)/2400;pointer.style.left=value*100+"%";raf=requestAnimationFrame(tick)};tick();
-    body.append(button("Retirar",()=>{cancelAnimationFrame(raf);if(value<.38||value>.65)recipe.mistakes++;next()}));
-   }else if(kind==="decorar"){
-    info(body,"Desenhe livremente com a cobertura.");const c=node("canvas",null,"pg-cake");c.width=400;c.height=250;body.append(c);const ctx=c.getContext("2d");let color=palette[0],down=false;
-    function render(){ctx.clearRect(0,0,400,250);ctx.fillStyle="#ddad79";if(recipe.shape==="coração"){ctx.beginPath();ctx.moveTo(200,215);ctx.bezierCurveTo(20,110,110,20,200,80);ctx.bezierCurveTo(290,20,380,110,200,215);ctx.fill()}else if(recipe.shape==="estrela"){ctx.beginPath();for(let i=0;i<10;i++){const rad=i%2?50:108,a=i*Math.PI/5-Math.PI/2;ctx.lineTo(200+Math.cos(a)*rad,125+Math.sin(a)*rad)}ctx.closePath();ctx.fill()}else if(recipe.shape==="lua"){ctx.beginPath();ctx.arc(200,125,105,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation="destination-out";ctx.beginPath();ctx.arc(245,100,90,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation="source-over"}else{ctx.beginPath();ctx.ellipse(200,125,145,100,0,0,Math.PI*2);ctx.fill()}
-    for(const m of recipe.marks){ctx.fillStyle=m.c;ctx.beginPath();ctx.arc(m.x,m.y,5,0,Math.PI*2);ctx.fill()}}
-    function mark(e){const box=c.getBoundingClientRect();const x=(e.clientX-box.left)*400/box.width,y=(e.clientY-box.top)*250/box.height;if(recipe.marks.length<5000){recipe.marks.push({x,y,c:color});render()}}
-    c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);mark(e)};c.onpointermove=e=>{if(down)mark(e)};c.onpointerup=c.onpointercancel=()=>{down=false};
-    const colors=node("div",null,"pg-actions");palette.forEach(cl=>{const b=button("",()=>color=cl);b.style.background=cl;b.setAttribute("aria-label","Cor "+cl);colors.append(b)});body.append(colors);actions(body,button("Apagar tudo",()=>{recipe.marks=[];render()}),button("Concluir",next));render();
-   }
+   const kind=r[3][idx],body=view(r[1]+" · "+KITCHEN_STEPS[kind][0],true);
+   if(together)info(body,pick(["Ravi: Eu ajudo! Você mexe e eu fiscalizo.","Ravi: E se colocarmos mais chocolate?","Ravi: Eu sou ótima em experimentar.","Ravi: Vai dar certo, Mimi. Mesmo se a cozinha discordar."]));
+   active=openCookingStep(body,kind,recipe,r[0],{index:idx+1,total:r[3].length,onNext:()=>{idx++;step()}});
   }
   function finish(){
    if(complete)return;complete=true;const z=p();z.prepared[r[0]]=(z.prepared[r[0]]||0)+1;
    const id=makeItem(s(),z,"food",{label:r[1],description:"Preparado na cozinha da Mimi.",recipe:r[0],food:true,decoration:recipe});
-   save();const body=view(r[1]+" pronto!");info(body,recipe.mistakes?"O preparo saiu um pouquinho estranho, mas ficou comestível.":"Receita concluída.");
+   save();const body=view(r[1]+" pronto!",true);appendDishPreview(body,recipe,r[0]);info(body,recipe.mistakes?"O preparo saiu um pouquinho estranho, mas ficou comestível.":"Receita concluída.");
    if(together)info(body,recipe.mistakes?"Ravi: Isso é uma receita ou arte abstrata? Eu provo!":z.prepared[r[0]]>1?"Ravi: Lembro da última vez que você fez isso.":"Ravi: Quero experimentar!");
    actions(body,button(together?"Comer juntas":"Comer",()=>{removeItem(s(),id);delete z.items[id];save();back();if(date)finishDate();else api.clear()}),button("Guardar para piquenique ou presente",()=>{back();if(date)finishDate();else api.clear()}));
   }
