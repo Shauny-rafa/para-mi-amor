@@ -1,3 +1,4 @@
+import {postgameItem,renderPostgameItemArt} from "./postgame.js?v=1";
 import {shopProduct} from "./commerce.js?v=2";
 // Inventário visual: leitura dos dados reais de cada partida, sem modificar os itens.
 export const CATEGORIES=[["common","Comuns"],["special","Especiais"],["gifts","Presentes"],["missions","Missões"]];
@@ -39,7 +40,7 @@ export function inventoryEntries(state){
    const q=state.sidequests?.[quest];if(q&&q.stage!=="done"&&q.found?.length&&!counts.has(id))counts.set(id,new Set(q.found).size);
   }
   for(const [id,count] of counts){
-   const product=shopProduct(id);
+   const product=postgameItem(state,id)||shopProduct(id);
    const [name,description,shape,color]=(product?[product.name,product.description,"bag","#b8cba3"]:ITEMS[id])||[id.replace(/_/g," ").replace(/^./,x=>x.toUpperCase()),"Item guardado na bolsa da Mimi.","bag","#b8cba3"];
    entries.push({id,category,count,name,description,shape,color});
   }
@@ -54,8 +55,10 @@ export function createInventory(root,dialog,getState,onClose,readLetter){
   selected=item?item.category+":"+item.id:null;detail.replaceChildren();
   for(const b of grid.querySelectorAll("[data-item]"))b.setAttribute("aria-pressed",String(b.dataset.item===selected));
   if(!item){detail.append(node("p","inventory-placeholder","Selecione um item para ver seus detalhes."));return}
-  detail.append(node("h3","",item.name),node("p","inventory-item-meta",catName(item.category)+" · Quantidade: "+item.count),node("p","inventory-description",item.description));
+  const desc=node("p","inventory-description",item.description);desc.style.whiteSpace="pre-line";detail.append(node("h3","",item.name),node("p","inventory-item-meta",catName(item.category)+" · Quantidade: "+item.count),desc);
   if(item.id==="letter"){const b=node("button","inventory-read","Reler carta");b.type="button";b.onclick=()=>readLetter?.();detail.append(b)}
+  if(getState().postgame?.items?.[item.id]?.card){const card=node("p","inventory-description","Cartão: "+getState().postgame.items[item.id].card);detail.append(card)}
+  renderPostgameItemArt(getState(),item.id,detail);
   if(item.category==="special"&&item.id!=="letter")detail.append(node("p","inventory-protected","Guardado com carinho · Item especial"));
  }
  function render(){

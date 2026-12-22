@@ -1,3 +1,4 @@
+import {createPostgame,isPostgame,ensurePostgame,DAY_TICK_MS,routine,drawPostgameLight} from "./postgame.js?v=1";
 import {interactionRadius,nearestInteraction} from "./interaction-range.js?v=1";
 import {OUTINGS,outingOptions,activeOuting,outingObjects,outingLabel,outingDialogue,finishOuting} from "./outings.js?v=3";
 import {createGiftMenu,giveGift} from "./gifts.js?v=2";
@@ -5,15 +6,15 @@ import {cookingObjects,collectForage,drawForage,createCooking,cook,requirements,
 import {createSleepTransition} from "./sleep-transition.js?v=1";
 import {gardenObjects,interactGarden,harvestNearby,sleepUntilMorning} from "./gardening.js?v=3";
 import {SHOPS,createShop} from "./commerce.js?v=2";
-import {createInventory} from "./inventory.js?v=5";
+import {createInventory} from "./inventory.js?v=6";
 import {questObjects,createSidequests,drawQuestMarkers} from "./sidequests.js?v=3";
 import {memoryEntries,createMemoryReplay} from "./memory-replay.js?v=4";
 import {createMusicController} from "./music.js?v=2";
 import {scene as raviScene,meeting,raviActor,resetRavi,syncRavi,updateRavi,startRescue,tickRescue,setRaviMode,raviCollision,faceRavi,stageForestRavi,raviAtForestBench,isPierBlock,beginPierYield,tickPierYield} from "./ravi.js?v=14";
-import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=4";
+import {visibleNPCs,updateNPCs,syncNPCs,npcCollision,talkNPC,resetNPCs} from "./npcs.js?v=5";
 import {initialState,saveGame,loadGame,saveFinalCheckpoint,loadFinalCheckpoint,getGlobalGallery,CHAPTER_TITLES} from "./state.js?v=3";
-import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=39";
-import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=34";
+import {drawWorld,blocked,safePosition,updatePet,resetPet,petPosition,petAction,mapObjects,mapName,changeMap,setForestGateState} from "./world.js?v=40";
+import {drawObjectiveArrow,updateObjectiveHint,resetObjectiveHint} from "./objective-guide.js?v=35";
 import {fountainObjects,scenes as fountainScenes,createFountainPuzzle,drawFountainDetails} from "./fountain.js?v=5";
 import {libraryObjects,libraryScenes,createPagesPuzzle,drawLibraryDetails} from "./library.js?v=3";
 import {GATE,PETAL,FOREST_BENCH,RETURN_PATH,forestObjects,forestScenes,createForestPuzzle,drawForestDetails} from "./forest.js?v=4";
@@ -155,6 +156,7 @@ function playOuting(o){
 }
 function talkRavi(){
  const f=state.flags??={};clearInputs();faceRavi(state);
+ if(isPostgame(state)){postgame.talk();return}
  if(stationStoryWait(f)&&state.map==="station_exterior"){
   if(Math.hypot(state.x-COURTYARD_BENCH.x,state.y-COURTYARD_BENCH.y)<=COURTYARD_BENCH.r+8){stationReconcile();return}
   say("RAVI","Vamos conversar perto do banco?",clearInputs);return
@@ -610,7 +612,7 @@ function sanctuaryScene(){
 }
 function completeEnding(kind){
  const f=state.flags;if(f.postgame_active)return;const ending=ENDINGS[kind];
- f[ending.id+"_seen"]=true;f.postgame_active=true;f.correspondence_closed=true;f.ending_id=ending.id;if(kind==="true")f.sanctuary_unlocked=true;
+ f[ending.id+"_seen"]=true;f.postgame_active=true;f.correspondence_closed=true;f.ending_id=ending.id;if(kind==="true")f.sanctuary_unlocked=true;ensurePostgame(state);
  addC4Gallery(ending.id);state.journal??={};state.journal.epilogue=ending.text;state.journal.nextClue="";state.map="mimi_home_main";state.x=256;state.y=242;state.facing="down";state.minute=kind==="true"?7*60:20*60;safePosition(state);clearInputs();resetRavi();setRaviMode(state,"follow");syncNPCs(state,blocked);syncRavi(state,blocked,visibleNPCs(state.map));finalSave();
  $("ending-title").textContent=ending.title;$("ending-copy").textContent=ending.text;endingDialog.showModal()
 }
@@ -674,9 +676,10 @@ document.addEventListener("fullscreenchange",updateFullscreenButton);updateFulls
 
 let gardenNoticeTimer=null;
 function gardenNotice(message){const el=$("garden-notice");el.textContent=message;el.hidden=false;clearTimeout(gardenNoticeTimer);gardenNoticeTimer=setTimeout(()=>{el.hidden=true},3200)}
-function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual);drawCourtyardHeart(ctx,camera);drawQuestMarkers(ctx,state,camera);drawForage(ctx,state,camera)}if(camera&&!paused()&&hintVisible)drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.outing==="tea"?"TOMAR CHÁ":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.name?"Interagir: "+o.name:(outingLabel(state)||state.objective);$("status").textContent=mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
-function nearest(){const candidates=[...outingObjects(state,raviActor(state)),...cookingObjects(state),...gardenObjects(state),...questObjects(state),...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter5Objects(state),...chapter4Objects(state),...chapter3Objects(state,visibleNPCs(state.map)),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return nearestInteraction(state,candidates)}
-function interact(){if(sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o){if(activeOuting(state)?.id==="tea"&&state.map==="mimi_home_main")say("MIMI","Vou me aproximar da mesa de centro ou da mesa de jantar.",clearInputs);return;}
+function draw(){resizeGameCanvas();const camera=drawWorld(ctx,state,c3Visual);if(camera){drawFountainDetails(ctx,state,camera,fountainEffect);drawLibraryDetails(ctx,state,camera);drawForestDetails(ctx,state,camera);drawChapter3(ctx,state,camera,c3Visual);drawCourtyardHeart(ctx,camera);drawQuestMarkers(ctx,state,camera);drawForage(ctx,state,camera)}if(camera)drawPostgameLight(ctx,state);if(camera&&!paused()&&hintVisible&&!isPostgame(state))drawObjectiveArrow(ctx,state,camera);const o=nearest();$("interact-touch").textContent=o?.to?"ENTRAR":o?.outing==="tea"?"TOMAR CHÁ":o?.npc||o?.ravi?"CONVERSAR":"INTERAGIR";$("objective").textContent=o?.to?"E / Interagir: "+o.name:o?.name?"Interagir: "+o.name:(isPostgame(state)?postgame.label||state.objective:outingLabel(state)||state.objective);$("status").textContent=isPostgame(state)?mapName(state.map):mapName(state.map)+" · Dia "+state.day+" · "+String(Math.floor(state.minute/60)).padStart(2,"0")+":"+String(state.minute%60).padStart(2,"0")}
+function nearest(){const candidates=[...(isPostgame(state)?postgame.objects():[...outingObjects(state,raviActor(state)),...cookingObjects(state),...fountainObjects(state),...libraryObjects(state),...forestObjects(state),...chapter5Objects(state),...chapter4Objects(state),...chapter3Objects(state,visibleNPCs(state.map))]),...gardenObjects(state),...questObjects(state),...mapObjects(state.map).filter(o=>!(state.map==="reflection_lake"&&state.flags?.chapter2_done&&o.name==="Placa do lago"&&!state.flags?.lake_intro)),...visibleNPCs(state.map).map(n=>({x:n.x,y:n.y,r:24,name:n.name,npc:n.id}))];const ravi=raviActor(state);if(ravi)candidates.push({x:ravi.x,y:ravi.y,r:30,name:state.flags?.ravi_met?"Ravi":state.flags?.ravi_tree_asked?"Trepadeira":"Garota na árvore",ravi:true});if(state.map==="mimi_bedroom")candidates.push({...petPosition(),r:18,name:"Cuppy"});return nearestInteraction(state,candidates)}
+function interact(){if(sleepTransition.active||c3Busy||pierBusy||fountainBusy||(postgame.open||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||letterDialog.open||!started||!$("menu").classList.contains("hidden"))return;if(!ui.dialogue.classList.contains("hidden")){if(!ui.dialogueNext.disabled)ui.dialogueNext.click();return}const o=nearest();if(!o){if(activeOuting(state)?.id==="tea"&&state.map==="mimi_home_main")say("MIMI","Vou me aproximar da mesa de centro ou da mesa de jantar.",clearInputs);return;}
+if(o.pg){postgame.interact(o.pg);return}
 if(o.outing){playOuting(o);return}
 if(o.cooking){clearInputs();state.moving=false;cookingUI.open();return}
 if(o.gardenPlot){clearInputs();state.moving=false;interactGarden(state,o.gardenPlot,{choose,say,save:saveGame,clearInputs,notify:gardenNotice});return}
@@ -685,24 +688,29 @@ if(o.forest){interactForest(o);return}
 if(o.c5){if(o.c5==="mechanism")interactFinalMechanism();else sanctuaryScene();return}
 if(o.c4){if(o.c4==="clock")openDoubleClock();else if(o.c4==="argument")stationArgument();else if(o.c4==="reconcile")stationReconcile();else readClockRule(o);return}
 if(o.c3){interactChapter3(o);return}
-if(o.npc==="marina"&&state.map==="reflection_lake"&&state.flags?.chapter2_done&&!state.flags?.puzzle_reflections_complete&&!state.flags?.marina_lake_seen){talkNPC("marina",state);c3Scene(c3Scenes.marina,()=>{state.flags.marina_lake_seen=true;c3Save()});return}
-if(o.npc==="asteria"&&state.map==="star_hill"&&state.flags?.lake_conversation_done&&!state.flags?.hill_intro){meetAsteria();return}
-if(o.npc==="lumi"&&state.map==="glowwood_forest"&&state.flags?.ravi_companion_unlocked&&!state.flags?.puzzle_flowers_gate_complete){talkNPC("lumi",state);runForestScene([["LUMI","É mais fácil ouvir o bosque se você não ficar gritando com ele."],["RAVI","Desculpa, bosque."]]);return}
+if(!isPostgame(state)&&o.npc==="marina"&&state.map==="reflection_lake"&&state.flags?.chapter2_done&&!state.flags?.puzzle_reflections_complete&&!state.flags?.marina_lake_seen){talkNPC("marina",state);c3Scene(c3Scenes.marina,()=>{state.flags.marina_lake_seen=true;c3Save()});return}
+if(!isPostgame(state)&&o.npc==="asteria"&&state.map==="star_hill"&&state.flags?.lake_conversation_done&&!state.flags?.hill_intro){meetAsteria();return}
+if(!isPostgame(state)&&o.npc==="lumi"&&state.map==="glowwood_forest"&&state.flags?.ravi_companion_unlocked&&!state.flags?.puzzle_flowers_gate_complete){talkNPC("lumi",state);runForestScene([["LUMI","É mais fácil ouvir o bosque se você não ficar gritando com ele."],["RAVI","Desculpa, bosque."]]);return}
 if(o.library==="pages"){interactPages();return}
-if(o.npc==="noa"&&state.map==="whisper_library"&&state.flags?.chapter1_done&&!state.flags?.puzzle_pages_complete){talkLibraryNoa();return}
+if(!isPostgame(state)&&o.npc==="noa"&&state.map==="whisper_library"&&state.flags?.chapter1_done&&!state.flags?.puzzle_pages_complete){talkLibraryNoa();return}
 if(o.story){interactFountainObject(o);return}
 if(o.ravi){talkRavi();return}
 if(o.npc){const n=talkNPC(o.npc,state);if(n){clearInputs();state.moving=false;
  const merchant=state.map==="lantern_square"&&Object.hasOwn(SHOPS,o.npc);
  const options=merchant?["Conversar","História do morador","Comprar","Vender presente","Sair"]:["Conversar","História do morador"];
+ if(isPostgame(state)){if(o.npc==="iris")options.push("Flores para buquês");if(o.npc==="dona_celeste")options.push("Receitas e doces");if(o.npc==="elio")options.push("Pelúcias e acessórios");const recipe=postgame.npcRecipe(o.npc);if(recipe&&!ensurePostgame(state).recipes.includes(recipe))options.push("Pedir receita");}
  choose(n.name.toUpperCase(),"",options,i=>{
+  if(options[i]==="Flores para buquês"){postgame.flowerShop();return}
+  if(options[i]==="Receitas e doces"){postgame.recipeShop();return}
+  if(options[i]==="Pelúcias e acessórios"){postgame.giftShop();return}
+  if(options[i]==="Pedir receita"){postgame.learn(postgame.npcRecipe(o.npc),n.name.toUpperCase());return}
   if(merchant&&i>=2){clearInputs();if(i===2||i===3)shopUI.open(o.npc,i===3?"sell":"buy");return}
   if(i===0||!sidequests.talk(o.npc))sequence(n.name.toUpperCase(),n.lines,clearInputs)
  })}return}
 if(o.name==="Cuppy"){showDialogue(ui,{speaker:"CUPPY",text:"Cuppy se aproxima de Mimi.",nextLabel:"Voltar"},()=>{});for(const [label,msg] of [["Fazer carinho","Cuppy fecha os olhinhos, contente."],["Alimentar","Cuppy come um pouco da comida da sua tigela."]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{petAction();say("CUPPY",msg,()=>{})};ui.choices.append(b)}return}
 if(o.to){
  if(state.map==="star_hill"&&state.flags?.trust_conversation_done&&!state.flags?.chapter3_done){finishChapterThree();return}
- if(o.to==="true_ending_sanctuary"&&!state.flags?.correspondence_fully_stabilized){say("MIMI","O mecanismo ainda não abriu esta passagem.",clearInputs);return}
+ if(o.to==="true_ending_sanctuary"&&!state.flags?.correspondence_fully_stabilized&&!isPostgame(state)){say("MIMI","O mecanismo ainda não abriu esta passagem.",clearInputs);return}
  if((o.to==="station_exterior"||o.to==="instant_station")&&!state.flags?.chapter3_done){say("MIMI","Ainda não descobri o que preciso procurar na estação.",clearInputs);return}
  if(state.map==="glowwood_forest"&&state.flags?.forest_bench_done&&!state.flags?.chapter2_done){finishChapterTwo();return}
  const travel=()=>{if(!changeMap(state,o)){say("","O mapa ainda não está disponível. Tente novamente.",()=>{});return}clearInputs();syncNPCs(state,blocked);syncRavi(state,blocked,visibleNPCs(state.map));setObjective(storyObjective());if(state.flags?.chapter4_done)saveGame(state);storyArrival()};
@@ -711,7 +719,7 @@ if(o.to){
 if(o.name==="Cama"&&state.flags?.letterRead){choose("MIMI","Dormir até as 07:00?",["Sim","Agora não"],i=>{if(i!==0)return;clearInputs();state.moving=false;sleepTransition.start()});return}
 if(o.name==="Escrivaninha"){if(state.flags?.postgame_active){postgameLetter();return}if(!state.flags?.letterRead)sequence("MIMI",o.lines,openLetter);else openLetter();return}
 sequence("MIMI",o.lines); }
-function paused(){return sleepTransition.active||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||!started||letterDialog.open||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
+function paused(){return sleepTransition.active||c3Busy||pierBusy||fountainBusy||(postgame.open||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||rescueBusy||!started||letterDialog.open||!ui.dialogue.classList.contains("hidden")||!$("menu").classList.contains("hidden")}
 function pierJoke(){
  pierBlockedMs=0;clearInputs();state.moving=false;faceRavi(state);
  const f=state.flags??={};
@@ -747,22 +755,22 @@ function frame(t){
  setForestGateState(state);
  const hintDt=last?Math.max(0,t-last):0;
  const dt=Math.min(40,t-last||16);last=t;
- if(!paused()){timeClock+=dt;while(timeClock>=6000){timeClock-=6000;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;}}}
+ if(!paused()&&!document.hidden){const tick=isPostgame(state)?DAY_TICK_MS:6000;timeClock+=isPostgame(state)?hintDt:dt;while(timeClock>=tick){timeClock-=tick;state.minute++;if(state.minute>=1440){state.minute=0;state.day++;if(isPostgame(state))saveGame(state);}}}
  if(pierBusy&&tickPierYield(dt,state,blocked)){pierBusy=false;clearInputs()}
  if(fountainWalk)tickFountainWalk(dt);
  if(fountainEffect>0){fountainEffect=Math.max(0,fountainEffect-dt);if(!fountainEffect){showFountainVision()}}
  if(rescueBusy&&tickRescue(dt)){rescueBusy=false;beats(raviScene.rescue,()=>{state.flags.ravi_met=true;setObjective(storyObjective());syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()})}
- if(!paused())updateNPCs(dt,state,blocked);move(dt);if(!paused()){updatePet(dt,state);updateRavi(dt,state,blocked,visibleNPCs(state.map));if(state.moving){const gathered=collectForage(state,saveGame);if(gathered.length)gardenNotice(gathered.map(name=>"+1 "+name).join(" · "))}if(state.moving&&state.map==="mimi_garden"){const collected=harvestNearby(state,saveGame);if(collected.length)gardenNotice(collected.map(name=>"+2 "+name).join(" · "))}storyArrival()}
- const hintActive=!paused()&&!document.hidden;
+ if(!paused())updateNPCs(dt,state,blocked);move(dt);if(!paused()){updatePet(dt,state);if(isPostgame(state))syncFreeRoutine();updateRavi(dt,state,blocked,visibleNPCs(state.map));if(isPostgame(state))postgame.tick(dt);if(!paused()&&state.moving){const gathered=collectForage(state,saveGame);if(gathered.length)gardenNotice(gathered.map(name=>"+1 "+name).join(" · "))}if(state.moving&&state.map==="mimi_garden"){const collected=harvestNearby(state,saveGame);if(collected.length)gardenNotice(collected.map(name=>"+2 "+name).join(" · "))}storyArrival()}
+ const hintActive=!paused()&&!document.hidden&&!isPostgame(state);
  if(hintActive)hintVisible=updateObjectiveHint(state,hintWasActive?hintDt:0);
  hintWasActive=hintActive;sleepTransition.tick(dt);draw();requestAnimationFrame(frame);
 }
-window.addEventListener("keydown",e=>{if(sleepTransition.active){e.preventDefault();return}if((fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open))return;if(letterDialog.open){if(e.key==="Escape"){e.preventDefault();if(!e.repeat)closeLetter()}else if(e.repeat&&e.key==="Enter")e.preventDefault();return}if(!started)return;if(!e.repeat&&e.key.toLowerCase()==="i"){e.preventDefault();openInventory();return}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
+window.addEventListener("keydown",e=>{if(sleepTransition.active){e.preventDefault();return}if((postgame.open||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open))return;if(letterDialog.open){if(e.key==="Escape"){e.preventDefault();if(!e.repeat)closeLetter()}else if(e.repeat&&e.key==="Enter")e.preventDefault();return}if(!started)return;if(!e.repeat&&e.key.toLowerCase()==="i"){e.preventDefault();openInventory();return}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(!e.repeat&&(e.key.toLowerCase()==="e"||e.key==="Enter"))interact();if(e.key==="Escape")toggleMenu()});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 window.addEventListener("blur",clearInputs);
 window.addEventListener("pagehide",clearInputs);
-document.addEventListener("visibilitychange",()=>{hintWasActive=false;if(document.hidden)clearInputs()});
-function toggleMenu(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||(fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||letterDialog.open||rescueBusy||!ui.dialogue.classList.contains("hidden")&&$("menu").classList.contains("hidden"))return;clearInputs();$("menu").classList.toggle("hidden")}
+document.addEventListener("visibilitychange",()=>{hintWasActive=false;last=0;if(document.hidden)clearInputs()});
+function toggleMenu(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||(postgame.open||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)||letterDialog.open||rescueBusy||!ui.dialogue.classList.contains("hidden")&&$("menu").classList.contains("hidden"))return;clearInputs();$("menu").classList.toggle("hidden")}
 $("menu-button").onclick=toggleMenu;
 $("interact-touch").onclick=interact;
 const controls=document.querySelector(".touch-controls");
@@ -845,7 +853,7 @@ const shopDialog=$("shop-screen");
 const shopUI=createShop(document,shopDialog,()=>state,saveGame,clearInputs);
 const inventoryDialog=$("inventory-screen");
 const inventoryUI=createInventory(document,inventoryDialog,()=>state,clearInputs,openLetter);
-function openInventory(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||rescueBusy||letterDialog.open||!ui.dialogue.classList.contains("hidden")||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)return;clearInputs();state.moving=false;inventoryUI.open()}
+function openInventory(){if(sleepTransition.active||!started||c3Busy||pierBusy||fountainBusy||rescueBusy||letterDialog.open||!ui.dialogue.classList.contains("hidden")||postgame.open||fountainUI.open||pagesUI.open||forestUI.open||reflectionsUI.open||constellationUI.open||clockUI.open||finalUI.open||endingDialog.open||galleryDialog.open||sidequests.open||questJournal.open||inventoryDialog.open||shopDialog.open||cookingDialog.open||giftDialog.open)return;clearInputs();state.moving=false;inventoryUI.open()}
 $("inventory-button").onclick=openInventory;
 const questJournal=$("sidequest-journal");
 $("sidequests-button").onclick=()=>{sidequests.renderJournal($("sidequest-list"));questJournal.showModal()};
@@ -853,10 +861,23 @@ $("sidequest-close").onclick=()=>{questJournal.close();clearInputs()};
 questJournal.addEventListener("cancel",e=>{e.preventDefault();questJournal.close();clearInputs()});
 const sleepTransition=createSleepTransition(document,{
  reducedMotion:()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true,
- advance:()=>{if(!sleepUntilMorning(state,saveGame))return {ok:false};timeClock=0;syncNPCs(state,blocked);syncRavi(state,blocked,visibleNPCs(state.map));return {ok:true,day:state.day}},
+ advance:()=>{const oldDay=state.day;if(isPostgame(state)&&state.minute<420)state.day++;if(!sleepUntilMorning(state,saveGame)){state.day=oldDay;return {ok:false}};timeClock=0;syncNPCs(state,blocked);syncRavi(state,blocked,visibleNPCs(state.map));return {ok:true,day:state.day}},
  finish:result=>{clearInputs();if(result.ok)say("MIMI","Certo. Vamos ver o que Vespera inventa hoje.",clearInputs);else say("MIMI","Não consegui salvar o descanso.",clearInputs)}
+});
+function syncFreeRoutine(){
+ ensurePostgame(state);
+ if(state.raviMode!=="dismiss")return;
+ const dest=routine(state,blocked),old=state.raviDismiss;
+ if(!old||old.map!==dest.map||old.x!==dest.x||old.y!==dest.y){state.raviDismiss=dest;resetRavi()}
+}
+const postgame=createPostgame({
+ getState:()=>state,save:saveGame,blocked,clear:clearInputs,say,choose,beats,
+ actor:()=>raviActor(state),nearObject:()=>mapObjects(state.map).some(o=>!o.to&&Math.hypot(o.x-state.x,o.y-state.y)<50),nearRavi:()=>{const a=raviActor(state);return !!a&&Math.hypot(a.x-state.x,a.y-state.y)<=interactionRadius({r:36})},
+ follow:()=>{setRaviMode(state,"follow");syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()},
+ dismiss:()=>{setRaviMode(state,"dismiss");syncFreeRoutine();syncRavi(state,blocked,visibleNPCs(state.map));clearInputs()},
+ relocate:()=>{resetRavi();syncRavi(state,blocked,visibleNPCs(state.map))}
 });
 const slotSelect=$("start-slot");
 function refreshSlots(){for(const option of slotSelect.options){const n=Number(option.value),saved=loadGame(n);option.textContent="Partida "+(n+1)+(saved?" — Dia "+saved.day:" — Vazia");}$("start-continue").disabled=!loadGame(Number(slotSelect.value));}
-function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=safePosition(resume?saved:{...initialState(),activeSlot:slot});resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));rescueBusy=false;interactions=0;timeClock=0;clearInputs();started=true;backgroundMusic.start();$("start-screen").classList.add("hidden");enterFullscreen();setObjective(resume?storyObjective():state.objective);if(resume)storyArrival();if(!resume)say("MIMI","Será que eu posso voltar a dormir agora?",()=>{});}
+function begin(resume){const slot=Number(slotSelect.value),saved=loadGame(slot);if(resume&&!saved)return;if(!resume&&saved&&!window.confirm("Iniciar uma nova partida neste espaço? O salvamento anterior só será substituído ao salvar."))return;state=safePosition(resume?saved:{...initialState(),activeSlot:slot});ensurePostgame(state);resetObjectiveHint();hintVisible=false;hintWasActive=false;resetPet();resetNPCs();syncNPCs(state,blocked);resetRavi();pierBusy=false;pierBlockedMs=0;c3Busy=false;c3Visual=null;courtyardHeart=false;syncStarsArt();syncRavi(state,blocked,visibleNPCs(state.map));rescueBusy=false;interactions=0;timeClock=0;clearInputs();started=true;backgroundMusic.start();$("start-screen").classList.add("hidden");enterFullscreen();setObjective(resume?storyObjective():state.objective);if(resume)storyArrival();if(!resume)say("MIMI","Será que eu posso voltar a dormir agora?",()=>{});}
 $("title-play").onclick=()=>{$("title-actions").classList.add("hidden");$("slot-panel").classList.remove("hidden");refreshSlots()};$("title-back").onclick=()=>{$("slot-panel").classList.add("hidden");$("title-actions").classList.remove("hidden")};slotSelect.onchange=refreshSlots;$("start-new").onclick=()=>begin(false);$("start-continue").onclick=()=>begin(true);refreshSlots();requestAnimationFrame(frame);

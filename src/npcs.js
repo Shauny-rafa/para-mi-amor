@@ -315,7 +315,7 @@ export function syncNPCs(state,blocked){
  for(const d of definitions){
   const storyNoa=d.id==="noa"&&state.map==="whisper_library"&&state.flags?.chapter1_done&&!state.flags?.puzzle_pages_complete;
   const storyAsteria=d.id==="asteria"&&state.map==="star_hill"&&state.flags?.lake_conversation_done&&!state.flags?.hill_intro;
-  const active=d.map===state.map&&(storyNoa||storyAsteria||min>=d.start&&min<d.end)&&ready(d.id);
+  const active=d.map===state.map&&(state.flags?.postgame_active||storyNoa||storyAsteria||min>=d.start&&min<d.end)&&ready(d.id);
   if(!active){actors.delete(d.id);continue}
   if(actors.has(d.id))continue;
   // Do not spawn over Mimi or another NPC; try another point on the same patrol.
