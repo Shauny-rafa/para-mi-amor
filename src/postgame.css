@@ -45,3 +45,18 @@
 .kitchen-recipe-grid button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:102px;padding:6px}
 .kitchen-recipe-icon{display:block;width:min(100%,110px);height:68px;object-fit:contain;border-radius:6px;background:#eadee8;image-rendering:auto}
 .kitchen-recipe-icon[hidden]{display:none}
+
+/* Postgame dates and interactive sky */
+.pg-date-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.pg-date-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:7px}
+.pg-date-thumb{width:100%;height:clamp(72px,15dvh,132px);object-fit:cover;object-position:center;image-rendering:pixelated;border-radius:5px;background:#31283f}
+.pg-date-food .kitchen-preview{margin:auto}
+.pg-sky-dialog{width:min(98vw,1340px);max-height:98dvh;padding:clamp(8px,1.5vw,16px);background:#171529;border-color:#a696c4}
+.pg-sky-dialog .pg-head{margin-bottom:7px}
+.pg-sky-dialog .pg-sky{height:min(68dvh,660px);background:radial-gradient(ellipse at 55% 75%,#28204b,#0b0c20 80%);touch-action:none}
+.pg-sky-dialog .pg-sky-reference .pg-sky{height:130px}
+.pg-sky-reference{border:1px solid #76638b;border-radius:7px;padding:6px}
+.pg-moon-status{display:flex;align-items:center;gap:12px;color:#eedaf0;font-size:clamp(14px,2vw,20px)}
+.pg-moon{font-family:system-ui,sans-serif;font-size:38px;line-height:1.15}
+@media(max-height:520px){.pg-sky-dialog .pg-sky{height:56dvh}.pg-sky-dialog .pg-body{gap:5px}.pg-sky-dialog .pg-head h2{font-size:20px}}
+@media(max-width:480px){.pg-date-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

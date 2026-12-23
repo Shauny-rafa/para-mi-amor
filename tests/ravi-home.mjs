@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 // These modules load image URLs at import time; collision/actor tests don't render them.
 globalThis.Image=class {};
 const {blocked,mapName}=await import("../src/world.js?v=41");
-const {routine,RAVI_HOME}=await import("../src/postgame.js?v=7");
+const {routine,RAVI_HOME}=await import("../src/postgame.js?v=8");
 const {syncRavi,resetRavi,raviActor,setRaviMode,updateRavi}=await import("../src/ravi.js?v=15");
 assert.equal(mapName(RAVI_HOME.map),"Distrito das Hortênsias");
 assert.equal(blocked(RAVI_HOME.x,RAVI_HOME.y,5,RAVI_HOME.map),false);

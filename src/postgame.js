@@ -4,16 +4,17 @@ import {KITCHEN_STEPS} from "./cooking-gestures.js";
 import {drawFinishedDish,loadKitchenAssets} from "./cooking-art.js?v=4";
 import {FLOWERS,loadFlowers} from "./postgame-flowers.js";
 import {PRODUCTS,balance} from "./commerce.js?v=2";
+import {LOCATION_MOMENTS,DATE_MOMENTS,FOOD_LINES,foodReaction,giftKey,giftTaste,giftReaction,chooseSurprise,surpriseDecoration,EXTRA_CHAT,RAVI_STAR_LINES,constellationGraph,createStarPuzzle,moonDetails} from "./postgame-enhancements.js?v=1";
 export const STAR_LETTER="Mimi,\n\nDe todas as estrelas que encontramos, a minha favorita é aquela que está ao meu lado. Obrigada por olhar para o céu comigo, por inventar nomes e por me dar tantos motivos para esperar o próximo dia.\n\nMesmo quando as estrelas não aparecem, eu sei que você está aqui.\n\nPara mi amor,\nRavi.";
 export const isPostgame=s=>!!s.flags?.postgame_active;
 export const DAY_TICK_MS=900000/1440;
 export const isNight=s=>s.minute<420||s.minute>=1140;
 const byId=(arr,id)=>arr.find(a=>a[0]===id);
 const recipeName=id=>byId(RECIPES,id)?.[1]||(id==="cha"?"Chá":id);
-const defaultPg=()=>({version:1,encounters:0,lastActivity:null,activeDate:null,visitedDates:{},gifts:{},recipes:["biscoito"],prepared:{},items:{},stars:{},discovered:[],customStars:[],responses:{},usedDay:-1,used:[],giftDay:-1,letter:false});
+const defaultPg=()=>({version:1,encounters:0,lastActivity:null,activeDate:null,visitedDates:{},gifts:{},recipes:["biscoito"],prepared:{},items:{},stars:{},discovered:[],customStars:[],responses:{},usedDay:-1,used:[],giftDay:-1,letter:false,surprises:[],dateHistory:[],lastChat:null,previousChats:{},tasted:{}});
 export function ensurePostgame(s){
  if(!isPostgame(s))return null;
- if(s.postgame?.version===1){if(s.postgame.recipes?.includes("cha"))s.postgame.recipes=s.postgame.recipes.filter(id=>id!=="cha");return s.postgame}
+ if(s.postgame?.version===1){if(s.postgame.recipes?.includes("cha"))s.postgame.recipes=s.postgame.recipes.filter(id=>id!=="cha");s.postgame.surprises??=[];s.postgame.dateHistory??=[];s.postgame.previousChats??={};s.postgame.tasted??={};return s.postgame}
  s.postgame={...defaultPg(),...s.postgame,version:1};
  if(s.postgame.recipes?.includes("cha"))s.postgame.recipes=s.postgame.recipes.filter(id=>id!=="cha");
  // Both endings share free exploration, without rewriting ending/gallery flags.
@@ -26,10 +27,10 @@ export function postgameItem(s,id){
  return f?{name:f.label,description:"Aquarela da floricultura de Íris."}:null;
 }
 export async function renderPostgameItemArt(s,id,host){
- const item=s.postgame?.items?.[id],flower=FLOWERS.find(f=>f.id===id);
+ const item=s.postgame?.items?.[id],flower=FLOWERS.find(f=>f.id===(item?.flowerId||id));
  if(!item?.bouquet&&!item?.decoration&&!flower)return;
  const panel=document.createElement("div");panel.style.cssText="position:relative;width:100%;aspect-ratio:4/3;background:#e9deef;border-radius:8px;overflow:hidden";host.append(panel);
- if(flower||item?.bouquet){try{const list=await loadFlowers();if(!panel.isConnected)return;if(flower){const img=new Image();img.src=list.find(f=>f.id===id).src;img.alt=flower.label;img.style.cssText="width:100%;height:100%;object-fit:contain;image-rendering:auto";panel.append(img)}else{
+ if(flower||item?.bouquet){try{const list=await loadFlowers();if(!panel.isConnected)return;if(flower){const img=new Image();img.src=list.find(f=>f.id===flower.id).src;img.alt=flower.label;img.style.cssText="width:100%;height:100%;object-fit:contain;image-rendering:auto";panel.append(img)}else{
    for(const [i,e] of item.bouquet.entries()){const f=list.find(f=>f.id===e.id);if(!f)continue;const img=new Image();img.src=f.src;img.alt=f.label;img.style.cssText="position:absolute;left:"+e.x+"%;top:"+e.y+"%;width:"+e.w+"%;transform:translate(-50%,-50%) rotate("+e.angle+"deg);z-index:"+(i+1)+";image-rendering:auto";panel.append(img)}
    const bow=document.createElement("div");bow.style.cssText="position:absolute;z-index:500;left:42%;top:72%;height:8%;width:16%;background:"+item.ribbon+";clip-path:polygon(0 0,50% 33%,100% 0,100% 68%,56% 50%,78% 100%,50% 76%,23% 100%,44% 50%,0 68%)";panel.append(bow);
   }}catch{}}
@@ -68,58 +69,109 @@ const labelInput=(label,input)=>{const l=node("label",label);l.append(input);ret
 const palette=["#d277a1","#a77acc","#f6e7c5","#93b58d","#5b3f88","#bd474d","#e5b759","#9ce0db"];
 export function createPostgame(api){
  const d=node("dialog",null,"pg-dialog");d.id="postgame-screen";d.setAttribute("aria-label","Atividades do pós-jogo");document.body.append(d);
- const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("./postgame.css?v=4",import.meta.url);document.head.append(css);
- let elapsed=0,nextTalk=180000+Math.random()*120000,lastSlot=null,lastMap=null,stuck=0,priorDistance=0,stationary=0,walking=0,flowers=null,daySeen=null,objectElapsed=0;
+ const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("./postgame.css?v=5",import.meta.url);document.head.append(css);
+ let revisit=null,revisitElapsed=0,elapsed=0,nextTalk=180000+Math.random()*120000,lastSlot=null,lastMap=null,stuck=0,priorDistance=0,stationary=0,walking=0,flowers=null,daySeen=null,objectElapsed=0;
  const s=()=>api.getState(),p=()=>ensurePostgame(s()),save=()=>api.save(s()),back=()=>{if(d.open)d.close();api.clear()};
  d.addEventListener("cancel",e=>{e.preventDefault();back()});
- function view(title,wide=false){api.clear();d.replaceChildren();d.classList.toggle("pg-wide",wide);const head=node("header",null,"pg-head");head.append(node("h2",title),button("Voltar",back));d.append(head);const body=node("section",null,"pg-body");d.append(body);if(!d.open)d.showModal();return body}
+ function view(title,wide=false){api.clear();d.replaceChildren();d.classList.remove("pg-sky-dialog");d.classList.toggle("pg-wide",wide);const head=node("header",null,"pg-head");head.append(node("h2",title),button("Voltar",back));d.append(head);const body=node("section",null,"pg-body");d.append(body);if(!d.open)d.showModal();return body}
  function info(body,msg){const el=node("p",msg,"pg-info");body.append(el);return el}
  function actions(body,...els){const a=node("div",null,"pg-actions");a.append(...els);body.append(a);return a}
  function say(text,done=api.clear){back();api.say("RAVI",text,done)}
  function mimi(text){back();api.say("MIMI",text,api.clear)}
- function chat(force=false){
+ function chat(force=false,topic="all"){
   if(!p())return;const z=p();dayState(s(),z);
-  const prev=z.responses,context=[];
+  const prev=z.responses,context=[],lastDate=z.dateHistory.at(-1);
+  if(lastDate)context.push(["date_memory_"+lastDate.map+"_"+lastDate.activity,"Lembra do nosso encontro "+(PLACES.find(x=>x[0]===lastDate.map)?.[1]||"na cidade")+"? "+(lastDate.choice?"Você escolheu "+lastDate.choice.toLowerCase()+". ":"")+"Eu gostei muito.",["Vamos repetir.","Você lembra de tudo?"],["Quando quiser, amor.","Das coisas boas, com certeza."]]);
   if(z.lastActivity)context.push(["last_"+z.lastActivity,"A última coisa que fizemos foi "+z.lastActivity.toLowerCase()+". Vamos repetir algum dia?",["Vamos.","Você não se cansa?"],["Já temos um plano!","De você? Nunca."]]);
   if(z.encounters)context.push(["encounters","Já tivemos "+z.encounters+" encontros. Eu ainda fico feliz quando você me chama.",["Eu também.","Você tá contando?"],["Então estamos bem.","Só um pouquinho."]]);
-  if(z.lastGift)context.push(["gift_"+z.lastGift.label,"Ainda lembro do presente que você me deu: "+z.lastGift.label+".",["Fico feliz.","Vou cobrar aluguel por guardar tanta coisa."],["Eu guardo com carinho!","Pff, abusada."]]);
+  if(z.lastGift)context.push(["gift_"+z.lastGift.label,"Ainda lembro do presente que você me deu: "+z.lastGift.label+". "+(z.lastGift.count>1?"Você já me deu algo assim outras vezes.":""),["Fico feliz.","Vou cobrar aluguel por guardar tanta coisa."],["Eu guardo com carinho!","Pff, abusada."]]);
   if(z.lastBouquet)context.push(["bouquet","Aquele buquê ainda me faz sorrir. Você escolheu cada flor?",["Escolhi.","O laço fez todo o trabalho."],["Eu adorei.","Então agradeça ao laço por mim."]]);
   if(z.discovered.length)context.push(["constellations","Já descobrimos "+z.discovered.length+" constelações. O céu está ficando cheio de lembranças.",["Vamos descobrir mais.","Você vai me deixar dormir?"],["Vamos!","Depois de mais uma estrela."]]);
   const star=Object.values(z.stars).at(-1);if(star)context.push(["star_"+star,"Lembra da estrela que você chamou de "+star+"?",["Lembro.","Como eu esqueceria?"],["Quero olhar para ela de novo.","Ainda bem!"]]);
-  const food=Object.keys(z.prepared).filter(id=>byId(RECIPES,id)).at(-1);if(food)context.push(["recipe_"+food,"Fiquei pensando no nosso "+recipeName(food).toLowerCase()+". Quando vamos cozinhar de novo?",["Em breve.","Quando você limpar a cozinha."],["Vou esperar.","Pff. Chantagem culinária."]]);
+  const food=Object.keys(z.prepared).filter(id=>byId(RECIPES,id)).at(-1);if(food)context.push(["recipe_"+food,"Você já preparou "+recipeName(food).toLowerCase()+" "+z.prepared[food]+" vez(es). Eu ainda lembro do gosto.",["Vamos cozinhar de novo.","Só se você limpar a cozinha."],["Qualquer dia desses!","Pff. Chantagem culinária."]]);
+  const surprise=z.surprises.at(-1);if(surprise)context.push(["surprise_"+surprise.key,"Espero que você tenha gostado da surpresa que deixei na sua bolsa.",["Gostei muito.","Você está me mimando."],["Vou lembrar disso.","Esse era exatamente o plano."]]);
   if(prev.doce!==undefined)context.push(["recall_doce",prev.doce===0?"Não esqueci: chocolate quando a gente for dividir doce.":"Eu ainda tô protegendo meu estoque secreto de doces.",["Você lembra mesmo?","Dramática."],["É claro!","Com orgulho."]]);
   if(prev.carinho!==undefined)context.push(["recall_carinho",prev.carinho===0?"Você disse que gosta quando fico perto. Posso ficar?":"Eu tô praticando o silêncio. Tá funcionando?",["Pode.","Por enquanto."],["Ótimo.","Pff."]]);
-  const available=[...context,...CHAT].filter(x=>!z.used.includes("chat_"+x[0]));
-  if(!available.length){if(force)mimi("Já conversamos bastante hoje. Vamos aproveitar a companhia.");return}
-  const entry=pick(available);z.used.push("chat_"+entry[0]);save();
-  api.choose("RAVI",entry[1],entry[2],i=>{z.responses[entry[0]]=i;save();api.say("RAVI",entry[3][i],api.clear)});
+  if(prev.choose_flower!==undefined)context.push(["recall_flowers",prev.choose_flower===0?"Você prefere flores delicadas. Vou prestar atenção nas próximas.":"Vou procurar uma flor tão chamativa quanto nós duas.",["Você lembra disso?","Pff. Boa sorte."],["Lembro das suas escolhas.","Desafio aceito."]]);
+  if(prev.gifts!==undefined)context.push(["recall_surprise",prev.gifts===0?"Você gosta de surpresas, né? Vou tentar manter segredo.":"Você me disse que prefere escolher os presentes. Vou perguntar mais vezes.",["Exatamente.","Você é muito peculiar."],["Vou lembrar.","Com todo orgulho."]]);
+  const remembered=Object.entries(z.previousChats).filter(([id,v])=>v.day<s().day&&!id.startsWith("recall_")).at(-1);
+  if(remembered)context.push(["recall_answer_"+remembered[0],"Eu lembro do que você disse outro dia: “"+remembered[1].choice+"”. Pff, ficou na minha cabeça.",["Você lembra mesmo.","Seu cérebro é uma armadilha."],["Claro que lembro!","Uma armadilha especializada em Mimi."]]);
+  const loc=LOCATION_MOMENTS[s().map];if(loc)context.push(["place_"+s().map,loc[0],["Também gosto daqui.","Você fala isso de todo lugar."],[loc[1],"Pff! É porque estou com você."]]);
+  const all=[...CHAT,...EXTRA_CHAT],tasteKeys=new Set(["doce","gosto","sweet_taste","choose_flower","purple","gifts","picnic_pref","pasta"]),loveKeys=new Set(["amor","carinho","declaracao","hug","hand","rain","little_moment","sunset"]);
+  let pool=topic==="memory"?[...context,...all.filter(x=>["memoria","arvore","book","stargaze","safety"].includes(x[0]))]:topic==="taste"?all.filter(x=>tasteKeys.has(x[0])):topic==="love"?all.filter(x=>loveKeys.has(x[0])):topic==="random"?all:[...context,...all];
+  let available=pool.filter(x=>!z.used.includes("chat_"+x[0]));
+  available=available.filter(x=>x[0]!==z.lastChat);
+  if(!available.length){if(force)mimi("Já conversamos bastante sobre isso hoje. Vamos aproveitar a companhia.");return}
+  const entry=pick(available);z.used.push("chat_"+entry[0]);z.lastChat=entry[0];save();
+  api.choose("RAVI",entry[1],entry[2],i=>{z.responses[entry[0]]=i;z.previousChats[entry[0]]={choice:entry[2][i],day:s().day};save();api.say("RAVI",entry[3][i],api.clear)});
+ }
+ function topics(){
+  const topics=[["Sobre nossas lembranças","memory","Ravi, lembra das nossas aventuras?"],["Descobrir seus gostos","taste","Ei, me conta do que você gosta."],["Falar de carinho","love","Vem cá, quero te perguntar uma coisa."],["Algo aleatório","random","Posso puxar um assunto estranho?"]];
+  api.choose("MIMI","Sobre o que vamos conversar?",topics.map(x=>x[0]).concat("Voltar"),i=>{if(!topics[i]){api.clear();return}const t=topics[i];api.say("MIMI",t[2],()=>chat(true,t[1]))});
  }
  function spontaneousGift(trigger){
-  const z=p();if(!z||z.giftDay===s().day||Math.random()>(trigger==="date" ? .28 : .12))return false;
-  const gifts=[["Flor silvestre","Uma flor que Ravi escolheu para Mimi."],["Doces da Ravi","Uma surpresa doce."],["Biscoitos da Ravi","Ravi preparou estes biscoitos."],["Pelúcia da Ravi","Uma pelúcia escolhida com carinho."],["Acessório da Ravi","Um pequeno acessório para Mimi."]];
-  const [label,description]=pick(gifts);makeItem(s(),z,"ravi",{label,description,keepsake:true},"special");z.giftDay=s().day;save();say("Eu trouxe uma coisa pra você: "+label+". Não precisa me dar nada em troca, tá?");return true;
+  const z=p();if(!z||!api.nearRavi()||z.giftDay===s().day||Math.random()>(["date","finish","cooking"].includes(trigger)?.36:trigger==="daily"?.2:.16))return false;
+  const selected=chooseSurprise(z,s().map);if(!selected)return false;
+  const data={label:selected.label,description:selected.description,keepsake:true,kind:selected.key};
+  if(selected.recipe){data.recipe=selected.recipe;data.decoration=surpriseDecoration(selected.recipe)}
+  if(selected.kind==="flower")data.flowerId=pick(FLOWERS).id;
+  const id=makeItem(s(),z,"ravi",data,"special");z.surprises.push({key:selected.key,id,label:selected.label,day:s().day,trigger});z.surprises=z.surprises.slice(-50);
+  z.giftDay=s().day;save();
+  const introduction=selected.recipe?"Preparei uma surpresinha na cozinha para você.":selected.key==="note"?"Eu escrevi uma coisinha. Não ri de mim, tá?":"Passei por uma coisa que me fez lembrar de você.";
+  back();api.beats([["RAVI",introduction],["RAVI","É pra você: "+selected.label+". Não precisa me dar nada em troca."]],api.clear);
+  return true;
  }
  function startDate(){
-  const body=view("Escolha o destino do encontro");for(const pl of PLACES)body.append(button(pl[1],()=>dateActivity(pl)));
+  const body=view("Escolha o destino do encontro",true),grid=node("div",null,"pg-date-grid");body.append(grid);
+  for(const pl of PLACES){const tile=button("",()=>dateActivity(pl)),img=node("img",null,"pg-date-thumb");img.src=new URL("../assets/maps/"+pl[0]+".png",import.meta.url).href;img.alt="";img.loading="lazy";tile.append(img,node("span",pl[1]));grid.append(tile)}
  }
  function dateActivity(pl){
-  const body=view(pl[1]);DATES.forEach((name,i)=>{
+  const body=view(pl[1]);const loc=LOCATION_MOMENTS[pl[0]];if(loc)info(body,loc[0]);
+  DATES.forEach((name,i)=>{
    if(i===6&&pl[0]!=="mimi_home_main")return;
-   body.append(button(name,()=>{back();const z=p();z.activeDate={map:pl[0],activity:i,arrived:false};api.follow();save();api.say("RAVI","Vamos! "+name+" — "+pl[1]+".",()=>{if(!spontaneousGift("date"))api.clear()})}));
+   body.append(button(name,()=>{back();const z=p();z.activeDate={map:pl[0],activity:i,arrived:false,startedDay:s().day,walkMs:0};api.follow();save();api.beats([["RAVI","Vamos! "+name+" — "+pl[1]+"."],["RAVI",loc?.[1]||"Vamos aproveitar o caminho."]],()=>{if(!spontaneousGift("date"))api.clear()})}));
   });actions(body,button("Escolher outro local",startDate));
  }
  function finishDate(){
   const z=p(),a=z.activeDate;if(!a)return;const activity=DATES[a.activity],key=a.map+":"+a.activity;
   const lines=DATE_LINES[a.activity],last=z.visitedDates[key]?.last;
-  dayState(s(),z);const choices=lines.map((v,i)=>({v,i})).filter(x=>x.i!==last&&!z.used.includes("date_"+key+"_"+x.i)),chosen=choices.length?pick(choices):{v:"Obrigada por mais um momento juntas, Mimi. ("+(z.encounters+1)+"º encontro.)",i:-1};z.used.push("date_"+key+"_"+chosen.i);
-  z.visitedDates[key]={count:(z.visitedDates[key]?.count||0)+1,last:chosen.i};z.encounters++;z.lastActivity=activity;z.activeDate=null;walking=0;save();
-  api.beats([["RAVI",chosen.v],["MIMI",z.encounters%2?"Pff. Você é impossível.":"Eu também gostei de ficar aqui."],["RAVI",z.encounters>1?"Encontro número "+z.encounters+". Ainda quero muitos outros.":"A gente devia fazer isso mais vezes."]],()=>{if(!spontaneousGift("date"))api.clear()});
+  dayState(s(),z);const choices=lines.map((v,i)=>({v,i})).filter(x=>x.i!==last&&!z.used.includes("date_"+key+"_"+x.i)),chosen=choices.length?pick(choices):{v:pick(["Obrigada por mais um momento juntas, Mimi.","Eu gostei de repetir isso com você.","Vamos guardar esse momento, mesmo que seja pequeno."]),i:-1};z.used.push("date_"+key+"_"+chosen.i);
+  z.visitedDates[key]={count:(z.visitedDates[key]?.count||0)+1,last:chosen.i};z.encounters++;z.lastActivity=activity;
+  z.dateHistory.push({map:a.map,activity:a.activity,choice:a.choice||null,food:a.food||null,day:s().day});z.dateHistory=z.dateHistory.slice(-100);
+  z.activeDate=null;walking=0;save();back();
+  const special=z.encounters===1?"Quero que esse seja o primeiro de muitos.":z.encounters===5?"Cinco encontros! Ainda me dá friozinho na barriga quando você me chama.":z.encounters===10?"Dez encontros, e eu ainda escolheria você todas as vezes.":z.encounters%3===0?"Com você, qualquer lugar vira uma lembrança boa.":"A gente devia fazer isso mais vezes.";
+  api.beats([["RAVI",chosen.v],["MIMI",z.encounters%2?"Pff. Você é impossível.":"Eu também gostei de ficar aqui."],["RAVI",special]],()=>{if(!spontaneousGift("finish"))api.clear()});
+ }
+ function dateMoment(done=finishDate){
+  const a=p().activeDate;if(!a)return;const moment=DATE_MOMENTS[a.activity];if(!moment){done();return}
+  back();api.choose("RAVI",moment.prompt,moment.choices.map(q=>q[0]),i=>{
+   if(!p().activeDate||!moment.choices[i])return;const choice=moment.choices[i];p().activeDate.choice=choice[0];save();api.say("RAVI",choice[1],done)
+  })
+ }
+ function foodKind(id,item,label){
+  if(item?.recipe)return item.recipe;
+  if(/brigadeiro/i.test(label))return "brigadeiro";if(/brownie/i.test(label))return "brownie";if(/chocolate quente/i.test(label))return "chocolate";if(/biscoito|cookie/i.test(label))return "biscoito";if(/cupcake/i.test(label))return "cupcake";if(/bolo|cake/i.test(label))return "bolo";if(/chá|tea/i.test(label))return "cha";return null;
  }
  function dateFood(){
-  const body=view("Escolher algo para compartilhar"),items=bag(s()).filter(id=>p().items[id]?.food||PRODUCTS.some(x=>x.id===id&&/cookie|cake|tea|pie|soup/.test(id)));
-  for(const id of new Set(items))body.append(button(postgameItem(s(),id)?.name||PRODUCTS.find(x=>x.id===id)?.name||id,()=>{removeItem(s(),id);back();save();finishDate()}));
-  if(!items.length)info(body,"Nada preparado na bolsa. Ravi trouxe algo para compartilhar.");
-  actions(body,button("Continuar o encontro",()=>{back();finishDate()}));
+  const a=p().activeDate;if(!a)return;const z=p(),body=view(DATES[a.activity]+" · Escolher algo para compartilhar",true);
+  const items=new Set(bag(s()).filter(id=>z.items[id]?.food||/doce|brigadeiro|chocolate/i.test(z.items[id]?.label||"")||PRODUCTS.some(x=>x.id===id&&/cookie|cake|tea|pie|soup|chocolate/.test(id))));
+  const grid=node("div",null,"pg-date-grid");body.append(grid);
+  function present(id,label,kind){
+   const b=view(DATES[a.activity],true),item=id?z.items[id]:null;
+   info(b,label);const stage=node("div",null,"pg-date-food");b.append(stage);
+   if(kind)appendDishPreview(stage,item?.decoration||surpriseDecoration(kind),kind);else stage.remove();
+   info(b,id?"Ravi: Que bom que você trouxe isso! Vamos dividir?":"Ravi: Eu trouxe uma coisinha para nós.");
+   actions(b,button("Compartilhar",()=>{
+    if(id&&!removeItem(s(),id)){mimi("Não está mais na bolsa.");return}
+    if(id&&item&&!count(s(),id))delete z.items[id];if(!p().activeDate)return;
+    p().activeDate.food=label;z.tasted[kind]=(z.tasted[kind]||0)+1;save();back();
+    api.say("RAVI",a.activity===1?"Que gostoso poder tomar chá juntas, sem pressa.":foodReaction(kind,item?.decoration,z.tasted[kind]),()=>dateMoment())
+   }),button("Escolher outra coisa",dateFood));
+  }
+  if(a.activity===1){info(body,"Ravi trouxe chá para duas.");grid.append(button("Servir as xícaras",()=>present(null,"Chá da Ravi","cha")));return}
+  for(const id of items){const label=postgameItem(s(),id)?.name||PRODUCTS.find(x=>x.id===id)?.name||id,kind=foodKind(id,z.items[id],label);const btn=button(label,()=>present(id,label,kind));if(kind)appendRecipeIcon(btn,kind);grid.append(btn)}
+  const fallback=a.activity===3?"brigadeiro":"sanduiche";grid.append(button(a.activity===3?"Doces que Ravi trouxe":"Lanche que Ravi trouxe",()=>present(null,a.activity===3?"Doces da Ravi":"Sanduíches da Ravi",fallback)));
+  if(!items.size)info(body,"Não precisa comprar nada para o encontro; Ravi trouxe algo para vocês.");
  }
  function playDate(){
   const a=p().activeDate;if(!a||a.map!==s().map)return;
@@ -127,19 +179,22 @@ export function createPostgame(api){
   if(a.activity===6){openKitchen(true);return}
   if(a.activity===7){giftMenu(true,true);return}
   if([0,1,3].includes(a.activity)){dateFood();return}
-  if(a.activity===5){a.arrived=true;walking=0;save();api.say("RAVI","Me dá sua mão? Vamos caminhar um pouquinho.",api.clear);return}
-  finishDate();
+  if(a.activity===2&&s().map==="star_hill"&&isNight(s())){astronomy(true);return}
+  if(a.activity===5){dateMoment(()=>{if(!p().activeDate)return;a.arrived=true;a.walkMs=0;walking=0;save();api.say("RAVI","Vamos caminhar um pouco, sem pressa. Eu acompanho você.",api.clear)});return}
+  dateMoment();
  }
  function talk(){
   const z=p(),following=s().raviMode==="follow";
-  const opts=[following?"Até depois":"Vamos juntas?","Planejar encontro","Dar presente","Conversar",...(z.activeDate?["Cancelar encontro"]:[]),"Voltar"];
+  const opts=[following?"Até depois":"Vamos juntas?","Planejar encontro","Dar presente","Conversar","Puxar assunto","Conhecer os gostos da Ravi",...(z.activeDate?["Cancelar encontro"]:[]),"Voltar"];
   api.choose("RAVI","O que vamos fazer, Mimi?",opts,i=>{
    switch(opts[i]){
     case "Até depois":z.activeDate=null;api.dismiss();save();break;
     case "Vamos juntas?":api.follow();save();if(!spontaneousGift("walk"))api.clear();break;
-    case "Planejar encontro":startDate();break;
+    case "Planejar encontro":if(z.activeDate){api.choose("RAVI","Já temos um encontro marcado. Quer trocar o plano?",["Trocar encontro","Manter o encontro"],j=>{if(j===0)startDate();else api.clear()});}else startDate();break;
     case "Dar presente":giftMenu();break;
     case "Conversar":chat(true);break;
+    case "Puxar assunto":topics();break;
+    case "Conhecer os gostos da Ravi":api.choose("MIMI","Sobre quais gostos vamos conversar?",["Comida","Flores e presentes","Passeios","Voltar"],j=>{const lines=["Chocolate, brownie e brigadeiro são meus pontos fracos. Biscoitos também. Mas eu adoro provar o que você faz!","Eu tenho uma quedinha por roxo, flores de lavanda e coisas com estrelinhas. Mas qualquer presente seu é especial.","Gosto da Colina das Estrelas, de piqueniques e de ficar pertinho de você."];if(lines[j])api.say("RAVI",lines[j],api.clear);else api.clear()});break;
     case "Cancelar encontro":z.activeDate=null;save();api.clear();break;
     default:api.clear();
    }
@@ -152,9 +207,9 @@ export function createPostgame(api){
    const cat=f?"common":"gifts";if(!count(s(),id,cat))continue;n++;
    const name=item?.label||f?.label||product.name;
    body.append(button(name+" · "+count(s(),id,cat),()=>{if(!api.nearRavi()){mimi("Vou chegar mais perto da Ravi.");return}if(!removeItem(s(),id,cat))return;
-    const z=p(),k=item?.bouquet?"bouquet":item?.food?item.recipe:id;z.gifts[k]=(z.gifts[k]||0)+1;z.lastGift={label:name,card:item?.card||"",count:z.gifts[k]};if(item?.bouquet){z.lastBouquet={bouquet:item.bouquet,ribbon:item.ribbon,card:item.card};}if(item&&!count(s(),id,cat))delete z.items[id];save();back();
-    const c=z.gifts[k],msg=c===1?(item?.bouquet?"Você montou isso pra mim? Eu adorei!":item?.food?"Você preparou isso? Quero provar agora!":/chocolate|cookies|biscoito/i.test(name)?"Ah, doce! Você sabe que eu adoro.":"Obrigada, Mimi. Vou guardar com carinho."):"É a "+c+"ª vez que você me dá esse tipo de presente. Você sabe exatamente como me conquistar.";
-    api.beats([["RAVI",msg],...(item?.card?[["RAVI","Seu cartão... "+item.card]]:[])],()=>{if(finish)finishDate();else api.clear()});
+    const z=p(),k=giftKey(id,item,name);z.gifts[k]=(z.gifts[k]||0)+1;z.lastGift={label:name,card:item?.card||"",count:z.gifts[k],taste:giftTaste(id,item,name)};if(item?.bouquet){z.lastBouquet={bouquet:item.bouquet,ribbon:item.ribbon,card:item.card};}if(item&&!count(s(),id,cat))delete z.items[id];save();back();
+    const c=z.gifts[k],msg=giftReaction(id,item,name,c);
+    api.beats([["RAVI",msg],...(item?.card?[["RAVI","Seu cartão... "+item.card]]:[])],()=>{if(finish)dateMoment();else if(!spontaneousGift("gift"))api.clear()});
    }));
   }
   if(!n)info(body,onlyBouquet?"Monte um buquê em casa antes deste encontro.":"Não tenho presentes disponíveis.");
@@ -237,65 +292,95 @@ export function createPostgame(api){
    active?.dispose();active=null;
    if(idx>=r[3].length){finish();return}
    const kind=r[3][idx],body=view(r[1]+" · "+KITCHEN_STEPS[kind][0],true);
-   if(together)info(body,pick(["Ravi: Eu ajudo! Você mexe e eu fiscalizo.","Ravi: E se colocarmos mais chocolate?","Ravi: Eu sou ótima em experimentar.","Ravi: Vai dar certo, Mimi. Mesmo se a cozinha discordar."]));
+   if(together){const lead={cortar:"Eu seguro os ingredientes!",misturar:"Vamos mexer no mesmo ritmo.",forno:"Eu fico de olho no tempo.",decorar:"Que tal uma cobertura roxa?",toppings:"Uma estrelinha fica linda, né?",ovos:"Prometo não quebrar a casca no lugar errado.",derreter:"Chocolate! Essa é minha etapa favorita.",montar:"Coloca bastante queijo!"};info(body,"Ravi: "+(lead[kind]||pick(["Eu ajudo! Você mexe e eu fiscalizo.","Eu sou ótima em experimentar.","Vai dar certo, Mimi. Mesmo se a cozinha discordar."])))}
    active=openCookingStep(body,kind,recipe,r[0],{index:idx+1,total:r[3].length,onNext:()=>{idx++;step()}});
   }
   function finish(){
    if(complete)return;complete=true;const z=p();z.prepared[r[0]]=(z.prepared[r[0]]||0)+1;
    const id=makeItem(s(),z,"food",{label:r[1],description:"Preparado na cozinha da Mimi.",recipe:r[0],food:true,decoration:recipe});
    save();const body=view(r[1]+" pronto!",true);appendDishPreview(body,recipe,r[0]);info(body,recipe.mistakes?"O preparo saiu um pouquinho estranho, mas ficou comestível.":"Receita concluída.");
-   if(together)info(body,recipe.mistakes?"Ravi: Isso é uma receita ou arte abstrata? Eu provo!":z.prepared[r[0]]>1?"Ravi: Lembro da última vez que você fez isso.":"Ravi: Quero experimentar!");
-   actions(body,button(together?"Comer juntas":"Comer",()=>{removeItem(s(),id);delete z.items[id];save();back();if(date)finishDate();else api.clear()}),button("Guardar para piquenique ou presente",()=>{back();if(date)finishDate();else api.clear()}));
+   if(together)info(body,"Ravi: "+foodReaction(r[0],recipe,z.prepared[r[0]]));
+   actions(body,button(together?"Comer juntas":"Comer",()=>{removeItem(s(),id);delete z.items[id];save();back();if(date)dateMoment();else if(!together||!spontaneousGift("cooking"))api.clear()}),button("Guardar para piquenique ou presente",()=>{back();if(date)dateMoment();else if(!together||!spontaneousGift("cooking"))api.clear()}));
   }
   step();
  }
- function astronomy(){
-  const body=view("Céu de Vespera",true),z=p();const phase=moonPhase(),symbol={"Lua nova":"🌑","Crescente":"🌒","Quarto crescente":"🌓","Gibosa crescente":"🌔","Lua cheia":"🌕","Gibosa minguante":"🌖","Quarto minguante":"🌗","Minguante":"🌘"}[phase];info(body,symbol+" "+phase+" · baseada na data real (aproximação astronômica)");
+ function skyView(title){const b=view(title,true);d.classList.add("pg-sky-dialog");return b}
+ function astronomy(date=false){
+  if(s().map!=="star_hill"||!isNight(s())){mimi("O céu pode ser observado na Colina das Estrelas, à noite.");return}
+  const dateMode=!!date&&p().activeDate?.activity===2,body=skyView("Céu de Vespera"),z=p(),phase=moonPhase(),moon=moonDetails(),symbol={"Lua nova":"🌑","Crescente":"🌒","Quarto crescente":"🌓","Gibosa crescente":"🌔","Lua cheia":"🌕","Gibosa minguante":"🌖","Quarto minguante":"🌗","Minguante":"🌘"}[phase];
+  const status=node("div",null,"pg-moon-status");status.append(node("span",symbol,"pg-moon"),node("span",phase+" · "+moon.illumination+"% iluminada (estimativa pela data real)"));body.append(status);
   info(body,"Constelações descobertas: "+z.discovered.length+" / "+CONSTELLATIONS.length);
-  const list=node("div",null,"pg-recipe-grid");body.append(list);CONSTELLATIONS.forEach(([name],i)=>list.append(button(name+(z.discovered.includes(i)?" ✓":""),()=>constellation(i))));
-  actions(body,button("Álbum",album),button("Nomear estrelas / criar constelação",freeSky));if(z.letter)actions(body,button("Carta de Ravi",starLetter));
+  const list=node("div",null,"pg-recipe-grid");body.append(list);CONSTELLATIONS.forEach(([name],i)=>list.append(button(name+(z.discovered.includes(i)?" ✓":""),()=>constellation(i,dateMode))));
+  actions(body,button("Álbum",()=>album(dateMode)),button("Nomear estrelas / criar constelação",()=>freeSky(dateMode)));if(z.letter)actions(body,button("Carta de Ravi",()=>starLetter(dateMode)));if(dateMode)actions(body,button("Contemplar o céu juntas",()=>dateMoment()));
  }
- function starBoard(body,points,onClick,edges=[],hint=null){
+ function starBoard(body,points,onClick,edges=[],hint=null,opts={}){
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 400 260");svg.classList.add("pg-sky");body.append(svg);
   const add=(tag,attrs)=>{const el=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);svg.append(el);return el};
-  for(let i=0;i<80;i++)add("circle",{cx:(i*73+17)%400,cy:(i*41+12)%260,r:i%6===0?1.4:.6,fill:"#c3bfeb",opacity:.25+(i%3)*.15});
+  for(let i=0;i<155;i++)add("circle",{cx:(i*73+17)%400,cy:(i*41+12)%260,r:i%9===0?1.4:.55,fill:"#c3bfeb",opacity:.15+(i%4)*.13});
   const xy=i=>[points[i][0]*3.5+25,points[i][1]*2.2+18];
-  for(const [a,b] of edges){const [x1,y1]=xy(a),[x2,y2]=xy(b);add("line",{x1,y1,x2,y2,stroke:"#caaafa","stroke-width":2})}
-  points.forEach((pt,i)=>{const [cx,cy]=xy(i);if(points.findIndex(p=>p[0]===pt[0]&&p[1]===pt[1])!==i)return;const disc=add("circle",{cx,cy,r:hint===i?9:5,fill:hint===i?"#ffd57f":"#f4e5ff"});const hit=add("circle",{cx,cy,r:14,fill:"transparent",tabindex:0,role:"button","aria-label":"Estrela "+(i+1)});hit.style.cursor="pointer";hit.onclick=()=>onClick(i);hit.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onClick(i)}}});
-  return svg;
+  for(const [a,b] of edges){if(!points[a]||!points[b])continue;const [x1,y1]=xy(a),[x2,y2]=xy(b);add("line",{x1,y1,x2,y2,stroke:"#caaafa","stroke-width":2.1,"stroke-linecap":"round"})}
+  if(Array.isArray(hint)){const [x1,y1]=xy(hint[0]),[x2,y2]=xy(hint[1]);add("line",{x1,y1,x2,y2,stroke:"#ffd57f","stroke-width":1.7,"stroke-dasharray":"3 5",opacity:.8})}
+  points.forEach((pt,i)=>{const [cx,cy]=xy(i),marked=(Array.isArray(hint)&&hint.includes(i))||opts.selected===i;
+   if(marked)add("circle",{cx,cy,r:10,fill:"none",stroke:"#ffd57f","stroke-width":1.4});
+   add("circle",{cx,cy,r:marked?4.5:3.6,fill:marked?"#ffdc98":"#faf1ff"});
+   if(opts.labels?.[i]){const label=add("text",{x:cx,y:cy-10,fill:"#eedaff","font-size":9,"text-anchor":"middle","paint-order":"stroke",stroke:"#19132f","stroke-width":2});label.textContent=opts.labels[i]}
+   if(opts.readOnly||!onClick)return;
+   const hit=add("circle",{cx,cy,r:13,fill:"transparent",tabindex:0,role:"button","aria-label":opts.labels?.[i]||"Estrela "+(i+1)});hit.style.cursor="pointer";
+   hit.onclick=e=>{if(!opts.onPair||e.detail===0)onClick(i)};hit.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onClick(i)}};
+  });
+  if(opts.onPair){
+   svg.style.touchAction="none";let down=null;
+   function nearest(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(!m)return null;const local=pt.matrixTransform(m.inverse());let hit=null,best=16;for(let i=0;i<points.length;i++){const [x,y]=xy(i),dist=Math.hypot(local.x-x,local.y-y);if(dist<best){best=dist;hit=i}}return hit}
+   svg.addEventListener("pointerdown",e=>{const i=nearest(e);if(i===null)return;down=i;svg.setPointerCapture?.(e.pointerId);e.preventDefault()});
+   svg.addEventListener("pointerup",e=>{if(down===null)return;const from=down,to=nearest(e);down=null;if(to===null)return;if(from===to)onClick(from);else opts.onPair(from,to)});
+   svg.addEventListener("pointercancel",()=>{down=null});
+  }return svg;
  }
- function constellation(i){
-  const row=CONSTELLATIONS[i],points=row[1],order=points.map(pt=>points.findIndex(p=>p[0]===pt[0]&&p[1]===pt[1]));let progress=0,hint=null;
-  function render(){
-   const body=view(row[0],true);info(body,"Ligue as estrelas na sequência da figura. "+progress+" / "+order.length);const note=info(body,"");
-   const edges=order.slice(0,progress).map((v,j)=>j?[order[j-1],v]:null).filter(Boolean);
-   starBoard(body,points,idx=>{if(idx!==order[progress]){note.textContent="Outra estrela. Tente novamente ou solicite uma dica.";return}progress++;hint=null;if(progress===order.length){const z=p(),first=!z.discovered.includes(i);if(first)z.discovered.push(i);if(z.discovered.length===CONSTELLATIONS.length&&!z.letter){z.letter=true;makeItem(s(),z,"starletter",{label:"Carta das estrelas de Ravi",description:STAR_LETTER,keepsake:true},"special")}save();const b=view(row[0]);info(b,"Constelação descoberta!");info(b,row[2]);if(api.nearRavi())info(b,"Ravi: "+row[2]+" Olha só, encontramos juntas.");if(z.letter)actions(b,button("Ler a carta de Ravi",starLetter));actions(b,button("Voltar ao céu",astronomy))}else render()},edges,hint);
-   actions(body,button("Dica",()=>{hint=order[progress];render()}),button("Recomeçar",()=>{progress=0;render()}),button("Voltar ao céu",astronomy));
+ function constellation(i,dateMode=false){
+  const row=CONSTELLATIONS[i],puzzle=createStarPuzzle(row[1]);let selected=null,hint=null,reference=false,message="";
+  function complete(){
+   const z=p(),first=!z.discovered.includes(i);if(first)z.discovered.push(i);
+   const newLetter=z.discovered.length===CONSTELLATIONS.length&&!z.letter;if(newLetter){z.letter=true;makeItem(s(),z,"starletter",{label:"Carta das estrelas de Ravi",description:STAR_LETTER,keepsake:true},"special")}save();
+   const b=skyView(row[0]);info(b,first?"Constelação descoberta!":"Constelação redescoberta!");starBoard(b,puzzle.points,null,puzzle.links,null,{readOnly:true});info(b,row[2]);
+   if(api.nearRavi())info(b,"Ravi: "+RAVI_STAR_LINES[i]);
+   if(newLetter)info(b,"Você descobriu todas as constelações! A carta de Ravi está no inventário.");
+   if(z.letter)actions(b,button("Ler a carta de Ravi",()=>starLetter(dateMode)));
+   actions(b,button("Voltar ao céu",()=>astronomy(dateMode)),...(dateMode?[button("Concluir encontro",()=>dateMoment())]:[]));
+  }
+  function connect(a,b){const result=puzzle.connect(a,b);selected=null;hint=null;message=result==="wrong"?"Essas estrelas não formam uma ligação da figura.":result==="repeat"?"Essa ligação já está feita.":result==="ok"?"Ligação encontrada!":"";if(puzzle.done)complete();else render()}
+  function render(){const body=skyView(row[0]);info(body,"Arraste de uma estrela à outra ou toque em duas estrelas para ligá-las. "+puzzle.links.length+" / "+puzzle.edges.length+" ligações.");
+   starBoard(body,puzzle.points,idx=>{if(selected===null){selected=idx;message="Escolha outra estrela.";render()}else if(selected===idx){selected=null;render()}else connect(selected,idx)},puzzle.links,hint,{selected,onPair:connect});
+   const note=info(body,message||"Encontre as ligações da constelação.");note.setAttribute("aria-live","polite");
+   if(reference){const ref=node("div",null,"pg-sky-reference");body.append(ref);info(ref,"Figura de referência");starBoard(ref,puzzle.points,null,puzzle.edges,null,{readOnly:true})}
+   actions(body,button("Dica",()=>{hint=puzzle.hint();render()}),button(reference?"Ocultar figura":"Ver figura",()=>{reference=!reference;render()}),button("Recomeçar",()=>constellation(i,dateMode)),button("Voltar ao céu",()=>astronomy(dateMode)));
   }render();
  }
  const FREE=Array.from({length:25},(_,i)=>[7+(i*37)%87,7+(i*53)%87]);
- function freeSky(){let chain=[];let mode="name";function render(){const z=p(),body=view("Meu céu",true);info(body,"Escolha uma estrela para nomear ou conecte estrelas para criar um desenho próprio.");
-   starBoard(body,FREE,i=>{if(mode==="draw"){if(chain.at(-1)!==i)chain.push(i);render()}else{const form=view("Nome da estrela");if(z.stars[i]){info(form,"Nome escolhido: "+z.stars[i]);actions(form,button("Voltar",render));return}const input=node("input");input.maxLength=40;input.placeholder="Nome da estrela";form.append(input);actions(form,button("Nomear",()=>{const name=input.value.trim();if(!name)return;z.stars[i]=name;save();if(api.nearRavi()){back();api.say("RAVI",name+"? Eu gostei! Vou lembrar.",render)}else render()}))}},chain.map((i,j)=>j?[chain[j-1],i]:null).filter(Boolean));
-   actions(body,button("Nomear estrelas",()=>{mode="name";chain=[];render()}),button("Criar constelação",()=>{mode="draw";chain=[];render()}),button("Guardar desenho",()=>{if(chain.length<2)return;z.customStars.push([...chain]);save();chain=[];render()},chain.length<2),button("Álbum",album));for(const [i,name] of Object.entries(z.stars))info(body,"Estrela "+(+i+1)+": "+name);
+ function freeSky(dateMode=false){let chain=[],mode="name";function render(){const z=p(),body=skyView("Meu céu");info(body,mode==="name"?"Toque em uma estrela para dar um nome permanente.":"Toque em estrelas na ordem em que deseja ligá-las.");
+   const custom=z.customStars.flatMap(c=>c.slice(1).map((v,j)=>[c[j],v])),draft=chain.slice(1).map((v,j)=>[chain[j],v]);
+   starBoard(body,FREE,i=>{if(mode==="draw"){if(chain.at(-1)!==i)chain.push(i);render()}else{const form=view("Nome da estrela");if(z.stars[i]){info(form,"Nome escolhido: "+z.stars[i]);actions(form,button("Voltar ao céu",render));return}const input=node("input");input.maxLength=40;input.placeholder="Nome da estrela";form.append(input);actions(form,button("Nomear",()=>{const name=input.value.trim();if(!name)return;z.stars[i]=name;save();if(api.nearRavi()){back();api.say("RAVI",name+"? Eu gostei! Vou lembrar.",render)}else render()}),button("Voltar ao céu",render))}},[...custom,...draft],null,{labels:z.stars,selected:chain.at(-1)});
+   actions(body,button("Nomear estrelas",()=>{mode="name";chain=[];render()},mode==="name"),button("Criar constelação",()=>{mode="draw";chain=[];render()},mode==="draw"),...(mode==="draw"?[button("Desfazer",()=>{chain.pop();render()},!chain.length),button("Guardar desenho",()=>{if(chain.length<2)return;z.customStars.push([...chain]);save();chain=[];render()},chain.length<2)]:[]),button("Álbum",()=>album(dateMode)),button("Voltar ao céu",()=>astronomy(dateMode)));
   }render()}
- function album(){const body=view("Álbum de constelações",true);const z=p();for(const i of z.discovered){const [name,pts,story]=CONSTELLATIONS[i];const sec=node("section",null,"pg-album");sec.append(node("h3",name));starBoard(sec,pts,()=>{},pts.slice(1).map((_,j)=>[j,j+1]));sec.append(node("p",story));body.append(sec)}for(const [i,chain] of z.customStars.entries()){const sec=node("section",null,"pg-album");sec.append(node("h3","Constelação própria "+(i+1)));starBoard(sec,FREE,()=>{},chain.slice(1).map((v,j)=>[chain[j],v]));body.append(sec)}if(!body.children.length)info(body,"Nenhuma constelação descoberta ainda.");actions(body,button("Voltar ao céu",astronomy))}
- function starLetter(){const body=view("Para Mimi");info(body,"Mimi,\n\nDe todas as estrelas que encontramos, a minha favorita é aquela que está ao meu lado. Obrigada por olhar para o céu comigo, por inventar nomes e por me dar tantos motivos para esperar o próximo dia.\n\nMesmo quando as estrelas não aparecem, eu sei que você está aqui.\n\nPara mi amor,\nRavi.")}
+ function album(dateMode=false){const body=view("Álbum de constelações",true),z=p();for(const i of z.discovered){if(!CONSTELLATIONS[i])continue;const [name,pts,story]=CONSTELLATIONS[i],graph=constellationGraph(pts),sec=node("section",null,"pg-album");sec.append(node("h3",name));starBoard(sec,graph.points,null,graph.edges,null,{readOnly:true});sec.append(node("p",story));body.append(sec)}for(const [i,chain] of z.customStars.entries()){const sec=node("section",null,"pg-album");sec.append(node("h3","Constelação própria "+(i+1)));starBoard(sec,FREE,null,chain.slice(1).map((v,j)=>[chain[j],v]),null,{readOnly:true,labels:z.stars});body.append(sec)}if(!body.children.length)info(body,"Nenhuma constelação descoberta ainda.");actions(body,button("Voltar ao céu",()=>astronomy(dateMode)))}
+ function starLetter(dateMode=false){const body=view("Para Mimi");info(body,STAR_LETTER);if(s().map==="star_hill"&&isNight(s()))actions(body,button("Voltar ao céu",()=>astronomy(dateMode)))}
  function tick(dt){
   const z=p();if(!z)return;
-  if(lastSlot!==s().activeSlot||lastMap!==s().map){lastSlot=s().activeSlot;lastMap=s().map;stuck=0;priorDistance=0}
+  if(lastSlot!==s().activeSlot){lastSlot=s().activeSlot;elapsed=stationary=objectElapsed=walking=0;daySeen=null;revisit=null;revisitElapsed=0;nextTalk=180000+Math.random()*120000}
+  if(lastMap!==s().map){lastMap=s().map;stuck=0;priorDistance=0;revisit=z.dateHistory.some(v=>v.map===lastMap)?lastMap:null;revisitElapsed=0}
   if(s().raviMode!=="follow")return;
-  if(daySeen!==s().day){daySeen=s().day;if(spontaneousGift("daily"))return}
+  if(daySeen!==s().day&&api.nearRavi()){daySeen=s().day;if(spontaneousGift("daily"))return}
   const actor=api.actor();if(!actor)return;
   const distance=Math.hypot(actor.x-s().x,actor.y-s().y);
   if(distance>90&&distance>=priorDistance-1)stuck+=dt;else stuck=0;priorDistance=distance;
   if(stuck>1800||distance>220){api.relocate();stuck=0}
-  if(z.activeDate?.arrived&&z.activeDate.map===s().map&&s().moving){walking+=dt;if(walking>=6500){finishDate();return}}
+  if(z.activeDate?.arrived&&z.activeDate.activity===5){if(z.activeDate.map===s().map&&s().moving&&distance<70){z.activeDate.walkMs=(z.activeDate.walkMs||0)+dt;if(z.activeDate.walkMs>=10000){finishDate();return}}return}
+  if(revisit&&!z.activeDate){revisitElapsed+=dt;if(revisitElapsed>=12000&&api.nearRavi()&&!s().moving){const place=revisit;revisit=null;const phrase=useLine(s(),z,"revisit_"+place,["Voltamos aqui! Lembra do nosso encontro?","É bom revisitar um lugar que já virou uma lembrança nossa."]);if(phrase){save();api.choose("RAVI",phrase,["Também lembro.","Vamos fazer novas lembranças."],i=>{z.responses["revisit_"+place]=i;save();api.say("RAVI",i===0?"Gosto de saber que você lembra.":"Sempre que quiser, Mimi.",api.clear)});return}}}
   elapsed+=dt;stationary=s().moving?0:stationary+dt;objectElapsed+=dt;
-  if(objectElapsed>=90000&&api.nearObject?.()&&!s().moving){
+  if(objectElapsed>=90000&&api.nearRavi()&&api.nearObject?.()&&!s().moving){
     objectElapsed=0;const line=useLine(s(),z,"object",["Deixa eu dar uma olhada nisso... Pff, as coisas daqui são engraçadas.","Vou investigar esse objeto. Ciência importantíssima.","Olha só! Às vezes Vespera ainda consegue me surpreender."]);
     if(line){save();api.say("RAVI",line,api.clear);return}
   }
-  if(elapsed>=nextTalk||stationary>240000){stationary=0;elapsed=0;nextTalk=180000+Math.random()*120000;if(spontaneousGift("walk"))return;chat()}
+  if(api.nearRavi()&&(elapsed>=nextTalk||stationary>240000)){stationary=0;elapsed=0;nextTalk=180000+Math.random()*120000;if(spontaneousGift("walk"))return;chat()}
  }
  return {get open(){return d.open},talk,objects:objectList,interact,tick,flowerShop,recipeShop,giftShop,npcRecipe,learn,openKitchen,starLetter,get label(){const a=p()?.activeDate;return a?"Encontro: "+DATES[a.activity]+" · "+PLACES.find(x=>x[0]===a.map)?.[1]:null}}
 }
